@@ -63,9 +63,15 @@ class BlendService extends GetxService {
           })
           .listen(
         (snapshot) {
-          _latestOfficialRooms = snapshot.docs
-              .map((doc) => BlendModel.fromFirestore(doc))
-              .toList();
+          final List<BlendModel> list = [];
+          for (final doc in snapshot.docs) {
+            try {
+              list.add(BlendModel.fromFirestore(doc));
+            } catch (e, stack) {
+              debugPrint('[BlendService] Safe skip: Error parsing official blend ${doc.id}: $e\n$stack');
+            }
+          }
+          _latestOfficialRooms = list;
           _recombineBlends(_latestUserJoinedBlends);
         },
         onError: (err) {
@@ -124,9 +130,14 @@ class BlendService extends GetxService {
           })
           .listen(
         (snapshot) {
-          final list = snapshot.docs
-              .map((doc) => BlendModel.fromFirestore(doc))
-              .toList();
+          final List<BlendModel> list = [];
+          for (final doc in snapshot.docs) {
+            try {
+              list.add(BlendModel.fromFirestore(doc));
+            } catch (e, stack) {
+              debugPrint('[BlendService] Safe skip: Error parsing user blend ${doc.id}: $e\n$stack');
+            }
+          }
           _recombineBlends(list);
         },
         onError: (err) {
@@ -481,7 +492,12 @@ class BlendService extends GetxService {
         .snapshots()
         .map((doc) {
           if (!doc.exists) return null;
-          return BlendModel.fromFirestore(doc);
+          try {
+            return BlendModel.fromFirestore(doc);
+          } catch (e, stack) {
+            debugPrint('[BlendService] Safe skip: Error in getBlendStream for doc ${doc.id}: $e\n$stack');
+            return null;
+          }
         })
         .handleError((error) {
           debugPrint('[BlendService] getBlendStream handled error: $error');

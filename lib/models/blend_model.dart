@@ -48,12 +48,14 @@ class BlendMember {
     DateTime? joined;
     if (map['joinedAt'] is Timestamp) {
       joined = (map['joinedAt'] as Timestamp).toDate();
+    } else if (map['joinedAt'] is String) {
+      joined = DateTime.tryParse(map['joinedAt'] as String);
     }
     return BlendMember(
-      uid: map['uid'] as String? ?? '',
-      name: map['name'] as String? ?? 'Member',
-      photoUrl: map['photoUrl'] as String? ?? '',
-      email: map['email'] as String? ?? '',
+      uid: map['uid']?.toString() ?? '',
+      name: map['name']?.toString() ?? 'Member',
+      photoUrl: map['photoUrl']?.toString() ?? '',
+      email: map['email']?.toString() ?? '',
       joinedAt: joined,
     );
   }
@@ -139,24 +141,63 @@ class BlendModel {
   }
 
   factory BlendModel.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>? ?? {};
+    final rawData = doc.data();
+    final Map<String, dynamic> data = rawData is Map<String, dynamic>
+        ? rawData
+        : (rawData is Map ? Map<String, dynamic>.from(rawData) : {});
 
     DateTime? created;
     if (data['createdAt'] is Timestamp) {
       created = (data['createdAt'] as Timestamp).toDate();
+    } else if (data['createdAt'] is String) {
+      created = DateTime.tryParse(data['createdAt'] as String);
     }
+
     DateTime? updated;
     if (data['updatedAt'] is Timestamp) {
       updated = (data['updatedAt'] as Timestamp).toDate();
+    } else if (data['updatedAt'] is String) {
+      updated = DateTime.tryParse(data['updatedAt'] as String);
     }
 
-    final rawMembers = data['members'] as List<dynamic>? ?? [];
-    final membersList = rawMembers
-        .map((m) => BlendMember.fromMap(m is Map<String, dynamic> ? m : {}))
-        .toList();
+    // Safely parse members supporting both List<dynamic> and Map<String, dynamic> (e.g. from Admin Panel)
+    final List<BlendMember> membersList = [];
+    final rawMembers = data['members'];
+    if (rawMembers is List) {
+      for (final m in rawMembers) {
+        if (m is Map) {
+          membersList.add(BlendMember.fromMap(Map<String, dynamic>.from(m)));
+        }
+      }
+    } else if (rawMembers is Map) {
+      for (final entry in rawMembers.entries) {
+        final val = entry.value;
+        if (val is Map) {
+          final memberMap = Map<String, dynamic>.from(val);
+          // If uid is missing in value, check if key is a UID (not a numeric index like "0", "1")
+          if (!memberMap.containsKey('uid') || (memberMap['uid'] as String? ?? '').isEmpty) {
+            final keyStr = entry.key.toString();
+            if (!RegExp(r'^\d+$').hasMatch(keyStr)) {
+              memberMap['uid'] = keyStr;
+            }
+          }
+          membersList.add(BlendMember.fromMap(memberMap));
+        }
+      }
+    }
 
-    final rawMemberUids = data['memberUids'] as List<dynamic>? ?? [];
-    final memberUidsList = rawMemberUids.map((u) => u.toString()).toList();
+    // Safely parse memberUids supporting both List and Map representations
+    final List<String> memberUidsList = [];
+    final rawMemberUids = data['memberUids'];
+    if (rawMemberUids is List) {
+      for (final u in rawMemberUids) {
+        if (u != null) memberUidsList.add(u.toString());
+      }
+    } else if (rawMemberUids is Map) {
+      for (final u in rawMemberUids.values) {
+        if (u != null) memberUidsList.add(u.toString());
+      }
+    }
 
     final isOfficialRaw = data['isOfficial'] == true ||
         data['creatorUid'] == 'official_whatsplay_admin' ||
