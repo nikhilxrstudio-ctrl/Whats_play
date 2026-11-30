@@ -80,8 +80,11 @@ class _NotificationPermissionSheetState extends State<NotificationPermissionShee
       return;
     }
 
-    setState(() => _isRequesting = true);
+    if (mounted) {
+      setState(() => _isRequesting = true);
+    }
     final granted = await notifService.requestPermission();
+    if (!mounted) return;
     setState(() => _isRequesting = false);
 
     if (granted) {
