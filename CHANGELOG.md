@@ -6,6 +6,11 @@ Version series follows: `1.0.0+1`, `1.0.1+2`, `1.0.2+3`, ... where the semantic 
 
 ---
 
+## [v1.0.16] - 2026-12-02 (Build: 1.0.16+17)
+
+### ⚡ What's New
+- Fix Blend members map crash, notification permission sheet crash, and duplicate Welcome email on Google Sign-In
+
 ## [v1.0.15] - 2026-11-28 (Build: 1.0.15+16)
 
 ### ⚡ What's New
