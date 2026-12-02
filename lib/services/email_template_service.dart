@@ -21,6 +21,16 @@ class EmailTemplateService {
         ignoreBadCertificate: true,
       );
 
+  // In-memory sets to prevent duplicate welcome or welcome-back email dispatches in the same app process
+  static final Set<String> _sentWelcomeUids = <String>{};
+  static final Set<String> _inFlightWelcomeUids = <String>{};
+  static final Set<String> _sentWelcomeBackUids = <String>{};
+  static final Set<String> _inFlightWelcomeBackUids = <String>{};
+
+  /// Returns true if a welcome email was already dispatched or is currently in-flight for this user ID
+  static bool hasSentWelcomeEmail(String uid) =>
+      _sentWelcomeUids.contains(uid) || _inFlightWelcomeUids.contains(uid);
+
   /// Generates the magic link for joining a Blend
   static String getBlendLink(BlendModel blend) {
     final encodedName = Uri.encodeComponent(blend.name);
@@ -846,6 +856,13 @@ WhatsPlay Music Team • Developed by Nikhil
       return false;
     }
 
+    // Atomic deduplication: prevent sending welcome email twice for the same user
+    if (_sentWelcomeUids.contains(userId) || _inFlightWelcomeUids.contains(userId)) {
+      debugPrint('[EmailTemplateService] Welcome email already sent or in-flight for $userId; skipping duplicate dispatch.');
+      return false;
+    }
+    _inFlightWelcomeUids.add(userId);
+
     try {
       final subject = getWelcomeSubject(userName);
       final textTemplate = generateWelcomeTextTemplate(userName: userName);
@@ -864,6 +881,8 @@ WhatsPlay Music Team • Developed by Nikhil
       final sendReport = await send(message, _smtpServer);
       debugPrint('[EmailTemplateService] Welcome email delivered via Brevo to $userEmail: $sendReport');
 
+      _sentWelcomeUids.add(userId);
+
       await _logToFirestore(
         userId: userId,
         userEmail: userEmail,
@@ -879,6 +898,8 @@ WhatsPlay Music Team • Developed by Nikhil
     } catch (e) {
       debugPrint('[EmailTemplateService] Error delivering welcome email via Brevo: $e');
       return false;
+    } finally {
+      _inFlightWelcomeUids.remove(userId);
     }
   }
 
@@ -898,6 +919,16 @@ WhatsPlay Music Team • Developed by Nikhil
       return false;
     }
 
+    // Atomic deduplication: prevent sending welcome back email concurrently or right after a welcome email in the same session
+    if (_sentWelcomeUids.contains(userId) ||
+        _inFlightWelcomeUids.contains(userId) ||
+        _sentWelcomeBackUids.contains(userId) ||
+        _inFlightWelcomeBackUids.contains(userId)) {
+      debugPrint('[EmailTemplateService] Welcome/Welcome Back email already sent or in-flight for $userId; skipping duplicate dispatch.');
+      return false;
+    }
+    _inFlightWelcomeBackUids.add(userId);
+
     try {
       final subject = getWelcomeBackSubject(userName);
       final textTemplate = generateWelcomeBackTextTemplate(userName: userName);
@@ -916,6 +947,8 @@ WhatsPlay Music Team • Developed by Nikhil
       final sendReport = await send(message, _smtpServer);
       debugPrint('[EmailTemplateService] Welcome back email delivered via Brevo to $userEmail: $sendReport');
 
+      _sentWelcomeBackUids.add(userId);
+
       await _logToFirestore(
         userId: userId,
         userEmail: userEmail,
@@ -931,6 +964,8 @@ WhatsPlay Music Team • Developed by Nikhil
     } catch (e) {
       debugPrint('[EmailTemplateService] Error delivering welcome back email via Brevo: $e');
       return false;
+    } finally {
+      _inFlightWelcomeBackUids.remove(userId);
     }
   }
 

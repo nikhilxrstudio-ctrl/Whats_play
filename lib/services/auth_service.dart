@@ -21,6 +21,8 @@ class AuthService extends GetxService {
 
   FirebaseAuth? _auth;
   bool _googleSignInInitialized = false;
+  bool _isExplicitSignInInProgress = false;
+  final Map<String, Future<void>> _activeUserSyncFutures = {};
 
   final Rx<User?> currentUser = Rx<User?>(null);
   final RxBool isLoggedIn = false.obs;
@@ -69,6 +71,11 @@ class AuthService extends GetxService {
 
       // Listen to Firebase Auth state
       _auth?.authStateChanges().listen((user) {
+        // If an explicit signInWithGoogle is actively in progress, let signInWithGoogle handle the sync with its specific source.
+        if (_isExplicitSignInInProgress) {
+          debugPrint('[AuthService] authStateChanges ignored while explicit sign-in is in-progress');
+          return;
+        }
         _syncUserState(user);
       });
 
@@ -167,7 +174,11 @@ class AuthService extends GetxService {
     return 'Nikhil';
   }
 
-  void _syncUserState(User? user, {String source = 'app'}) {
+  Future<void> _syncUserState(
+    User? user, {
+    String source = 'app',
+    bool isNewAuthUser = false,
+  }) async {
     currentUser.value = user;
     if (user != null) {
       isLoggedIn.value = true;
@@ -179,18 +190,38 @@ class AuthService extends GetxService {
       userPhotoUrl.value = user.photoURL ?? '';
       _updateEffectiveUid();
       _cacheProfile(userName.value, userEmail.value, userPhotoUrl.value);
-      _syncUserToFirestore(user, source: source);
+      await _syncUserToFirestore(
+        user,
+        source: source,
+        isNewAuthUser: isNewAuthUser,
+      );
     } else {
       isLoggedIn.value = false;
       userName.value = '';
       userEmail.value = '';
       userPhotoUrl.value = '';
       _updateEffectiveUid();
-      _syncGuestDeviceToFirestore();
+      await _syncGuestDeviceToFirestore();
     }
   }
 
-  Future<void> _syncUserToFirestore(User user, {String source = 'app'}) async {
+  Future<void> _syncUserToFirestore(
+    User user, {
+    String source = 'app',
+    bool isNewAuthUser = false,
+  }) async {
+    // If a sync is already running for this user, wait for that existing task to complete
+    if (_activeUserSyncFutures.containsKey(user.uid)) {
+      debugPrint('[AuthService] User sync already in-flight for ${user.uid}, awaiting completion');
+      try {
+        await _activeUserSyncFutures[user.uid];
+      } catch (_) {}
+      return;
+    }
+
+    final completer = Completer<void>();
+    _activeUserSyncFutures[user.uid] = completer.future;
+
     try {
       final devInfo = await _getDeviceInfo();
       final deviceId = devInfo['deviceId'] ?? currentDeviceId.value;
@@ -201,6 +232,13 @@ class AuthService extends GetxService {
         email: user.email,
       );
 
+      bool localWelcomeSent = false;
+      SharedPreferences? prefs;
+      try {
+        prefs = await SharedPreferences.getInstance();
+        localWelcomeSent = prefs.getBool('welcome_email_sent_${user.uid}') ?? false;
+      } catch (_) {}
+
       // Check if user already exists to differentiate new vs returning login
       DocumentSnapshot<Map<String, dynamic>>? existingSnap;
       try {
@@ -209,9 +247,16 @@ class AuthService extends GetxService {
         debugPrint('[AuthService] Could not retrieve existing user doc: $getErr');
       }
 
-      final isNewUser = existingSnap == null ||
-          !existingSnap.exists ||
-          existingSnap.data()?['createdAt'] == null;
+      final docData = existingSnap?.data();
+      final alreadySentWelcome = localWelcomeSent ||
+          (docData?['welcomeEmailSent'] == true) ||
+          EmailTemplateService.hasSentWelcomeEmail(user.uid);
+
+      final isDocMissingOrNew = existingSnap != null
+          ? (!existingSnap.exists || docData?['createdAt'] == null)
+          : isNewAuthUser;
+
+      final isNewUser = isDocMissingOrNew && !alreadySentWelcome;
 
       final data = <String, dynamic>{
         'uid': user.uid,
@@ -230,6 +275,7 @@ class AuthService extends GetxService {
 
       if (isNewUser) {
         data['createdAt'] = FieldValue.serverTimestamp();
+        data['lastLoginAt'] = FieldValue.serverTimestamp();
         data['welcomeEmailSent'] = true;
       } else {
         data['lastLoginAt'] = FieldValue.serverTimestamp();
@@ -240,16 +286,23 @@ class AuthService extends GetxService {
       // Dispatch automated Welcome or Welcome Back Email via Brevo
       if (user.email != null && user.email!.contains('@')) {
         if (isNewUser) {
+          try {
+            await prefs?.setBool('welcome_email_sent_${user.uid}', true);
+          } catch (_) {}
           unawaited(EmailTemplateService.sendWelcomeEmail(
             userId: user.uid,
             userEmail: user.email!,
             userName: cleanName,
             source: source,
           ));
-        } else {
-          // Send Welcome Back email if returning after at least 30 minutes
-          final lastLoginTs = existingSnap.data()?['lastLoginAt'] as Timestamp?;
-          final shouldSend = lastLoginTs == null ||
+        } else if (!EmailTemplateService.hasSentWelcomeEmail(user.uid) &&
+            existingSnap != null &&
+            existingSnap.exists) {
+          // Send Welcome Back email only if returning after at least 30 minutes
+          final lastLoginTs = (docData?['lastLoginAt'] as Timestamp?) ??
+              (docData?['createdAt'] as Timestamp?) ??
+              (docData?['lastActive'] as Timestamp?);
+          final shouldSend = lastLoginTs != null &&
               DateTime.now().difference(lastLoginTs.toDate()).inMinutes >= 30;
 
           if (shouldSend) {
@@ -286,6 +339,11 @@ class AuthService extends GetxService {
       }
     } catch (e) {
       debugPrint('[AuthService] Error syncing user to Firestore: $e');
+    } finally {
+      _activeUserSyncFutures.remove(user.uid);
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
     }
   }
 
@@ -345,7 +403,12 @@ class AuthService extends GetxService {
   }
 
   Future<bool> signInWithGoogle({String source = 'app'}) async {
+    if (_isExplicitSignInInProgress) {
+      debugPrint('[AuthService] Google Sign-In already in progress; ignoring duplicate request');
+      return false;
+    }
     isLoading.value = true;
+    _isExplicitSignInInProgress = true;
     try {
       if (!_googleSignInInitialized || serverClientId.isNotEmpty) {
         try {
@@ -368,8 +431,11 @@ class AuthService extends GetxService {
       final user = userCredential.user;
 
       if (user != null) {
-        _syncUserState(user, source: source);
-        isLoading.value = false;
+        await _syncUserState(
+          user,
+          source: source,
+          isNewAuthUser: userCredential.additionalUserInfo?.isNewUser ?? false,
+        );
         return true;
       }
     } catch (e) {
@@ -383,8 +449,10 @@ class AuthService extends GetxService {
           duration: const Duration(seconds: 4),
         );
       }
+    } finally {
+      _isExplicitSignInInProgress = false;
+      isLoading.value = false;
     }
-    isLoading.value = false;
     return false;
   }
 
@@ -398,10 +466,11 @@ class AuthService extends GetxService {
       await prefs.remove('auth_user_email');
       await prefs.remove('auth_user_photo');
       await prefs.setBool('auth_is_logged_in', false);
-      _syncUserState(null);
+      await _syncUserState(null);
     } catch (e) {
       debugPrint('[AuthService] Sign-Out error: $e');
+    } finally {
+      isLoading.value = false;
     }
-    isLoading.value = false;
   }
 }
