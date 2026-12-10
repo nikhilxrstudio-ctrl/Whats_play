@@ -210,25 +210,30 @@
       cursor: grabbing;
     }
 
-    /* Sticky Top Header Navigation */
+    /* Rounded Floating Sticky Header Navigation */
     .sticky-header {
-      position: sticky;
-      top: 0;
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 1080px;
       z-index: 1000;
-      background: rgba(18, 18, 18, 0.86);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 10px 24px;
+      background: rgba(20, 20, 20, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      padding: 8px 14px 8px 18px;
     }
 
     .sticky-header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
 
     .nav-brand {
@@ -286,14 +291,14 @@
     }
 
     [id] {
-      scroll-margin-top: 84px;
+      scroll-margin-top: 96px;
     }
 
     /* Custom Right-Side Music Scrollbar */
     .music-scrollbar {
       position: fixed;
       right: 12px;
-      top: 82px;
+      top: 92px;
       bottom: 24px;
       width: 34px;
       z-index: 950;
@@ -356,16 +361,27 @@
       cursor: grabbing;
     }
 
+    header.hero-header {
+      padding: 96px 20px 40px;
+      text-align: center;
+      background: radial-gradient(circle at top, #1f3b2b 0%, var(--background) 70%);
+    }
+
     @media (max-width: 768px) {
       .sticky-header {
-        padding: 10px 14px;
+        top: 10px;
+        width: calc(100% - 20px);
+        padding: 7px 12px;
       }
       .nav-brand span {
         display: none;
       }
+      header.hero-header {
+        padding-top: 84px;
+      }
       .music-scrollbar {
         right: 4px;
-        top: 72px;
+        top: 82px;
         bottom: 16px;
         width: 26px;
       }
@@ -376,12 +392,6 @@
       .container {
         padding-right: 36px;
       }
-    }
-
-    header.hero-header {
-      padding: 48px 20px 40px;
-      text-align: center;
-      background: radial-gradient(circle at top, #1f3b2b 0%, var(--background) 70%);
     }
 
     .logo-container {
