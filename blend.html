@@ -877,14 +877,18 @@
 
     // Configure deep link intent buttons
     const deepLinkUrl = rawCode ? `whatsplay://blend?code=${encodeURIComponent(rawCode)}` : 'whatsplay://blend';
-    document.getElementById('open-app-btn').setAttribute('href', deepLinkUrl);
+    const openAppBtn = document.getElementById('open-app-btn');
 
-    // If on Android, automatically attempt to launch the app via intent
-    if (/Android/i.test(navigator.userAgent) && rawCode) {
-      const intentUrl = `intent://blend?code=${rawCode}#Intent;scheme=whatsplay;package=com.whatsplay.music.app;S.browser_fallback_url=${encodeURIComponent(window.location.href)};end`;
+    // If on Android, use Chrome Intent URI (opens app directly if installed, falls back cleanly if not)
+    if (/Android/i.test(navigator.userAgent)) {
+      const intentPath = rawCode ? `blend?code=${encodeURIComponent(rawCode)}` : 'blend';
+      const intentUrl = `intent://${intentPath}#Intent;scheme=whatsplay;package=com.whatsplay.music.app;S.browser_fallback_url=${encodeURIComponent(window.location.href)};end`;
+      if (openAppBtn) openAppBtn.setAttribute('href', intentUrl);
       setTimeout(() => {
         window.location.href = intentUrl;
-      }, 400);
+      }, 350);
+    } else {
+      if (openAppBtn) openAppBtn.setAttribute('href', deepLinkUrl);
     }
 
     // Copy code button handler

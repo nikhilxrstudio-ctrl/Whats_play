@@ -10,6 +10,7 @@ import 'auth_service.dart';
 
 class EmailTemplateService {
   static const String appUrl = 'https://nikhilxrstudio-ctrl.github.io/Whats_play';
+  static const String openAppUrl = '$appUrl/open.html';
 
   // Brevo SMTP Relay configuration (resolved via ApiSecrets)
   static SmtpServer get _smtpServer => SmtpServer(
@@ -80,7 +81,7 @@ Sing along to your favorite hits with interactive real-time lyrics
 embedded directly inside the full-screen player.
 
 👉 Open WhatsPlay and start listening:
-$appUrl
+$openAppUrl
 
 Happy Listening! 🎶
 WhatsPlay Music Team • Developed by Nikhil
@@ -170,7 +171,7 @@ WhatsPlay Music Team • Developed by Nikhil
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom: 26px;">
                 <tr>
                   <td align="center">
-                    <a href="$appUrl" style="display: inline-block; background-color: #1DB954; color: #000000; font-size: 15px; font-weight: 800; text-decoration: none; padding: 15px 40px; border-radius: 30px; letter-spacing: 0.3px; box-shadow: 0 4px 18px rgba(29, 185, 84, 0.4);">
+                    <a href="$openAppUrl" style="display: inline-block; background-color: #1DB954; color: #000000; font-size: 15px; font-weight: 800; text-decoration: none; padding: 15px 40px; border-radius: 30px; letter-spacing: 0.3px; box-shadow: 0 4px 18px rgba(29, 185, 84, 0.4);">
                       Start Listening on WhatsPlay
                     </a>
                   </td>
@@ -230,7 +231,7 @@ playlists, and shared Blends are synchronized and ready to enjoy.
 • 🏷️ Official v1.0.0 Release with Enhanced Audio Reliability
 
 👉 Jump right back into your music:
-$appUrl
+$openAppUrl
 
 Happy Listening! 🎶
 WhatsPlay Music Team • Developed by Nikhil
@@ -294,7 +295,7 @@ WhatsPlay Music Team • Developed by Nikhil
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom: 26px;">
                 <tr>
                   <td align="center">
-                    <a href="$appUrl" style="display: inline-block; background-color: #1DB954; color: #000000; font-size: 15px; font-weight: 800; text-decoration: none; padding: 15px 40px; border-radius: 30px; letter-spacing: 0.3px; box-shadow: 0 4px 18px rgba(29, 185, 84, 0.4);">
+                    <a href="$openAppUrl" style="display: inline-block; background-color: #1DB954; color: #000000; font-size: 15px; font-weight: 800; text-decoration: none; padding: 15px 40px; border-radius: 30px; letter-spacing: 0.3px; box-shadow: 0 4px 18px rgba(29, 185, 84, 0.4);">
                       Resume Listening Now
                     </a>
                   </td>
