@@ -23,6 +23,10 @@
 </p>
 
 <p align="center">
+  <img src="assets/screenshots/whatsplay_feature_showcase_banner.png" alt="WhatsPlay Feature Highlights Panoramic Banner" width="100%" />
+</p>
+
+<p align="center">
   <img src="assets/screenshots/whatsplay_showcase_banner.png" alt="WhatsPlay App Showcase Banner" width="100%" />
 </p>
 
@@ -203,6 +207,10 @@ WhatsPlay follows the **MVVM + Repository Pattern** to separate data access, bus
 ---
 
 ## 📱 Screenshots & UI Walkthrough
+
+<p align="center">
+  <img src="assets/screenshots/whatsplay_feature_showcase_banner.png" alt="WhatsPlay Feature Highlights Panoramic Banner" width="100%" />
+</p>
 
 <p align="center">
   <img src="assets/screenshots/whatsplay_showcase_banner.png" alt="WhatsPlay Panoramic Showcase Banner" width="100%" />
