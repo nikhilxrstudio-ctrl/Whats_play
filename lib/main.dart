@@ -22,6 +22,7 @@ import 'services/audio_player_handler.dart';
 import 'services/auth_service.dart';
 import 'services/blend_service.dart';
 import 'services/deep_link_service.dart';
+import 'services/font_service.dart';
 import 'services/local_database_service.dart';
 import 'services/notification_service.dart';
 import 'services/onboarding_service.dart';
@@ -168,6 +169,8 @@ Future<void> main() async {
   Get.put<AppUpdateService>(AppUpdateService(), permanent: true);
   Get.put<BlendService>(BlendService(), permanent: true);
   Get.put<DeepLinkService>(DeepLinkService(), permanent: true);
+  final fontService = await FontService().init();
+  Get.put<FontService>(fontService, permanent: true);
   Get.put<PlayerController>(
     PlayerController(audioHandler, databaseService: databaseService),
     permanent: true,
@@ -213,35 +216,40 @@ class WhatsPlayApp extends StatelessWidget {
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.noScaling,
           ),
-          child: GetMaterialApp(
-          title: AppConstants.appTitle,
-          debugShowCheckedModeBanner: false,
-          themeMode: ThemeMode.dark,
-          darkTheme: ThemeData(
-            brightness: Brightness.dark,
-            scaffoldBackgroundColor: AppColors.background,
-            primaryColor: AppColors.primary,
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.primary,
-              surface: AppColors.surface,
-            ),
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            focusColor: Colors.transparent,
-            splashFactory: NoSplash.splashFactory,
-            listTileTheme: const ListTileThemeData(
-              tileColor: Colors.transparent,
-              selectedTileColor: Colors.transparent,
-            ),
-            useMaterial3: true,
-            fontFamily: 'Roboto',
-          ),
-          initialRoute: initialRoute,
-          getPages: AppPages.routes,
-          defaultTransition: Transition.cupertino,
-          transitionDuration: const Duration(milliseconds: 280),
-          ),
+          child: Obx(() {
+            final fontFamily = Get.isRegistered<FontService>()
+                ? FontService.to.selectedFontFamily.value
+                : 'Roboto';
+            return GetMaterialApp(
+              title: AppConstants.appTitle,
+              debugShowCheckedModeBanner: false,
+              themeMode: ThemeMode.dark,
+              darkTheme: ThemeData(
+                brightness: Brightness.dark,
+                scaffoldBackgroundColor: AppColors.background,
+                primaryColor: AppColors.primary,
+                colorScheme: const ColorScheme.dark(
+                  primary: AppColors.primary,
+                  surface: AppColors.surface,
+                ),
+                splashColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+                hoverColor: Colors.transparent,
+                focusColor: Colors.transparent,
+                splashFactory: NoSplash.splashFactory,
+                listTileTheme: const ListTileThemeData(
+                  tileColor: Colors.transparent,
+                  selectedTileColor: Colors.transparent,
+                ),
+                useMaterial3: true,
+                fontFamily: fontFamily,
+              ),
+              initialRoute: initialRoute,
+              getPages: AppPages.routes,
+              defaultTransition: Transition.cupertino,
+              transitionDuration: const Duration(milliseconds: 280),
+            );
+          }),
         );
       },
     );

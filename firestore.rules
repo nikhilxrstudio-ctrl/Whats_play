@@ -59,5 +59,17 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // ── SONG DOWNLOADS COLLECTION ────────────────────────────────────
+    // In-app offline song download analytics
+    match /song_downloads/{downloadId} {
+      allow read, write: if true;
+    }
+
+    // ── FEEDBACK COLLECTION ──────────────────────────────────────────
+    // User bug reports and feature requests submitted from Profile -> Feedback
+    match /feedback/{feedbackId} {
+      allow read, write: if true;
+    }
+
   }
 }

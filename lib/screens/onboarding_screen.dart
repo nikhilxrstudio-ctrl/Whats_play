@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../constants/app_colors.dart';
 import '../routes/app_routes.dart';
+import '../services/analytics_service.dart';
 import '../services/auth_service.dart';
 import '../services/notification_service.dart';
 import '../services/onboarding_service.dart';
@@ -60,6 +61,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   void initState() {
     super.initState();
+    AnalyticsService.instance.logOnboardingStarted();
     final auth = Get.isRegistered<AuthService>() ? AuthService.to : null;
     final bool alreadyLoggedIn = auth?.isLoggedIn.value ?? false;
 

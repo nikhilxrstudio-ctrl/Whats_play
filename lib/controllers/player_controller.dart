@@ -9,9 +9,12 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../models/track_model.dart';
+import '../services/analytics_service.dart';
 import '../services/audio_player_handler.dart';
 import '../services/auth_service.dart';
+import '../services/download_permission_service.dart';
 import '../services/local_database_service.dart';
+import '../widgets/download_permission_sheet.dart';
 import 'music_controller.dart';
 
 class PlayerController extends GetxController {
@@ -70,6 +73,10 @@ class PlayerController extends GetxController {
           }
         }
         _syncDownloadEventToFirestore(track, isAdded: false);
+        AnalyticsService.instance.logSongDownload(
+          trackId: track.trackId,
+          status: 'removed',
+        );
         debugPrint('[PlayerController] Removed "${track.title}" from downloads.');
         if (Get.overlayContext != null) {
           Get.rawSnackbar(
@@ -82,6 +89,17 @@ class PlayerController extends GetxController {
         debugPrint('[PlayerController] Error removing downloaded song: $e');
       }
     } else {
+      final permStatus = await DownloadPermissionService.checkStatus();
+      if (permStatus != DownloadPermissionStatus.granted) {
+        final ctx = Get.overlayContext ?? Get.context;
+        if (ctx == null || !ctx.mounted) return;
+        final granted = await DownloadPermissionSheet.show(
+          ctx,
+          initialStatus: permStatus,
+        );
+        if (!granted) return;
+      }
+
       downloadingTrackIds.add(track.trackId);
       try {
         String? localFilePath;
@@ -130,6 +148,10 @@ class PlayerController extends GetxController {
           downloadedTrack,
           isAdded: true,
           fileSize: fileSizeString ?? '3.5 MB',
+        );
+        AnalyticsService.instance.logSongDownload(
+          trackId: downloadedTrack.trackId,
+          status: 'completed',
         );
 
         debugPrint('[PlayerController] Saved "${track.title}" to downloads.');
@@ -210,6 +232,10 @@ class PlayerController extends GetxController {
       likedTracks.removeWhere((t) => t.trackId == track.trackId);
       try {
         await _databaseService.removeLikedSong(track.trackId);
+        AnalyticsService.instance.logSongLikeToggled(
+          trackId: track.trackId,
+          liked: false,
+        );
         debugPrint('[PlayerController] Removed "${track.title}" from local storage.');
       } catch (e) {
         debugPrint('[PlayerController] Error removing liked song from storage: $e');
@@ -221,6 +247,10 @@ class PlayerController extends GetxController {
       }
       try {
         await _databaseService.saveLikedSong(track);
+        AnalyticsService.instance.logSongLikeToggled(
+          trackId: track.trackId,
+          liked: true,
+        );
         debugPrint('[PlayerController] Saved "${track.title}" to local storage.');
       } catch (e) {
         debugPrint('[PlayerController] Error saving liked song to storage: $e');
@@ -410,6 +440,10 @@ class PlayerController extends GetxController {
     }
 
     debugPrint('[PlayerController] Loading track: "${track.title}" from: $audioUrlToPlay');
+    AnalyticsService.instance.logSongPlayed(
+      trackId: track.trackId,
+      isOffline: audioUrlToPlay != track.audioUrl,
+    );
 
     try {
       await _audioHandler.playTrack(

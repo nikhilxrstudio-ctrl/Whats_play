@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../constants/app_constants.dart';
@@ -7,6 +9,7 @@ import '../models/audio_verification_model.dart';
 import '../models/playlist_model.dart';
 import '../models/track_model.dart';
 import '../repositories/music_repository.dart';
+import '../services/analytics_service.dart';
 import '../services/local_database_service.dart';
 import '../services/onboarding_service.dart';
 
@@ -31,6 +34,8 @@ class MusicController extends GetxController {
   final Rx<ViewState> state = ViewState.initial.obs;
   final RxList<TrackModel> tracks = <TrackModel>[].obs;
   final RxString errorMessage = ''.obs;
+  final RxBool isOffline = false.obs;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
   // Selected Category / Genre
   final RxString selectedCategory = 'All'.obs;
@@ -127,6 +132,46 @@ class MusicController extends GetxController {
 
   void selectLibraryFilter(String filter) {
     selectedLibraryFilter.value = filter;
+  }
+
+  /// Opens Your Library directly on the Downloaded section (used when offline).
+  void openDownloadedLibrary() {
+    isViewingLikedSongs.value = false;
+    activeCustomPlaylist.value = null;
+    selectLibraryFilter('Downloaded');
+    changeTab(2);
+  }
+
+  bool _isDisconnected(List<ConnectivityResult> results) {
+    return results.isEmpty ||
+        results.every((result) => result == ConnectivityResult.none);
+  }
+
+  Future<void> _initConnectivityMonitor() async {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    try {
+      final connectivity = Connectivity();
+      final initialResults = await connectivity.checkConnectivity();
+      final offlineNow = _isDisconnected(initialResults);
+      isOffline.value = offlineNow;
+      if (offlineNow) {
+        openDownloadedLibrary();
+      }
+
+      _connectivitySub = connectivity.onConnectivityChanged.listen((results) {
+        final nowOffline = _isDisconnected(results);
+        final wasOffline = isOffline.value;
+        isOffline.value = nowOffline;
+
+        if (nowOffline && !wasOffline) {
+          openDownloadedLibrary();
+        } else if (!nowOffline && wasOffline && tracks.isEmpty && trendingTracks.isEmpty) {
+          refreshCatalogue();
+        }
+      });
+    } catch (e) {
+      debugPrint('[MusicController] Connectivity monitor skipped: $e');
+    }
   }
 
   // Followed artists collection
@@ -445,6 +490,7 @@ class MusicController extends GetxController {
 
   @override
   void onClose() {
+    _connectivitySub?.cancel();
     _searchDebounceTimer?.cancel();
     searchTextController.dispose();
     searchFocusNode.dispose();
@@ -466,6 +512,7 @@ class MusicController extends GetxController {
       resetSearchToBrowseAll();
     }
     currentTabIndex.value = index;
+    AnalyticsService.instance.logTabSelected(index);
     if (tabController != null && tabController!.index != index) {
       tabController!.animateTo(index);
     } else if (pageController.hasClients && pageController.page?.round() != index) {
@@ -479,6 +526,7 @@ class MusicController extends GetxController {
     searchFocusNode.addListener(() {
       isSearchFieldFocused.value = searchFocusNode.hasFocus;
     });
+    _initConnectivityMonitor();
     loadCategoryPreferences();
     fetchTracks();
     loadFollowedArtists();

@@ -208,6 +208,18 @@ WhatsPlay follows the **MVVM + Repository Pattern** to separate data access, bus
   <img src="assets/screenshots/whatsplay_showcase_banner.png" alt="WhatsPlay Panoramic Showcase Banner" width="100%" />
 </p>
 
+### ✨ Feature Highlights Showcase
+
+| 🎵 Indian & Global Music | 🎧 Ad-Free Player & Lyrics | 📥 Offline Library |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/feature_1_home_discovery.png" width="260" alt="Indian & Global Music Discovery" /> | <img src="assets/screenshots/feature_2_player_lyrics.png" width="260" alt="Ad-Free Player & In-App Lyrics" /> | <img src="assets/screenshots/feature_3_offline_library.png" width="260" alt="Download & Listen Offline" /> |
+| *Curated Bollywood, Punjabi & Gujarati Hits* | *Zero Ads & In-App Lyrics* | *Save Tracks & Play Without Internet* |
+
+| 🎨 Custom App Fonts | 🤝 Live Blends |
+| :---: | :---: |
+| <img src="assets/screenshots/feature_4_font_customization.png" width="260" alt="Custom App Font Styles" /> | <img src="assets/screenshots/feature_5_artist_blends.png" width="260" alt="Live Collaborative Blends" /> |
+| *8+ Font Styles (Roboto, Poppins, Kalam & more)* | *Real-Time Shared Listening Rooms* |
+
 ### 📸 Google Play Store Feature Mockups
 
 | 🎧 Listen With No Limits | 🔍 Browse By Category | 🎵 Studio Music Player |

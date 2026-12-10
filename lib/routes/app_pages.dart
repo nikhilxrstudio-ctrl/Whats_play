@@ -8,6 +8,7 @@ import '../repositories/music_repository.dart';
 import '../screens/artist_detail_screen.dart';
 import '../screens/blend_detail_screen.dart';
 import '../screens/category_detail_screen.dart';
+import '../screens/feedback_screen.dart';
 import '../screens/liked_songs_screen.dart';
 import '../screens/music_catalogue_screen.dart';
 import '../screens/music_player_screen.dart';
@@ -79,6 +80,12 @@ class AppPages {
     GetPage(
       name: AppRoutes.profile,
       page: () => const ProfileScreen(),
+      transition: Transition.cupertino,
+      popGesture: true,
+    ),
+    GetPage(
+      name: AppRoutes.feedback,
+      page: () => const FeedbackScreen(),
       transition: Transition.cupertino,
       popGesture: true,
     ),

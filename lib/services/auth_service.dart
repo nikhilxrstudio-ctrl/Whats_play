@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'analytics_service.dart';
 import 'email_template_service.dart';
 import 'notification_service.dart';
 
@@ -431,10 +432,15 @@ class AuthService extends GetxService {
       final user = userCredential.user;
 
       if (user != null) {
+        final isNewAuthUser = userCredential.additionalUserInfo?.isNewUser ?? false;
         await _syncUserState(
           user,
           source: source,
-          isNewAuthUser: userCredential.additionalUserInfo?.isNewUser ?? false,
+          isNewAuthUser: isNewAuthUser,
+        );
+        AnalyticsService.instance.logSignIn(
+          source: source,
+          isNewUser: isNewAuthUser,
         );
         return true;
       }
@@ -467,6 +473,7 @@ class AuthService extends GetxService {
       await prefs.remove('auth_user_photo');
       await prefs.setBool('auth_is_logged_in', false);
       await _syncUserState(null);
+      AnalyticsService.instance.logSignOut();
     } catch (e) {
       debugPrint('[AuthService] Sign-Out error: $e');
     } finally {

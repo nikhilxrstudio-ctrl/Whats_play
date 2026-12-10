@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import '../constants/app_colors.dart';
+import '../services/auth_service.dart';
 import 'glass_surface.dart';
 
 class SpotifyBottomNavigationBar extends StatelessWidget {
@@ -31,6 +33,11 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
       label: 'Your Library',
       selectedIcon: CupertinoIcons.music_albums_fill,
       unselectedIcon: CupertinoIcons.music_albums,
+    ),
+    _BottomNavItemData(
+      label: 'Profile',
+      selectedIcon: CupertinoIcons.person_crop_circle_fill,
+      unselectedIcon: CupertinoIcons.person_crop_circle,
     ),
   ];
 
@@ -67,6 +74,86 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
     final isSelected = currentIndex == index;
     final color = isSelected ? AppColors.primary : AppColors.textMuted;
 
+    if (index == 3 && Get.isRegistered<AuthService>()) {
+      final auth = Get.find<AuthService>();
+      return Expanded(
+        child: Obx(() {
+          final isLoggedIn = auth.isLoggedIn.value;
+          final photoUrl = auth.userPhotoUrl.value;
+          final displayLabel = isLoggedIn ? 'Profile' : 'Guest';
+
+          return InkWell(
+            onTap: () => onTabSelected(index),
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedScale(
+                  scale: isSelected ? 1.08 : 1.0,
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  child: isLoggedIn
+                      ? Container(
+                          width: 22.w,
+                          height: 22.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : Colors.white38,
+                              width: isSelected ? 1.8 : 1.0,
+                            ),
+                          ),
+                          child: ClipOval(
+                            child: photoUrl.isNotEmpty
+                                ? Image.network(
+                                    photoUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stack) =>
+                                        Icon(
+                                      selectedIcon,
+                                      color: color,
+                                      size: 20.sp,
+                                    ),
+                                  )
+                                : Icon(
+                                    selectedIcon,
+                                    color: color,
+                                    size: 20.sp,
+                                  ),
+                          ),
+                        )
+                      : Icon(
+                          isSelected ? selectedIcon : unselectedIcon,
+                          color: color,
+                          size: 22.sp,
+                        ),
+                ),
+                SizedBox(height: 3.h),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 10.5.sp,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontFamily: '.SF Pro Text',
+                  ),
+                  child: Text(
+                    displayLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      );
+    }
+
     return Expanded(
       child: InkWell(
         onTap: () => onTabSelected(index),
@@ -96,7 +183,7 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
                 fontFamily: '.SF Pro Text',
               ),
               child: Text(
-                label,
+                index == 3 ? 'Guest' : label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

@@ -7,10 +7,16 @@ import '../constants/app_colors.dart';
 import '../constants/app_constants.dart';
 import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
+import '../routes/app_routes.dart';
 import '../screens/liked_songs_screen.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
+import '../services/download_permission_service.dart';
+import '../services/font_service.dart';
 import '../services/notification_service.dart';
+import '../services/onboarding_service.dart';
+import '../widgets/download_permission_sheet.dart';
+import 'glass_surface.dart';
 import 'notification_permission_sheet.dart';
 
 class ProfileView extends StatelessWidget {
@@ -57,8 +63,18 @@ class ProfileView extends StatelessWidget {
 
           SizedBox(height: 24.h),
 
+          // User's Music Preferences Section
+          _buildMusicPreferencesSection(context, musicCtrl),
+
+          SizedBox(height: 24.h),
+
           // Audio & Streaming Preferences Section
           _buildPreferencesSection(context),
+
+          SizedBox(height: 24.h),
+
+          // Feedback & Support Section
+          _buildFeedbackSection(),
 
           SizedBox(height: 24.h),
 
@@ -231,112 +247,68 @@ class ProfileView extends StatelessWidget {
 
   Widget _buildLoggedOutHeader(BuildContext context, AuthService auth) {
     return Container(
-      padding: EdgeInsets.all(22.w),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF1DB954).withValues(alpha: 0.24),
-            const Color(0xFF282828),
-            const Color(0xFF191919),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20.r),
+        color: const Color(0xFF1E1E1E),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
-          color: const Color(0xFF1DB954).withValues(alpha: 0.4),
-          width: 1.2.w,
+          color: Colors.white.withValues(alpha: 0.08),
+          width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1DB954).withValues(alpha: 0.18),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.all(3.w),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF1DB954), Color(0xFF00E5FF)],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF1DB954).withValues(alpha: 0.4),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: ClipOval(
-                  child: Image.asset(
-                    'assets/icons/app_logo.png',
-                    width: 48.w,
-                    height: 48.w,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 48.w,
-                      height: 48.w,
-                      color: const Color(0xFF242424),
-                      child: const Icon(Icons.music_note_rounded, color: AppColors.primary),
-                    ),
-                  ),
-                ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10.r),
+            child: Image.asset(
+              'assets/icons/app_logo.png',
+              width: 42.w,
+              height: 42.w,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Container(
+                width: 42.w,
+                height: 42.w,
+                color: const Color(0xFF242424),
+                child: const Icon(Icons.music_note_rounded, color: AppColors.primary),
               ),
-              SizedBox(width: 14.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome to WhatsPlay',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    SizedBox(height: 3.h),
-                    Text(
-                      'Sign in to sync your music & favorites',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Sign in to WhatsPlay',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
                 ),
-              ),
-            ],
+                SizedBox(height: 2.h),
+                Text(
+                  'Sync liked songs & playlists',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
-          SizedBox(height: 18.h),
-
-          // Feature Benefit Pills
-          Wrap(
-            spacing: 8.w,
-            runSpacing: 6.h,
-            children: [
-              _buildFeaturePill(Icons.cloud_sync_rounded, 'Cloud Sync'),
-              _buildFeaturePill(CupertinoIcons.heart_fill, 'Liked Songs Backup'),
-              _buildFeaturePill(CupertinoIcons.device_phone_portrait, 'Cross-Device'),
-            ],
-          ),
-
-          SizedBox(height: 20.h),
-
-          // Google Sign-In Button
+          SizedBox(width: 10.w),
           Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(28.r),
+              borderRadius: BorderRadius.circular(20.r),
               onTap: auth.isLoading.value
                   ? null
                   : () async {
@@ -354,80 +326,29 @@ class ProfileView extends StatelessWidget {
                       }
                     },
               child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 13.h),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(28.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
-                child: Center(
-                  child: auth.isLoading.value
-                      ? SizedBox(
-                          width: 22.w,
-                          height: 22.w,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
-                          ),
-                        )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.g_mobiledata_rounded,
-                              size: 32.sp,
-                              color: Colors.black,
-                            ),
-                            SizedBox(width: 4.w),
-                            Text(
-                              'Continue with Google',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 14.5.sp,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                          ],
+                child: auth.isLoading.value
+                    ? SizedBox(
+                        width: 16.w,
+                        height: 16.w,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                         ),
-                ),
+                      )
+                    : Text(
+                        'Sign In',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 12.5.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFeaturePill(IconData icon, String label) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.1),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12.sp, color: AppColors.primary),
-          SizedBox(width: 5.w),
-          Text(
-            label,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -444,12 +365,12 @@ class ProfileView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Your Activity',
+          'YOUR ACTIVITY',
           style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 17.sp,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
+            color: AppColors.textMuted,
+            fontSize: 11.5.sp,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
           ),
         ),
         SizedBox(height: 12.h),
@@ -489,7 +410,7 @@ class ProfileView extends StatelessWidget {
                 subtitle: 'Offline tracks',
                 onTap: () {
                   Get.back();
-                  musicCtrl?.changeTab(2);
+                  musicCtrl?.openDownloadedLibrary();
                 },
               ),
             ),
@@ -511,6 +432,7 @@ class ProfileView extends StatelessWidget {
                 subtitle: 'Custom sets',
                 onTap: () {
                   Get.back();
+                  musicCtrl?.selectLibraryFilter('Playlists');
                   musicCtrl?.changeTab(2);
                 },
               ),
@@ -529,6 +451,7 @@ class ProfileView extends StatelessWidget {
                 subtitle: 'Recently played',
                 onTap: () {
                   Get.back();
+                  musicCtrl?.selectLibraryFilter('History');
                   musicCtrl?.changeTab(2);
                 },
               ),
@@ -548,77 +471,69 @@ class ProfileView extends StatelessWidget {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(14.w),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: gradientColors,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8.r),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E1E1E),
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.08),
+              width: 1,
+            ),
           ),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: accentColor.withValues(alpha: 0.35),
-            width: 1.2.w,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: accentColor.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(6.w),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Icon(icon, color: accentColor, size: 20.sp),
+          child: Row(
+            children: [
+              Container(
+                width: 36.w,
+                height: 36.w,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(6.r),
                 ),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: AppColors.textMuted,
-                  size: 12.sp,
+                child: Icon(icon, color: AppColors.primary, size: 18.sp),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      '$value • $subtitle',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 10.5.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            Text(
-              value,
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 22.sp,
-                fontWeight: FontWeight.w800,
               ),
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              title,
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 12.5.sp,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            SizedBox(height: 1.h),
-            Text(
-              subtitle,
-              style: TextStyle(
+              Icon(
+                Icons.arrow_forward_ios_rounded,
                 color: AppColors.textMuted,
-                fontSize: 10.5.sp,
+                size: 11.sp,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -629,12 +544,12 @@ class ProfileView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Settings & Audio',
+          'SETTINGS & AUDIO',
           style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 17.sp,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
+            color: AppColors.textMuted,
+            fontSize: 11.5.sp,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
           ),
         ),
         SizedBox(height: 12.h),
@@ -649,23 +564,23 @@ class ProfileView extends StatelessWidget {
           ),
           child: Column(
             children: [
-              _buildSettingTile(
-                icon: Icons.high_quality_rounded,
-                title: 'Streaming Quality',
-                subtitle: 'High (320 kbps AAC & MP3)',
-              ),
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
-              _buildSettingTile(
-                icon: Icons.offline_pin_rounded,
-                title: 'Offline Storage',
-                subtitle: 'Encrypted sandbox cache with no media scanner leaks',
-              ),
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
-              _buildSettingTile(
-                icon: Icons.music_note_rounded,
-                title: 'Dual-Engine Audio',
-                subtitle: 'Official JioSaavn & decentralized Audius streams',
-              ),
+              Obx(() {
+                final fontService = Get.isRegistered<FontService>()
+                    ? FontService.to
+                    : null;
+                final currentFont = fontService?.selectedFontFamily.value ?? 'Roboto';
+                return _buildSettingTile(
+                  icon: Icons.font_download_rounded,
+                  title: 'App Font Style',
+                  subtitle: 'Current: $currentFont • Tap to change',
+                  trailing: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: AppColors.textMuted,
+                    size: 13.sp,
+                  ),
+                  onTap: () => _showFontPickerSheet(context),
+                );
+              }),
               Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
               Obx(() {
                 final notifService = Get.isRegistered<NotificationService>()
@@ -701,7 +616,7 @@ class ProfileView extends StatelessWidget {
                 final isChecking = updateService?.isCheckingUpdate.value ?? false;
                 final hasUpdate = updateService?.isUpdateAvailable.value ?? false;
                 final latest = updateService?.latestUpdate.value;
-                final installed = updateService?.installedVersionLabel.value ?? 'v1.0.16 (17)';
+                final installed = updateService?.installedVersionLabel.value ?? 'v1.0.20 (21)';
 
                 return _buildSettingTile(
                   icon: Icons.system_update_rounded,
@@ -761,7 +676,564 @@ class ProfileView extends StatelessWidget {
                   },
                 );
               }),
+              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              FutureBuilder<DownloadPermissionStatus>(
+                future: DownloadPermissionService.checkStatus(),
+                builder: (ctx, snapshot) {
+                  final isGranted = snapshot.data == DownloadPermissionStatus.granted;
+                  return _buildSettingTile(
+                    icon: Icons.folder_open_rounded,
+                    title: 'Download Storage Permission',
+                    subtitle: isGranted
+                        ? 'Allowed • Ready for offline downloads'
+                        : 'Required for offline music downloads',
+                    trailing: Icon(
+                      isGranted ? Icons.check_circle_rounded : Icons.arrow_forward_ios_rounded,
+                      color: isGranted ? AppColors.primary : AppColors.textMuted,
+                      size: isGranted ? 18.sp : 13.sp,
+                    ),
+                    onTap: () {
+                      DownloadPermissionSheet.show(context);
+                    },
+                  );
+                },
+              ),
+              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              _buildSettingTile(
+                icon: Icons.high_quality_rounded,
+                title: 'Streaming Quality',
+                subtitle: 'High (320 kbps AAC & MP3)',
+              ),
+              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              _buildSettingTile(
+                icon: Icons.offline_pin_rounded,
+                title: 'Offline Storage',
+                subtitle: 'Private app sandbox cache for downloaded songs',
+              ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMusicPreferencesSection(
+    BuildContext context,
+    MusicController? musicCtrl,
+  ) {
+    final savedGenres = (musicCtrl?.userFavoriteCategories ?? <String>[])
+        .where((g) => g != 'All')
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'YOUR MUSIC PREFERENCES',
+              style: TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 11.5.sp,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+              ),
+            ),
+            GestureDetector(
+              onTap: () => _showPreferencesEditor(context, musicCtrl),
+              child: Text(
+                'Edit',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 12.5.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 12.h),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(16.w),
+          decoration: BoxDecoration(
+            color: const Color(0xFF202020),
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.08),
+              width: 1,
+            ),
+          ),
+          child: savedGenres.isEmpty
+              ? Row(
+                  children: [
+                    Icon(
+                      CupertinoIcons.sparkles,
+                      color: AppColors.primary,
+                      size: 18.sp,
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Text(
+                        'All genres selected • Tap Edit to customize your taste',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12.5.sp,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Wrap(
+                  spacing: 8.w,
+                  runSpacing: 8.h,
+                  children: savedGenres.map((genre) {
+                    return Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 6.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(20.r),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Text(
+                        genre,
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+        ),
+      ],
+    );
+  }
+
+  void _showPreferencesEditor(
+    BuildContext context,
+    MusicController? musicCtrl,
+  ) {
+    const availableGenres = [
+      'Bollywood',
+      'Punjabi',
+      'Gujarati',
+      'Romantic',
+      'Party',
+      'Pop',
+      'Hip-Hop/Rap',
+      'Rock',
+      'Lo-Fi',
+      'Chill',
+      'Classical',
+      'R&B / Soul',
+      'Electronic',
+      'Jazz',
+      'Acoustic',
+    ];
+    final selected = (musicCtrl?.userFavoriteCategories ?? <String>[])
+        .where((g) => g != 'All')
+        .toSet();
+
+    Get.bottomSheet<void>(
+      StatefulBuilder(
+        builder: (ctx, setModalState) => ClipRRect(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+          child: GlassSurface(
+            topOpacity: 0.72,
+            bottomOpacity: 0.88,
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40.w,
+                          height: 4.h,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(100.r),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 14.h),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Edit Music Preferences',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => Navigator.of(ctx).maybePop(),
+                            borderRadius: BorderRadius.circular(20.r),
+                            child: Container(
+                              padding: EdgeInsets.all(6.w),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceLight,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.close_rounded,
+                                color: AppColors.textSecondary,
+                                size: 18.sp,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        'Choose genres you love for Home chips & recommendations.',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12.5.sp,
+                        ),
+                      ),
+                      SizedBox(height: 16.h),
+                      Wrap(
+                        spacing: 8.w,
+                        runSpacing: 8.h,
+                        children: availableGenres.map((genre) {
+                          final isSelected = selected.contains(genre);
+                          return GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setModalState(() {
+                                if (isSelected) {
+                                  selected.remove(genre);
+                                } else {
+                                  selected.add(genre);
+                                }
+                              });
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 8.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.surfaceLight,
+                                borderRadius: BorderRadius.circular(20.r),
+                              ),
+                              child: Text(
+                                genre,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.black
+                                      : AppColors.textPrimary,
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      SizedBox(height: 22.h),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 46.h,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            final list = selected.toList();
+                            await OnboardingService().saveGenres(list);
+                            await musicCtrl?.loadCategoryPreferences();
+                            if (Get.isRegistered<NotificationService>()) {
+                              NotificationService.to.syncGenreTopicSubscriptions(list);
+                            }
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.black,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(23.r),
+                            ),
+                            textStyle: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          child: const Text('Save Preferences'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      isScrollControlled: true,
+    );
+  }
+
+  void _showFontPickerSheet(BuildContext context) {
+    final fontService = Get.isRegistered<FontService>() ? FontService.to : null;
+
+    Get.bottomSheet<void>(
+      ClipRRect(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        child: GlassSurface(
+          topOpacity: 0.72,
+          bottomOpacity: 0.88,
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+                child: Obx(() {
+                  final activeFamily =
+                      fontService?.selectedFontFamily.value ?? 'Roboto';
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                      Center(
+                        child: Container(
+                          width: 40.w,
+                          height: 4.h,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(100.r),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 14.h),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Choose App Font',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => Get.back(),
+                            borderRadius: BorderRadius.circular(20.r),
+                            child: Container(
+                              padding: EdgeInsets.all(6.w),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceLight,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.close_rounded,
+                                color: AppColors.textSecondary,
+                                size: 18.sp,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        'Select a font family for the entire WhatsPlay app.',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12.5.sp,
+                        ),
+                      ),
+                      SizedBox(height: 14.h),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: FontService.availableFonts.map((font) {
+                        final isSelected = activeFamily == font.fontFamily;
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: 8.h),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12.r),
+                              onTap: () async {
+                                HapticFeedback.selectionClick();
+                                await fontService?.setFontFamily(font.fontFamily);
+                                Get.back();
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 14.w,
+                                  vertical: 11.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.primary.withValues(alpha: 0.16)
+                                      : const Color(0xFF1E1E1E),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : Colors.white.withValues(alpha: 0.08),
+                                    width: isSelected ? 1.4 : 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text(
+                                                font.displayName,
+                                                style: TextStyle(
+                                                  fontFamily: font.fontFamily,
+                                                  color: AppColors.textPrimary,
+                                                  fontSize: 15.sp,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                              SizedBox(width: 8.w),
+                                              Container(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 8.w,
+                                                  vertical: 2.h,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: isSelected
+                                                      ? AppColors.primary
+                                                      : Colors.white.withValues(
+                                                          alpha: 0.08,
+                                                        ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                    100.r,
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  font.badge,
+                                                  style: TextStyle(
+                                                    color: isSelected
+                                                        ? Colors.black
+                                                        : AppColors.textSecondary,
+                                                    fontSize: 10.sp,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          SizedBox(height: 2.h),
+                                          Text(
+                                            font.tagline,
+                                            style: TextStyle(
+                                              fontFamily: font.fontFamily,
+                                              color: AppColors.textMuted,
+                                              fontSize: 11.5.sp,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      isSelected
+                                          ? Icons.check_circle_rounded
+                                          : Icons.radio_button_unchecked_rounded,
+                                      color: isSelected
+                                          ? AppColors.primary
+                                          : AppColors.textMuted,
+                                      size: 20.sp,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+                }),
+              ),
+            ),
+          ),
+        ),
+      ),
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      isScrollControlled: true,
+    );
+  }
+
+  Widget _buildFeedbackSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'FEEDBACK & SUPPORT',
+          style: TextStyle(
+            color: AppColors.textMuted,
+            fontSize: 11.5.sp,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
+        SizedBox(height: 12.h),
+        Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF202020),
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.08),
+              width: 1,
+            ),
+          ),
+          child: _buildSettingTile(
+            icon: CupertinoIcons.chat_bubble_text_fill,
+            title: 'Send Feedback & Bug Report',
+            subtitle: 'Report bugs, request features, or share suggestions',
+            trailing: Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: AppColors.textMuted,
+              size: 13.sp,
+            ),
+            onTap: () => Get.toNamed(AppRoutes.feedback),
           ),
         ),
       ],

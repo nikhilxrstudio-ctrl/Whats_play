@@ -29,6 +29,7 @@ import 'liked_songs_screen.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_track_card.dart';
 import '../widgets/playlist_icon_helper.dart';
+import '../widgets/profile_view.dart';
 import '../widgets/spotify_artist_selector.dart';
 import '../widgets/spotify_back_button.dart';
 import '../widgets/spotify_bottom_navigation_bar.dart';
@@ -53,9 +54,9 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
     super.initState();
     controller = Get.find<MusicController>();
     _tabController = TabController(
-      length: 3,
+      length: 4,
       vsync: this,
-      initialIndex: controller.currentTabIndex.value.clamp(0, 2),
+      initialIndex: controller.currentTabIndex.value.clamp(0, 3),
     );
     controller.tabController = _tabController;
 
@@ -237,6 +238,33 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                     ),
                   ),
                 );
+              } else if (controller.currentTabIndex.value == 3) {
+                final auth = Get.isRegistered<AuthService>()
+                    ? Get.find<AuthService>()
+                    : null;
+                final isLoggedIn = auth?.isLoggedIn.value ?? false;
+                return AppBar(
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  scrolledUnderElevation: 0,
+                  flexibleSpace: const GlassSurface(
+                    isTopBar: true,
+                    child: SizedBox.expand(),
+                  ),
+                  centerTitle: false,
+                  titleSpacing: 16.w,
+                  toolbarHeight: 56.h,
+                  title: Text(
+                    isLoggedIn ? 'Profile & Account' : 'Guest Profile',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                );
               } else {
                 return AppBar(
                   backgroundColor: Colors.transparent,
@@ -305,6 +333,13 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
               _KeepAliveTab(child: _buildHomeView(context)),
               _KeepAliveTab(child: _buildSearchView(context)),
               _KeepAliveTab(child: _buildLibraryView(context)),
+              _KeepAliveTab(
+                child: Builder(
+                  builder: (innerContext) => ProfileView(
+                    topPadding: MediaQuery.paddingOf(innerContext).top,
+                  ),
+                ),
+              ),
             ],
           ),
           bottomNavigationBar: Column(
@@ -407,6 +442,17 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
           // 3. Main Body Content (Loading / Error / Empty / SliverList)
           Obx(() {
+            if (controller.isOffline.value && controller.tracks.isEmpty) {
+              return SliverFillRemaining(
+                hasScrollBody: false,
+                child: _buildOfflineEmptyState(
+                  title: "You're offline",
+                  subtitle:
+                      'Connect to the internet to stream music, or listen to your downloaded songs anytime.',
+                ),
+              );
+            }
+
             if (controller.isLoading) {
               return SliverFillRemaining(
                 hasScrollBody: false,
@@ -1905,28 +1951,37 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                 );
               } else if (controller.searchQuery.value.isNotEmpty) {
                 if (controller.searchResults.isEmpty) {
-                  content = Center(
-                    key: const ValueKey('search_empty'),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          CupertinoIcons.search,
-                          size: 48.sp,
-                          color: AppColors.textMuted,
-                        ),
-                        SizedBox(height: 12.h),
-                        Text(
-                          'No results found for "${controller.searchQuery.value}"',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 14.sp,
+                  content = controller.isOffline.value
+                      ? KeyedSubtree(
+                          key: const ValueKey('search_offline'),
+                          child: _buildOfflineEmptyState(
+                            title: "You're offline",
+                            subtitle:
+                                'Connect to search online, or play your downloaded songs anytime.',
                           ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  );
+                        )
+                      : Center(
+                          key: const ValueKey('search_empty'),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                CupertinoIcons.search,
+                                size: 48.sp,
+                                color: AppColors.textMuted,
+                              ),
+                              SizedBox(height: 12.h),
+                              Text(
+                                'No results found for "${controller.searchQuery.value}"',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 14.sp,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        );
                 } else {
                   content = ListView.builder(
                     key: const ValueKey('search_results'),
@@ -3944,6 +3999,68 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
     });
   }
 
+  Widget _buildOfflineEmptyState({
+    required String title,
+    required String subtitle,
+  }) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 28.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              CupertinoIcons.wifi_slash,
+              size: 52.sp,
+              color: AppColors.primary,
+            ),
+            SizedBox(height: 14.h),
+            Text(
+              title,
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 17.sp,
+                fontWeight: FontWeight.w700,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 6.h),
+            Text(
+              subtitle,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13.sp,
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 18.h),
+            ElevatedButton.icon(
+              onPressed: () => controller.openDownloadedLibrary(),
+              icon: Icon(
+                CupertinoIcons.arrow_down_circle_fill,
+                size: 18.sp,
+              ),
+              label: const Text('Go to Downloaded Songs'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.black,
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 11.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24.r),
+                ),
+                textStyle: TextStyle(
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildDownloadedSection(PlayerController? playerCtrl) {
     if (playerCtrl == null) return const SizedBox.shrink();
 
@@ -3987,6 +4104,38 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
       return ListView(
         children: [
+          if (controller.isOffline.value)
+            Container(
+              margin: EdgeInsets.only(bottom: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    CupertinoIcons.wifi_slash,
+                    size: 16.sp,
+                    color: AppColors.primary,
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      'Offline Mode • Playing from your downloaded library',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
             child: Row(

@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'analytics_service.dart';
 
 /// Tracks whether the user has completed onboarding and stores their
 /// display name + preferred genre categories for personalised Home content.
@@ -61,6 +62,10 @@ class OnboardingService {
     if (name.trim().isNotEmpty) await _prefs!.setString(_kName, name.trim());
     await _prefs!.setStringList(_kGenres, genres);
     await _prefs!.setBool(_kDone, true);
+    AnalyticsService.instance.logOnboardingCompleted(
+      hasName: name.trim().isNotEmpty,
+      genreCount: genres.length,
+    );
   }
 
   /// Reset onboarding (dev / logout helper).

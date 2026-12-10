@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/app_update_info.dart';
 import '../widgets/app_update_bottom_sheet.dart';
+import 'analytics_service.dart';
 
 /// Simple cancellation handle for streaming APK downloads over package:http.
 class UpdateDownloadCancelToken {
@@ -245,6 +246,10 @@ class AppUpdateService extends GetxService {
   void openUpdateSheet() {
     final update = latestUpdate.value;
     if (update == null) return;
+    AnalyticsService.instance.logAppUpdateEvent(
+      action: 'sheet_shown',
+      version: update.displayVersion,
+    );
 
     AppUpdateBottomSheet.show(
       builder: () => Obx(
@@ -268,6 +273,10 @@ class AppUpdateService extends GetxService {
     final update = latestUpdate.value;
     if (update == null) return;
     if (updateStage.value == AppUpdateInstallStage.downloading) return;
+    AnalyticsService.instance.logAppUpdateEvent(
+      action: 'started',
+      version: update.displayVersion,
+    );
 
     updateSheetStatusMessage.value = null;
 

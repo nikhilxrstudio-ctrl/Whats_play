@@ -1,11 +1,15 @@
 package com.whatsplay.music.app
 
+import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -15,7 +19,12 @@ import java.io.File
 class MainActivity : AudioServiceActivity() {
     companion object {
         private const val DEVICE_ACTIONS_CHANNEL = "com.whatsplay.music.app/device_actions"
+        private const val DOWNLOAD_PERMISSION_REQUEST_CODE = 4201
+        private const val PREFS_NAME = "whatsplay_permissions"
+        private const val KEY_DOWNLOAD_PERMISSION_ASKED = "download_permission_asked"
     }
+
+    private var pendingPermissionResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -37,6 +46,40 @@ class MainActivity : AudioServiceActivity() {
                 "installApk" -> {
                     val filePath = call.argument<String>("filePath").orEmpty().trim()
                     result.success(installDownloadedApk(filePath))
+                }
+
+                "checkDownloadPermission" -> {
+                    result.success(checkDownloadPermissionStatus())
+                }
+
+                "requestDownloadPermission" -> {
+                    if (pendingPermissionResult != null) {
+                        result.error("ALREADY_REQUESTING", "Permission request already in progress", null)
+                    } else {
+                        val permission = requiredDownloadPermission()
+                        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
+                            result.success("granted")
+                        } else {
+                            pendingPermissionResult = result
+                            getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                                .edit()
+                                .putBoolean(KEY_DOWNLOAD_PERMISSION_ASKED, true)
+                                .apply()
+                            ActivityCompat.requestPermissions(
+                                this,
+                                arrayOf(permission),
+                                DOWNLOAD_PERMISSION_REQUEST_CODE,
+                            )
+                        }
+                    }
+                }
+
+                "openAppSettings" -> {
+                    val settingsIntent = Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:$packageName"),
+                    )
+                    result.success(tryStartActivity(settingsIntent))
                 }
 
                 else -> result.notImplemented()
@@ -112,6 +155,49 @@ class MainActivity : AudioServiceActivity() {
         } catch (_: Exception) {
             "FAILED"
         }
+    }
+
+    private fun requiredDownloadPermission(): String {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+    }
+
+    private fun checkDownloadPermissionStatus(): String {
+        val permission = requiredDownloadPermission()
+        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
+            return "granted"
+        }
+        val askedBefore = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_DOWNLOAD_PERMISSION_ASKED, false)
+        val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(this, permission)
+        return if (askedBefore && !showRationale) "permanentlyDenied" else "denied"
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode == DOWNLOAD_PERMISSION_REQUEST_CODE) {
+            val pending = pendingPermissionResult
+            pendingPermissionResult = null
+            if (pending != null) {
+                val granted = grantResults.isNotEmpty() &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED
+                if (granted) {
+                    pending.success("granted")
+                } else {
+                    val permission = requiredDownloadPermission()
+                    val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(this, permission)
+                    pending.success(if (showRationale) "denied" else "permanentlyDenied")
+                }
+            }
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     private fun tryStartActivity(intent: Intent): Boolean {

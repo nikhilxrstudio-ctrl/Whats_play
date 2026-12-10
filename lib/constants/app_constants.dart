@@ -2,8 +2,8 @@ import '../models/artist_category_model.dart';
 
 class AppConstants {
   static const String appTitle = 'WhatsPlay Music';
-  static const String catalogueSubtitle = 'Legitimate Music Provider Integration';
-  static const String providerName = 'JioSaavn & Audius Open Music Protocols';
+  static const String catalogueSubtitle = 'High-Speed Music Streaming & Offline Audio';
+  static const String providerName = 'WhatsPlay Dual-Engine Audio';
   static const String licensingNotice =
       'Tracks are streamed legitimately with matching artwork and verified audio URLs.';
 
