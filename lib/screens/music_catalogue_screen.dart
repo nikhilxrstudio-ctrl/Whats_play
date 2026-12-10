@@ -11,6 +11,7 @@ import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
 import '../controllers/section_tracks_controller.dart';
 import '../controllers/category_detail_controller.dart';
+import '../models/app_update_info.dart';
 import '../models/blend_model.dart';
 import '../models/playlist_model.dart';
 import '../routes/app_routes.dart';
@@ -2442,6 +2443,155 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
 
 
+  Widget _buildLibraryUpdateTile() {
+    if (!Get.isRegistered<AppUpdateService>()) {
+      return const SizedBox.shrink();
+    }
+    final updateService = AppUpdateService.to;
+
+    return Obx(() {
+      final hasUpdate = updateService.isUpdateAvailable.value;
+      final latest = updateService.latestUpdate.value;
+      if (!hasUpdate || latest == null) {
+        return const SizedBox.shrink();
+      }
+
+      final stage = updateService.updateStage.value;
+      final progress = updateService.updateDownloadProgress.value.clamp(0.0, 1.0);
+      final percent = (progress * 100).round();
+      final isDownloading = stage == AppUpdateInstallStage.downloading;
+
+      final subtitle = switch (stage) {
+        AppUpdateInstallStage.downloading =>
+          'Downloading in-app ($percent%) • Tap to view progress',
+        AppUpdateInstallStage.downloaded =>
+          'Update APK ready • Tap to install now',
+        AppUpdateInstallStage.permissionRequired =>
+          'Install permission required • Tap to continue',
+        AppUpdateInstallStage.error =>
+          'Update paused • Tap to retry download',
+        AppUpdateInstallStage.ready =>
+          '${latest.formattedSize} • Tap to update app in-app',
+      };
+
+      return Container(
+        margin: EdgeInsets.only(bottom: 14.h),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.primary.withValues(alpha: 0.22),
+              const Color(0xFF1F2B22),
+              const Color(0xFF181818),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.45),
+            width: 1.2.w,
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14.r),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              updateService.openUpdateSheet();
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40.w,
+                    height: 40.w,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(11.r),
+                    ),
+                    child: Icon(
+                      Icons.system_update_rounded,
+                      color: AppColors.primary,
+                      size: 21.sp,
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Update Available • ${latest.displayVersion}',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 13.5.sp,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: 10.w),
+                  if (isDownloading)
+                    SizedBox(
+                      width: 22.w,
+                      height: 22.w,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        value: progress > 0 ? progress : null,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.primary,
+                        ),
+                        backgroundColor: Colors.white.withValues(alpha: 0.15),
+                      ),
+                    )
+                  else
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 5.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(100.r),
+                      ),
+                      child: Text(
+                        stage == AppUpdateInstallStage.downloaded
+                            ? 'Install'
+                            : 'Update',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 11.5.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
   Widget _buildUserProfileTile() {
     final auth = Get.isRegistered<AuthService>()
         ? Get.find<AuthService>()
@@ -3232,6 +3382,9 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
           children: [
             // User Profile Tile right after App Bar
             _buildUserProfileTile(),
+
+            // In-App Update Tile (shown in Your Library when an update is available)
+            _buildLibraryUpdateTile(),
 
             // Category Pills: Playlists, Blends, History, Downloaded, Artists
             SingleChildScrollView(

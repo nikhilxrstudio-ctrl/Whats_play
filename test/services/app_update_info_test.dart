@@ -1,10 +1,15 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:whats_play/constants/app_constants.dart';
 import 'package:whats_play/models/app_update_info.dart';
 import 'package:whats_play/services/app_update_service.dart';
+import 'package:whats_play/widgets/app_update_bottom_sheet.dart';
 
 void main() {
   group('AppUpdateInfo', () {
@@ -106,6 +111,81 @@ void main() {
 
       expect(attempt, 2);
       expect(result.isUpdateAvailable, isFalse);
+    });
+  });
+
+  group('AppUpdateBottomSheet', () {
+    testWidgets('shows Update Now button when ready and progress button while downloading', (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      const sampleUpdate = AppUpdateInfo(
+        latestVersion: '1.0.17',
+        buildNumber: 18,
+        versionTag: 'v1.0.17+18',
+        versionName: 'WhatsPlay Music 1.0.17(18)',
+        apkUrl: 'https://nikhilxrstudio-ctrl.github.io/Whats_play/downloads/WhatsPlay.apk',
+        apkSizeBytes: 30860594,
+        releaseNotes: ['Improved in-app updates'],
+        releasedAt: 'Dec 10, 2026',
+      );
+
+      final stage = AppUpdateInstallStage.ready.obs;
+      final progress = 0.0.obs;
+      final downloadedBytes = 0.obs;
+      var cancelled = false;
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(
+            AppConstants.designWidth,
+            AppConstants.designHeight,
+          ),
+          fontSizeResolver: (num fontSize, ScreenUtil instance) =>
+              fontSize.toDouble(),
+          builder: (_, _) => GetMaterialApp(
+            home: Scaffold(
+              body: Obx(
+                () => AppUpdateBottomSheet(
+                  installedVersionLabel: 'v1.0.16 (17)',
+                  update: sampleUpdate,
+                  isUpdateAvailable: true,
+                  stage: stage.value,
+                  downloadProgress: progress.value,
+                  downloadedBytes: downloadedBytes.value,
+                  totalBytes: sampleUpdate.apkSizeBytes,
+                  onPrimaryAction: () {
+                    stage.value = AppUpdateInstallStage.downloading;
+                    progress.value = 0.45;
+                    downloadedBytes.value = 13887267;
+                  },
+                  onCancelDownload: () {
+                    cancelled = true;
+                    stage.value = AppUpdateInstallStage.ready;
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Update Now (29.4 MB)'), findsOneWidget);
+
+      await tester.tap(find.text('Update Now (29.4 MB)'));
+      await tester.pump();
+
+      expect(find.text('Downloading Update... 45%'), findsOneWidget);
+      expect(find.text('Cancel Download'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.tap(find.text('Cancel Download'));
+      await tester.pump();
+
+      expect(cancelled, isTrue);
+      expect(find.text('Update Now (29.4 MB)'), findsOneWidget);
     });
   });
 }

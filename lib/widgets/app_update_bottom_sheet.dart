@@ -255,11 +255,29 @@ class AppUpdateBottomSheet extends StatelessWidget {
             ],
             SizedBox(height: 16.h),
             if (stage == AppUpdateInstallStage.downloading)
-              _UpdateActionButton(
-                title: 'Cancel Download',
-                icon: CupertinoIcons.xmark_circle,
-                isSecondary: true,
-                onPressed: onCancelDownload,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _DownloadProgressButton(
+                    progress: clampedProgress,
+                    percent: percent,
+                  ),
+                  SizedBox(height: 8.h),
+                  TextButton(
+                    onPressed: onCancelDownload,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                      padding: EdgeInsets.symmetric(vertical: 10.h),
+                    ),
+                    child: Text(
+                      'Cancel Download',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               )
             else if (isUpdateAvailable)
               Column(
@@ -534,52 +552,127 @@ class _DownloadProgressPanel extends StatelessWidget {
   }
 }
 
+class _DownloadProgressButton extends StatelessWidget {
+  const _DownloadProgressButton({
+    required this.progress,
+    required this.percent,
+  });
+
+  final double progress;
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = progress > 0
+        ? 'Downloading Update... $percent%'
+        : 'Starting Download...';
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(100.r),
+      child: Container(
+        height: 48.h,
+        decoration: BoxDecoration(
+          color: const Color(0xFF172C1E),
+          borderRadius: BorderRadius.circular(100.r),
+          border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.55),
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: <Widget>[
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: progress.clamp(0.0, 1.0),
+                  heightFactor: 1.0,
+                  child: Container(
+                    color: AppColors.primary.withValues(alpha: 0.36),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  SizedBox(
+                    width: 16.w,
+                    height: 16.w,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      value: progress > 0 ? progress : null,
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        AppColors.primary,
+                      ),
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
+                    ),
+                  ),
+                  SizedBox(width: 10.w),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _UpdateActionButton extends StatelessWidget {
   const _UpdateActionButton({
     required this.title,
     required this.icon,
     required this.onPressed,
-    this.isSecondary = false,
   });
 
   final String title;
   final IconData icon;
   final VoidCallback onPressed;
-  final bool isSecondary;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isSecondary ? AppColors.surfaceLight : AppColors.primary,
+      color: AppColors.primary,
       borderRadius: BorderRadius.circular(100.r),
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(100.r),
         child: Container(
           padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 16.w),
-          decoration: isSecondary
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(100.r),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
-                  ),
-                )
-              : null,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Icon(
                 icon,
                 size: 18.sp,
-                color: isSecondary ? AppColors.textPrimary : Colors.black,
+                color: Colors.black,
               ),
               SizedBox(width: 8.w),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w800,
-                  color: isSecondary ? AppColors.textPrimary : Colors.black,
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black,
+                  ),
                 ),
               ),
             ],
