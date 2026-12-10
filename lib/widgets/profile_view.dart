@@ -8,6 +8,7 @@ import '../constants/app_constants.dart';
 import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
 import '../screens/liked_songs_screen.dart';
+import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/notification_service.dart';
 import 'notification_permission_sheet.dart';
@@ -692,6 +693,74 @@ class ProfileView extends StatelessWidget {
                   },
                 );
               }),
+              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              Obx(() {
+                final updateService = Get.isRegistered<AppUpdateService>()
+                    ? AppUpdateService.to
+                    : null;
+                final isChecking = updateService?.isCheckingUpdate.value ?? false;
+                final hasUpdate = updateService?.isUpdateAvailable.value ?? false;
+                final latest = updateService?.latestUpdate.value;
+                final installed = updateService?.installedVersionLabel.value ?? 'v1.0.16 (17)';
+
+                return _buildSettingTile(
+                  icon: Icons.system_update_rounded,
+                  title: 'App Updates',
+                  subtitle: isChecking
+                      ? 'Checking for latest release...'
+                      : hasUpdate && latest != null
+                          ? 'New ${latest.displayVersion} available (${latest.formattedSize})'
+                          : 'Installed: $installed • Tap to check',
+                  trailing: isChecking
+                      ? SizedBox(
+                          width: 18.w,
+                          height: 18.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                          ),
+                        )
+                      : hasUpdate
+                          ? Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.circular(100.r),
+                              ),
+                              child: Text(
+                                'UPDATE',
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 10.sp,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            )
+                          : Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColors.textMuted,
+                              size: 13.sp,
+                            ),
+                  onTap: () async {
+                    if (updateService == null) return;
+                    final result = await updateService.checkForUpdates(
+                      openSheetIfAvailable: true,
+                      showLatestFeedback: true,
+                    );
+                    if (result == null &&
+                        updateService.updateErrorMessage.value != null) {
+                      Get.snackbar(
+                        'Update Check Failed',
+                        updateService.updateErrorMessage.value!,
+                        snackPosition: SnackPosition.TOP,
+                        backgroundColor: const Color(0xFF1E1E1E),
+                        colorText: Colors.white,
+                        duration: const Duration(seconds: 3),
+                      );
+                    }
+                  },
+                );
+              }),
             ],
           ),
         ),
@@ -826,10 +895,13 @@ class ProfileView extends StatelessWidget {
   }
 
   Widget _buildAppInfoFooter() {
+    final versionLabel = Get.isRegistered<AppUpdateService>()
+        ? AppUpdateService.to.installedVersionLabel.value
+        : 'v1.0.16';
     return Column(
       children: [
         Text(
-          '${AppConstants.appTitle} • v1.0.0',
+          '${AppConstants.appTitle} • $versionLabel',
           style: TextStyle(
             color: AppColors.textMuted,
             fontSize: 11.5.sp,

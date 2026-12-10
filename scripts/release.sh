@@ -111,7 +111,7 @@ APK_SHA256="$(shasum -a 256 downloads/WhatsPlay.apk | awk '{print $1}')"
 # 4. Update README.md, CHANGELOG.md, and docs with Python
 echo "📄 3. Updating README.md, CHANGELOG.md, docs/index.html, docs/blend.html & docs/download/..."
 python3 - "$TAG_NAME" "$FULL_VERSION" "$APK_SIZE_BYTES" "$SUMMARY" "$TARGET_VERSION" "$APK_SHA256" << 'EOF'
-import sys, re, datetime
+import sys, re, datetime, json
 
 tag = sys.argv[1]
 full_ver = sys.argv[2]
@@ -225,6 +225,29 @@ try:
 except Exception as e:
     print(f"Notice updating docs/download/index.html: {e}")
 
+# 6. Write docs/version.json for in-app updates
+try:
+    build_num = int(full_ver.split('+')[1]) if '+' in full_ver else 1
+    released_label = datetime.date.today().strftime("%b %-d, %Y")
+    notes = [s.strip() for s in summary.split(';') if s.strip()] or [summary]
+    version_manifest = {
+        "latest_version": target_ver,
+        "build_number": build_num,
+        "version_tag": f"v{full_ver}",
+        "version_name": f"WhatsPlay Music {target_ver}({build_num})",
+        "apk_url": "https://nikhilxrstudio-ctrl.github.io/Whats_play/downloads/WhatsPlay.apk",
+        "apk_size_bytes": size_bytes,
+        "sha256": sha256,
+        "released_at": released_label,
+        "release_notes": notes,
+    }
+    with open('docs/version.json', 'w') as f:
+        json.dump(version_manifest, f, indent=2)
+        f.write('\n')
+    print(f"✓ Updated docs/version.json ({version_manifest['version_tag']})")
+except Exception as e:
+    print(f"Notice updating docs/version.json: {e}")
+
 print(f"Artifact sync complete for {tag} ({size_mb})")
 EOF
 
@@ -233,6 +256,7 @@ cp docs/index.html index.html
 cp docs/blend.html blend.html
 cp docs/sitemap.xml sitemap.xml
 cp docs/robots.txt robots.txt
+cp docs/version.json version.json
 mkdir -p download
 cp docs/download/index.html download/index.html
 
@@ -240,7 +264,7 @@ APK_SIZE_MB="$(python3 -c "print(f'{$APK_SIZE_BYTES / (1024 * 1024):.1f} MB')")"
 
 # 5. Commit release artifacts with author Nikhil
 echo "💾 4. Committing release artifacts..."
-git add -A pubspec.yaml CHANGELOG.md scripts/ README.md index.html blend.html sitemap.xml robots.txt download/ docs/ downloads/WhatsPlay.apk android/ lib/
+git add -A pubspec.yaml CHANGELOG.md scripts/ README.md index.html blend.html sitemap.xml robots.txt version.json download/ docs/ downloads/WhatsPlay.apk android/ lib/
 git commit --author="Nikhil <nikhil@whatsplay.com>" -m "release: $TAG_NAME ($FULL_VERSION) - $SUMMARY" || echo "No changes to commit"
 
 # 6. Create annotated Git tag

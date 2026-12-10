@@ -14,6 +14,7 @@ import '../controllers/category_detail_controller.dart';
 import '../models/blend_model.dart';
 import '../models/playlist_model.dart';
 import '../routes/app_routes.dart';
+import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/blend_service.dart';
 import '../services/notification_service.dart';
@@ -71,12 +72,19 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       }
     });
 
-    // Check and show notification permission bottom sheet when landing in Dashboard
+    // Check notification permission and in-app updates when landing in Dashboard
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _notifPromptTimer = Timer(const Duration(milliseconds: 1400), () {
-          if (mounted && Get.isRegistered<NotificationService>()) {
-            NotificationService.to.checkAndPromptInDashboard(context);
+        _notifPromptTimer = Timer(const Duration(milliseconds: 1000), () async {
+          if (!mounted) return;
+          if (Get.isRegistered<NotificationService>()) {
+            await NotificationService.to.checkAndPromptInDashboard(context);
+          }
+          if (!mounted) return;
+          if (Get.isRegistered<AppUpdateService>()) {
+            await AppUpdateService.to.checkOnDashboardEntry(
+              canPresentSheet: () => mounted,
+            );
           }
         });
       });
