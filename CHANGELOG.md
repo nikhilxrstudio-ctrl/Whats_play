@@ -6,6 +6,11 @@ Version series follows: `1.0.0+1`, `1.0.1+2`, `1.0.2+3`, ... where the semantic 
 
 ---
 
+## [v1.0.21] - 2026-12-10 (Build: 1.0.21+22)
+
+### ⚡ What's New
+- Profile tab, Feedback & Bug Report, 8+ custom app fonts, Download permission sheet, and Firebase Analytics funnels
+
 ## [v1.0.20] - 2026-12-10 (Build: 1.0.20+21)
 
 ### ⚡ What's New

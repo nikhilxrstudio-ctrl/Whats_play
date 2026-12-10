@@ -139,7 +139,6 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
                     color: color,
                     fontSize: 10.5.sp,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    fontFamily: '.SF Pro Text',
                   ),
                   child: Text(
                     displayLabel,
@@ -180,7 +179,6 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
                 color: color,
                 fontSize: 10.5.sp,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                fontFamily: '.SF Pro Text',
               ),
               child: Text(
                 index == 3 ? 'Guest' : label,

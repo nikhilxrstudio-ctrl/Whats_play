@@ -328,7 +328,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
           ),
           body: TabBarView(
             controller: _tabController,
-            physics: const BouncingScrollPhysics(),
+            physics: const NeverScrollableScrollPhysics(),
             children: [
               _KeepAliveTab(child: _buildHomeView(context)),
               _KeepAliveTab(child: _buildSearchView(context)),

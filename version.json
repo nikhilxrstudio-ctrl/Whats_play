@@ -1,15 +1,13 @@
 {
-  "latest_version": "1.0.20",
-  "build_number": 21,
-  "version_tag": "v1.0.20+21",
-  "version_name": "WhatsPlay Music 1.0.20(21)",
+  "latest_version": "1.0.21",
+  "build_number": 22,
+  "version_tag": "v1.0.21+22",
+  "version_name": "WhatsPlay Music 1.0.21(22)",
   "apk_url": "https://nikhilxrstudio-ctrl.github.io/Whats_play/downloads/WhatsPlay.apk",
-  "apk_size_bytes": 31987366,
-  "sha256": "0342f6951b636821173063b1f05f205629aac08b0629d7c055e91cb5d593d503",
+  "apk_size_bytes": 33184154,
+  "sha256": "f16789df0f6310949456038ad67bfbab10a752de4c3a8f7d0d9325c82db32358",
   "released_at": "Dec 10, 2026",
   "release_notes": [
-    "Smooth Search tab keyboard dismiss & Browse All reset",
-    "Onboarding keyboard auto-dismiss",
-    "Microsoft Clarity Flutter analytics"
+    "Profile tab, Feedback & Bug Report, 8+ custom app fonts, Download permission sheet, and Firebase Analytics funnels"
   ]
 }
