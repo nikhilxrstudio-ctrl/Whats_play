@@ -17,10 +17,10 @@ class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
     required this.child,
-    this.blurSigma = 22.0,
+    this.blurSigma = 14.0,
     this.tintColor = AppColors.bottomBar,
-    this.topOpacity = 0.56,
-    this.bottomOpacity = 0.72,
+    this.topOpacity = 0.32,
+    this.bottomOpacity = 0.48,
     this.topBorderColor,
     this.topBorderWidth = 0.8,
     this.borderRadius,
@@ -29,7 +29,7 @@ class GlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor =
-        topBorderColor ?? Colors.white.withValues(alpha: 0.10);
+        topBorderColor ?? Colors.white.withValues(alpha: 0.14);
 
     final content = BackdropFilter(
       filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
