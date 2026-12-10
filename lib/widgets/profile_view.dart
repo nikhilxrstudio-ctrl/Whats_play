@@ -12,7 +12,9 @@ import '../services/notification_service.dart';
 import 'notification_permission_sheet.dart';
 
 class ProfileView extends StatelessWidget {
-  const ProfileView({super.key});
+  final double topPadding;
+
+  const ProfileView({super.key, this.topPadding = 0.0});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,12 @@ class ProfileView extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(
           parent: ClampingScrollPhysics(),
         ),
-        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 12.h),
+        padding: EdgeInsets.fromLTRB(
+          18.w,
+          12.h + topPadding,
+          18.w,
+          12.h + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           // Hero User Profile Card
           if (isLoggedIn)

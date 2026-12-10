@@ -8,6 +8,7 @@ import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
 import '../controllers/section_tracks_controller.dart';
 import '../routes/app_routes.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_track_card.dart';
 import '../widgets/spotify_back_button.dart';
@@ -55,7 +56,10 @@ class SectionTracksScreen extends GetView<SectionTracksController> {
                 expandedHeight: 270.h,
                 pinned: true,
                 stretch: true,
-                backgroundColor: AppColors.surface,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
                 leadingWidth: 52.w,
                 titleSpacing: 8.w,
                 centerTitle: false,
@@ -83,16 +87,18 @@ class SectionTracksScreen extends GetView<SectionTracksController> {
                   ),
                   SizedBox(width: 8.w),
                 ],
-                flexibleSpace: FlexibleSpaceBar(
-                  stretchModes: const [
-                    StretchMode.zoomBackground,
-                    StretchMode.blurBackground,
-                  ],
-                  background: _SectionFlexibleHeader(
-                    title: title,
-                    subtitle: subtitle,
-                    imageUrl: imageUrl,
-                    sectionType: sectionType,
+                flexibleSpace: CollapsingGlassFlexibleSpace(
+                  flexibleSpaceBar: FlexibleSpaceBar(
+                    stretchModes: const [
+                      StretchMode.zoomBackground,
+                      StretchMode.blurBackground,
+                    ],
+                    background: _SectionFlexibleHeader(
+                      title: title,
+                      subtitle: subtitle,
+                      imageUrl: imageUrl,
+                      sectionType: sectionType,
+                    ),
                   ),
                 ),
               ),

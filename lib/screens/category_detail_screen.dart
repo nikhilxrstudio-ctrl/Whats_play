@@ -8,6 +8,7 @@ import '../controllers/category_detail_controller.dart';
 import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
 import '../routes/app_routes.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_track_card.dart';
 import '../widgets/spotify_back_button.dart';
@@ -51,7 +52,10 @@ class CategoryDetailScreen extends GetView<CategoryDetailController> {
                 expandedHeight: 270.h,
                 pinned: true,
                 stretch: true,
-                backgroundColor: AppColors.surface,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
                 leadingWidth: 52.w,
                 titleSpacing: 8.w,
                 centerTitle: false,
@@ -60,15 +64,17 @@ class CategoryDetailScreen extends GetView<CategoryDetailController> {
                   title: title,
                   controller: controller,
                 ),
-                flexibleSpace: FlexibleSpaceBar(
-                  stretchModes: const [
-                    StretchMode.zoomBackground,
-                    StretchMode.blurBackground,
-                  ],
-                  background: _CategoryFlexibleHeader(
-                    title: title,
-                    imageUrl: imageUrl,
-                    color: color,
+                flexibleSpace: CollapsingGlassFlexibleSpace(
+                  flexibleSpaceBar: FlexibleSpaceBar(
+                    stretchModes: const [
+                      StretchMode.zoomBackground,
+                      StretchMode.blurBackground,
+                    ],
+                    background: _CategoryFlexibleHeader(
+                      title: title,
+                      imageUrl: imageUrl,
+                      color: color,
+                    ),
                   ),
                 ),
               ),

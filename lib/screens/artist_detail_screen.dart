@@ -7,6 +7,7 @@ import '../constants/app_colors.dart';
 import '../controllers/artist_detail_controller.dart';
 import '../controllers/player_controller.dart';
 import '../routes/app_routes.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_track_card.dart';
 import '../widgets/spotify_back_button.dart';
@@ -42,7 +43,10 @@ class ArtistDetailScreen extends GetView<ArtistDetailController> {
                 expandedHeight: 280.h,
                 pinned: true,
                 stretch: true,
-                backgroundColor: AppColors.surface,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
                 leadingWidth: 52.w,
                 titleSpacing: 8.w,
                 centerTitle: false,
@@ -51,14 +55,16 @@ class ArtistDetailScreen extends GetView<ArtistDetailController> {
                   artistName: artistName,
                   controller: controller,
                 ),
-                flexibleSpace: FlexibleSpaceBar(
-                  stretchModes: const [
-                    StretchMode.zoomBackground,
-                    StretchMode.blurBackground,
-                  ],
-                  background: _ArtistFlexibleHeader(
-                    artistName: artistName,
-                    imageUrl: imageUrl,
+                flexibleSpace: CollapsingGlassFlexibleSpace(
+                  flexibleSpaceBar: FlexibleSpaceBar(
+                    stretchModes: const [
+                      StretchMode.zoomBackground,
+                      StretchMode.blurBackground,
+                    ],
+                    background: _ArtistFlexibleHeader(
+                      artistName: artistName,
+                      imageUrl: imageUrl,
+                    ),
                   ),
                 ),
               ),

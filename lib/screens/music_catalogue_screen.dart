@@ -20,6 +20,7 @@ import '../services/notification_service.dart';
 import '../widgets/category_selector_bar.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_track_card.dart';
@@ -142,6 +143,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
         child: Scaffold(
           backgroundColor: AppColors.background,
           extendBody: true,
+          extendBodyBehindAppBar: true,
           appBar: PreferredSize(
             preferredSize: Size.fromHeight(56.h),
             child: Obx(() {
@@ -152,8 +154,14 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
               if (controller.currentTabIndex.value == 0) {
                 return AppBar(
-                  backgroundColor: AppColors.background,
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
                   elevation: 0,
+                  scrolledUnderElevation: 0,
+                  flexibleSpace: const GlassSurface(
+                    isTopBar: true,
+                    child: SizedBox.expand(),
+                  ),
                   centerTitle: false,
                   titleSpacing: 16.w,
                   toolbarHeight: 56.h,
@@ -193,8 +201,14 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                 );
               } else if (controller.currentTabIndex.value == 1) {
                 return AppBar(
-                  backgroundColor: AppColors.background,
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
                   elevation: 0,
+                  scrolledUnderElevation: 0,
+                  flexibleSpace: const GlassSurface(
+                    isTopBar: true,
+                    child: SizedBox.expand(),
+                  ),
                   centerTitle: false,
                   titleSpacing: 16.w,
                   toolbarHeight: 56.h,
@@ -210,8 +224,14 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                 );
               } else {
                 return AppBar(
-                  backgroundColor: AppColors.background,
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
                   elevation: 0,
+                  scrolledUnderElevation: 0,
+                  flexibleSpace: const GlassSurface(
+                    isTopBar: true,
+                    child: SizedBox.expand(),
+                  ),
                   centerTitle: false,
                   titleSpacing: 16.w,
                   toolbarHeight: 56.h,
@@ -306,53 +326,58 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
   /// Tab 0: Home Music Catalogue View
   /// Tab 0: Home Music Catalogue View (Full Page Scrolling with Sticky Category Bar)
   Widget _buildHomeView(BuildContext context) {
-    return RefreshIndicator(
-      color: AppColors.primary,
-      backgroundColor: AppColors.surfaceLight,
-      onRefresh: () => controller.refreshCatalogue(),
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
-        ),
-        slivers: [
-          // 1. Spotify-Style Featured Artist, Liked Songs & Favorite Categories Quick-Access Grid (Shown on 'All')
-          Obx(() {
-            if (controller.selectedCategory.value != 'All') {
-              return const SliverToBoxAdapter(child: SizedBox.shrink());
-            }
-            return SliverToBoxAdapter(
-              child: SpotifyArtistSelector(
-                artists: controller.featuredArtists,
-                selectedArtist: controller.selectedArtist.value,
-                favoriteCategories: controller.userOnboardingGenres,
-                selectedCategory: controller.selectedCategory.value,
-                onArtistSelected: (artist) {
-                  Get.toNamed(AppRoutes.artist, arguments: artist);
-                },
-                onCategorySelected: (category) {
-                  controller.selectCategory(category);
-                },
-                onLikedSongsSelected: () {
-                  controller.changeTab(2);
-                  controller.openLikedSongs();
-                },
-              ),
-            );
-          }),
+    return Builder(
+      builder: (innerContext) => RefreshIndicator(
+        color: AppColors.primary,
+        backgroundColor: AppColors.surfaceLight,
+        edgeOffset: MediaQuery.paddingOf(innerContext).top,
+        onRefresh: () => controller.refreshCatalogue(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          slivers: [
+            SliverToBoxAdapter(
+              child: SizedBox(height: MediaQuery.paddingOf(innerContext).top),
+            ),
 
-          // 3. Sticky Horizontal Genre / Category Filter Bar in its original position with ALL categories!
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _StickyCategoryHeaderDelegate(
-              height: 46.h,
-              child: Obx(() => CategorySelectorBar(
-                    categories: controller.categories,
-                    selectedCategory: controller.selectedCategory.value,
-                    onCategorySelected: (category) =>
-                        controller.selectCategory(category),
+            // 1. Spotify-Style Featured Artist, Liked Songs & Favorite Categories Quick-Access Grid (Shown on 'All')
+            Obx(() {
+              if (controller.selectedCategory.value != 'All') {
+                return const SliverToBoxAdapter(child: SizedBox.shrink());
+              }
+              return SliverToBoxAdapter(
+                child: SpotifyArtistSelector(
+                  artists: controller.featuredArtists,
+                  selectedArtist: controller.selectedArtist.value,
+                  favoriteCategories: controller.userOnboardingGenres,
+                  selectedCategory: controller.selectedCategory.value,
+                  onArtistSelected: (artist) {
+                    Get.toNamed(AppRoutes.artist, arguments: artist);
+                  },
+                  onCategorySelected: (category) {
+                    controller.selectCategory(category);
+                  },
+                  onLikedSongsSelected: () {
+                    controller.changeTab(2);
+                    controller.openLikedSongs();
+                  },
+                ),
+              );
+            }),
+
+            // 3. Horizontal Genre / Category Filter Bar that scrolls behind the glass AppBar
+            SliverToBoxAdapter(
+              child: Obx(() => SizedBox(
+                    height: 46.h,
+                    child: CategorySelectorBar(
+                      categories: controller.categories,
+                      selectedCategory: controller.selectedCategory.value,
+                      onCategorySelected: (category) =>
+                          controller.selectCategory(category),
+                    ),
                   )),
             ),
-          ),
 
           // Suggested for You Shelf (Built from repeat listening & user history, shown on 'All')
           Obx(() {
@@ -565,6 +590,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
           }),
         ],
       ),
+    ),
     );
   }
 
@@ -1743,9 +1769,14 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
   /// Tab 1: Search View (Instant Music Search + Browse Categories)
   Widget _buildSearchView(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: 10.h, left: 16.w, right: 16.w),
-      child: Column(
+    return Builder(
+      builder: (innerContext) => Padding(
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(innerContext).top + 10.h,
+          left: 16.w,
+          right: 16.w,
+        ),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Fixed Height Cupertino-Styled Search Input Bar (No Height Jumps)
@@ -2039,6 +2070,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -2211,9 +2243,15 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       return Column(
         children: [
           // Large Spotify Liked Songs Playlist Header
-          Padding(
-            padding: EdgeInsets.only(top: 10.h, left: 16.w, right: 16.w, bottom: 10.h),
-            child: Row(
+          Builder(
+            builder: (innerContext) => Padding(
+              padding: EdgeInsets.only(
+                top: MediaQuery.paddingOf(innerContext).top + 10.h,
+                left: 16.w,
+                right: 16.w,
+                bottom: 10.h,
+              ),
+              child: Row(
               children: [
                 Container(
                   width: 80.w,
@@ -2291,6 +2329,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                   ),
               ],
             ),
+          ),
           ),
           const Divider(color: Color(0xFF1E1E1E), height: 1),
           // Liked Tracks List or Empty State
@@ -2370,9 +2409,15 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       return Column(
         children: [
           // Large Custom Playlist Header
-          Padding(
-            padding: EdgeInsets.only(top: 10.h, left: 16.w, right: 16.w, bottom: 10.h),
-            child: Row(
+          Builder(
+            builder: (innerContext) => Padding(
+              padding: EdgeInsets.only(
+                top: MediaQuery.paddingOf(innerContext).top + 10.h,
+                left: 16.w,
+                right: 16.w,
+                bottom: 10.h,
+              ),
+              child: Row(
               children: [
                 Container(
                   width: 80.w,
@@ -2455,6 +2500,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                   ),
               ],
             ),
+          ),
           ),
           SizedBox(height: 8.h),
           // Custom Playlist Tracks List or Empty Placeholder
@@ -3312,9 +3358,14 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
     return Obx(() {
       final currentFilter = controller.selectedLibraryFilter.value;
 
-      return Padding(
-        padding: EdgeInsets.only(top: 10.h, left: 16.w, right: 16.w),
-        child: Column(
+      return Builder(
+        builder: (innerContext) => Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(innerContext).top + 10.h,
+            left: 16.w,
+            right: 16.w,
+          ),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // User Profile Tile right after App Bar
@@ -3373,6 +3424,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                               : _buildPlaylistsSection(playerCtrl),
             ),
           ],
+        ),
         ),
       );
     });
@@ -5143,38 +5195,6 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
         );
       },
     );
-  }
-}
-
-/// Pinned sticky header delegate for CategorySelectorBar on the Home screen
-class _StickyCategoryHeaderDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
-  final double height;
-
-  _StickyCategoryHeaderDelegate({
-    required this.child,
-    required this.height,
-  });
-
-  @override
-  double get minExtent => height;
-
-  @override
-  double get maxExtent => height;
-
-  @override
-  Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: AppColors.background,
-      height: height,
-      child: child,
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant _StickyCategoryHeaderDelegate oldDelegate) {
-    return oldDelegate.child != child || oldDelegate.height != height;
   }
 }
 

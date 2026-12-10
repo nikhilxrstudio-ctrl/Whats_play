@@ -10,6 +10,7 @@ import '../services/auth_service.dart';
 import '../services/blend_service.dart';
 import '../services/email_template_service.dart';
 import '../widgets/add_song_to_blend_sheet.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_wave_equalizer.dart';
 import '../widgets/spotify_back_button.dart';
@@ -553,7 +554,10 @@ class _BlendDetailScreenState extends State<BlendDetailScreen> {
                       expandedHeight: 240.h,
                       pinned: true,
                       stretch: true,
-                      backgroundColor: const Color(0xFF191919),
+                      backgroundColor: Colors.transparent,
+                      surfaceTintColor: Colors.transparent,
+                      elevation: 0,
+                      scrolledUnderElevation: 0,
                       leadingWidth: 52.w,
                       titleSpacing: 8.w,
                       centerTitle: false,
@@ -570,12 +574,13 @@ class _BlendDetailScreenState extends State<BlendDetailScreen> {
                         ),
                         SizedBox(width: 8.w),
                       ],
-                      flexibleSpace: FlexibleSpaceBar(
-                        stretchModes: const [
-                          StretchMode.zoomBackground,
-                          StretchMode.blurBackground,
-                        ],
-                        background: Container(
+                      flexibleSpace: CollapsingGlassFlexibleSpace(
+                        flexibleSpaceBar: FlexibleSpaceBar(
+                          stretchModes: const [
+                            StretchMode.zoomBackground,
+                            StretchMode.blurBackground,
+                          ],
+                          background: Container(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
@@ -774,6 +779,7 @@ class _BlendDetailScreenState extends State<BlendDetailScreen> {
                           ),
                         ),
                       ),
+                    ),
                     ),
 
                     // Action Bar (Play All + Add Songs)
