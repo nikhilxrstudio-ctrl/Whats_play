@@ -7,6 +7,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_constants.dart';
 import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
+import '../screens/liked_songs_screen.dart';
 import '../services/auth_service.dart';
 import '../services/notification_service.dart';
 import 'notification_permission_sheet.dart';
@@ -466,8 +467,10 @@ class ProfileView extends StatelessWidget {
                 subtitle: 'Tracks saved',
                 onTap: () {
                   Get.back();
-                  musicCtrl?.changeTab(2);
-                  musicCtrl?.openLikedSongs();
+                  Get.to(
+                    () => const LikedSongsScreen(),
+                    transition: Transition.cupertino,
+                  );
                 },
               ),
             ),

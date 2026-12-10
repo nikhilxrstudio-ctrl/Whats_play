@@ -23,6 +23,7 @@ import '../widgets/error_view.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/liked_songs_content.dart';
 import '../widgets/loading_view.dart';
+import 'liked_songs_screen.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_track_card.dart';
 import '../widgets/playlist_icon_helper.dart';
@@ -359,7 +360,10 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                   onCategorySelected: (category) {
                     controller.selectCategory(category);
                   },
-                  onLikedSongsSelected: () => Get.toNamed(AppRoutes.likedSongs),
+                  onLikedSongsSelected: () => Get.to(
+                    () => const LikedSongsScreen(),
+                    transition: Transition.cupertino,
+                  ),
                 ),
               );
             }),
@@ -3335,7 +3339,10 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                 color: AppColors.primary,
                 size: 16.sp,
               ),
-              onTap: () => controller.openLikedSongs(),
+              onTap: () => Get.to(
+                () => const LikedSongsScreen(),
+                transition: Transition.cupertino,
+              ),
             );
           }),
         SizedBox(height: 8.h),

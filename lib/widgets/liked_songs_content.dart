@@ -18,13 +18,14 @@ class LikedSongsContent extends StatelessWidget {
     }
     final playerCtrl = Get.find<PlayerController>();
 
-    return Obx(() {
-      final likedTracks = playerCtrl.likedTracks;
+    return Builder(
+      builder: (innerContext) {
+        final topPadding = MediaQuery.paddingOf(innerContext).top;
+        final bottomPadding = MediaQuery.paddingOf(innerContext).bottom;
 
-      return Builder(
-        builder: (innerContext) {
-          final topPadding = MediaQuery.paddingOf(innerContext).top;
-          final bottomPadding = MediaQuery.paddingOf(innerContext).bottom;
+        return Obx(() {
+          // Read RxList synchronously inside Obx so GetX registers subscription properly
+          final likedTracks = playerCtrl.likedTracks.toList();
 
           return Column(
             children: [
@@ -185,8 +186,8 @@ class LikedSongsContent extends StatelessWidget {
               ),
             ],
           );
-        },
-      );
-    });
+        });
+      },
+    );
   }
 }
