@@ -730,10 +730,24 @@
       margin-bottom: 56px;
     }
 
+    .screenshots-grid--five {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .screenshots-grid--five .screenshot-card {
+      flex: 0 1 calc((100% - 48px) / 3);
+    }
+
     @media (max-width: 900px) {
       .screenshots-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 18px;
+      }
+
+      .screenshots-grid--five .screenshot-card {
+        flex: 0 1 calc((100% - 18px) / 2);
       }
     }
 
@@ -741,6 +755,10 @@
       .screenshots-grid {
         grid-template-columns: 1fr;
         gap: 20px;
+      }
+
+      .screenshots-grid--five .screenshot-card {
+        flex: 0 1 100%;
       }
     }
 
@@ -1185,7 +1203,7 @@
     </section>
 
     <h2 class="section-title" id="feature-showcase">Feature Highlights Showcase</h2>
-    <div class="screenshots-grid">
+    <div class="screenshots-grid screenshots-grid--five">
       <div class="screenshot-card">
         <img src="assets/screenshots/feature_1_home_discovery.png" alt="Whats Play Music Player feature card showcasing Indian and Global music discovery" width="1080" height="1920" loading="lazy" decoding="async" />
         <div class="screenshot-info">
