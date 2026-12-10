@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#121212">
+  <title>How Offline Music Libraries Work on Android | WhatsPlay Guide</title>
+  <meta name="description" content="Technical walkthrough of how Android music players combine SQLite databases, sandboxed file storage, and audio_service for reliable offline playback.">
+  <meta name="author" content="Nikhil">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/how-offline-music-libraries-work-android/">
+
+  <link rel="icon" type="image/x-icon" href="../../favicon.ico?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png?v=2">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="WhatsPlay">
+  <meta property="og:url" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/how-offline-music-libraries-work-android/">
+  <meta property="og:title" content="How Offline Music Libraries Work on Android">
+  <meta property="og:description" content="Inside SQLite playlists, sandboxed MP3 downloads, and lock-screen background playback in Flutter.">
+  <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/playstore_4_library.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How Offline Music Libraries Work on Android">
+  <meta name="twitter:description" content="Learn how SQLite and sandboxed audio files power fast offline Android playback.">
+  <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/playstore_4_library.png">
+
+  <link rel="stylesheet" href="../../assets/css/site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How Offline Music Libraries Work on Android with SQLite & Sandboxed Storage",
+        "description": "An engineering look at local audio persistence, playlist relational tables, and background playback on Android.",
+        "image": "https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/playstore_4_library.png",
+        "datePublished": "2026-12-10",
+        "dateModified": "2026-12-10",
+        "author": {
+          "@type": "Person",
+          "name": "Nikhil",
+          "url": "https://github.com/nikhilxrstudio-ctrl"
+        },
+        "publisher": {
+          "@id": "https://nikhilxrstudio-ctrl.github.io/Whats_play/#organization"
+        },
+        "mainEntityOfPage": "https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/how-offline-music-libraries-work-android/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://nikhilxrstudio-ctrl.github.io/Whats_play/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "How Offline Music Libraries Work on Android", "item": "https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/how-offline-music-libraries-work-android/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="subpage-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../../">Home</a>
+      <a href="../../features/">Features</a>
+      <a href="../../music-discovery/">Music Discovery</a>
+      <a href="../../regional-indian-music/">Indian Music</a>
+      <a href="../../offline-music-player/">Offline Player</a>
+      <a href="../../download/">Download APK</a>
+      <a href="../../about/">About</a>
+      <a href="../../faq/">FAQ</a>
+    </nav>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a> <span>/</span> <a href="../">Guides</a> <span>/</span> <span aria-current="page">Offline Music Libraries on Android</span>
+    </nav>
+    <h1>How Offline Music Libraries Work on Android</h1>
+    <p class="tagline">A closer look at how WhatsPlay uses embedded SQLite tables and app-sandboxed audio files to keep playback instant even offline.</p>
+  </header>
+
+  <main class="container">
+    <article class="prose-panel">
+      <h2>1. Sandboxed File Storage + SQLite Index</h2>
+      <p>Modern Android versions restrict arbitrary external storage writes via scoped storage. WhatsPlay handles this cleanly by storing downloaded track files inside the app's private documents directory while recording track metadata, artwork paths, and local file URIs inside SQLite via <code>sqflite</code>.</p>
+
+      <h2>2. Playlists, Likes &amp; Play-Count History</h2>
+      <p>Inside <code>LocalDatabaseService</code>, relational SQLite tables track custom playlists, Liked Songs, followed artists, and a 10-second listening history log grouped by day. Because queries run locally with zero network round-trips, opening <strong>Your Library</strong> is instantaneous.</p>
+
+      <h2>3. Foreground Media Controls Offline</h2>
+      <p>Whether playing a live stream or a cached offline file, <code>PlayerController</code> routes playback through <code>just_audio</code> and <code>audio_service</code>, keeping notification shade controls, Bluetooth headset buttons, and lock-screen artwork active without Android killing background audio.</p>
+
+      <p><a href="../../offline-music-player/">Explore WhatsPlay's Offline Player &rarr;</a> • <a href="../../download/">Download the Android APK &rarr;</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="../../">Home</a>
+      <a href="../../features/">Features</a>
+      <a href="../../music-discovery/">Music Discovery</a>
+      <a href="../../regional-indian-music/">Regional Indian Music</a>
+      <a href="../../offline-music-player/">Offline Player</a>
+      <a href="../../download/">Download APK</a>
+      <a href="../">Guides</a>
+      <a href="../../about/">About</a>
+      <a href="../../faq/">FAQ</a>
+      <a href="../../privacy-policy/">Privacy Policy</a>
+    </nav>
+    <p>&copy; 2026 WhatsPlay • Open-source under the MIT License • Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
+  </footer>
+</body>
+</html>

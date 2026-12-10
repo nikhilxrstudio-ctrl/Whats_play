@@ -3,31 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Join Shared Blend | WhatsPlay Music</title>
+  <meta name="theme-color" content="#121212">
+  <title>Join Shared Blend Rooms | WhatsPlay Music Streaming App</title>
 
   <!-- Primary Meta Tags -->
-  <meta name="title" content="Join my Shared Blend on WhatsPlay Music 🎵">
-  <meta name="description" content="Listen together in real-time! Tap to join this Blend in WhatsPlay Music. 100% free streaming, no ads, unlimited skips.">
+  <meta name="description" content="Join collaborative real-time music Blend rooms in WhatsPlay for Android. Share tracks with friends using a 6-character invite code with live Firestore sync.">
   <meta name="author" content="Nikhil">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/blend.html">
 
-  <!-- Open Graph / Facebook / WhatsApp / Telegram / Discord -->
-  <meta property="og:type" content="music.playlist">
+  <!-- Open Graph / Facebook / Telegram / Discord -->
+  <meta property="og:type" content="website">
   <meta property="og:url" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/blend.html">
-  <meta property="og:site_name" content="WhatsPlay Music">
-  <meta property="og:title" content="Join my Shared Blend on WhatsPlay Music 🎵">
-  <meta property="og:description" content="Listen together in real-time! Tap to join this Blend in WhatsPlay Music. 100% free streaming, no ads, unlimited skips.">
-  <meta property="og:image" content="https://raw.githubusercontent.com/nikhilxrstudio-ctrl/Whats_play/main/assets/screenshots/github_social_preview.png">
-  <meta property="og:image:secure_url" content="https://raw.githubusercontent.com/nikhilxrstudio-ctrl/Whats_play/main/assets/screenshots/github_social_preview.png">
+  <meta property="og:site_name" content="WhatsPlay">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Join Shared Blend Rooms | WhatsPlay Music App">
+  <meta property="og:description" content="Listen together in real-time using a 6-character Blend invite code inside WhatsPlay, an open-source Flutter Android music streaming app.">
+  <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="WhatsPlay Shared Music Blend Rooms preview">
 
-  <!-- Twitter Card -->
+  <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/blend.html">
-  <meta name="twitter:title" content="Join my Shared Blend on WhatsPlay Music 🎵">
-  <meta name="twitter:description" content="Listen together in real-time! Tap to join this Blend in WhatsPlay Music. 100% free streaming, no ads, unlimited skips.">
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/nikhilxrstudio-ctrl/Whats_play/main/assets/screenshots/github_social_preview.png">
+  <meta name="twitter:title" content="Join Shared Blend Rooms | WhatsPlay Music App">
+  <meta name="twitter:description" content="Listen together in real-time with a 6-character Blend code in WhatsPlay for Android.">
+  <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
+  <meta name="twitter:image:alt" content="WhatsPlay Shared Blend Rooms">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://nikhilxrstudio-ctrl.github.io/Whats_play/blend.html",
+        "name": "Join Shared Blend Rooms | WhatsPlay",
+        "url": "https://nikhilxrstudio-ctrl.github.io/Whats_play/blend.html",
+        "description": "Deep-link landing page to open or join a collaborative real-time music Blend room in WhatsPlay.",
+        "isPartOf": {
+          "@id": "https://nikhilxrstudio-ctrl.github.io/Whats_play/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://nikhilxrstudio-ctrl.github.io/Whats_play/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Shared Blends",
+            "item": "https://nikhilxrstudio-ctrl.github.io/Whats_play/blend.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <!-- Favicons -->
   <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
@@ -304,8 +344,11 @@
   <div class="glow-bg"></div>
 
   <div class="container">
-    <a href="index.html" class="app-brand">
-      <img src="assets/icons/app_icon.png" alt="WhatsPlay Logo" onerror="this.src='https://raw.githubusercontent.com/nikhilxrstudio-ctrl/Whats_play/main/assets/icons/app_icon.png'">
+    <a href="./" class="app-brand">
+      <picture>
+        <source srcset="assets/icons/app_icon.webp" type="image/webp">
+        <img src="assets/icons/app_icon.png" alt="WhatsPlay Music App Icon" width="40" height="40" decoding="async" onerror="this.src='https://raw.githubusercontent.com/nikhilxrstudio-ctrl/Whats_play/main/assets/icons/app_icon.png'">
+      </picture>
       <span>WhatsPlay Music</span>
     </a>
 
@@ -355,7 +398,7 @@
     </div>
 
     <div class="steps">
-      <h3>How to Join with Friend</h3>
+      <h2 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text-dim);">How to Join with a Friend</h2>
       <div class="step-item">
         <div class="step-num">1</div>
         <div>Install or open <strong>WhatsPlay Music</strong> on your Android device.</div>
@@ -372,7 +415,8 @@
   </div>
 
   <footer>
-    Made with ❤️ by <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play">Nikhil</a> • Open-Source Flutter Music Player
+    <a href="./">WhatsPlay Home</a> • <a href="features/">Features</a> • <a href="download/">Download APK</a> •
+    Maintained by <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play">Nikhil</a>
   </footer>
 
   <script>

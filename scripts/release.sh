@@ -109,14 +109,16 @@ APK_SIZE_BYTES="$(stat -f%z downloads/WhatsPlay.apk 2>/dev/null || stat -c%s dow
 APK_SHA256="$(shasum -a 256 downloads/WhatsPlay.apk | awk '{print $1}')"
 
 # 4. Update README.md, CHANGELOG.md, and docs with Python
-echo "📄 3. Updating README.md, CHANGELOG.md, docs/index.html & docs/blend.html..."
-python3 - "$TAG_NAME" "$FULL_VERSION" "$APK_SIZE_BYTES" "$SUMMARY" << 'EOF'
+echo "📄 3. Updating README.md, CHANGELOG.md, docs/index.html, docs/blend.html & docs/download/..."
+python3 - "$TAG_NAME" "$FULL_VERSION" "$APK_SIZE_BYTES" "$SUMMARY" "$TARGET_VERSION" "$APK_SHA256" << 'EOF'
 import sys, re, datetime
 
 tag = sys.argv[1]
 full_ver = sys.argv[2]
 size_bytes = int(sys.argv[3])
 summary = sys.argv[4] if len(sys.argv) > 4 else f"Release {tag}"
+target_ver = sys.argv[5] if len(sys.argv) > 5 else tag.lstrip('v')
+sha256 = sys.argv[6] if len(sys.argv) > 6 else ""
 
 size_mb = f"{size_bytes / (1024 * 1024):.1f} MB"
 badge_size = size_mb.replace(" ", "_")
@@ -173,20 +175,17 @@ except Exception as e:
 try:
     with open('docs/index.html', 'r') as f:
         html = f.read()
-    # Update hero button
     html = re.sub(r'⬇️ Download WhatsPlay\.apk \([^)]+\)', f'⬇️ Download WhatsPlay.apk ({size_mb})', html)
-    # Update changelog download button
     html = re.sub(r'⬇️ Download APK \([^)]+\)', f'⬇️ Download APK ({size_mb})', html)
-    # Update version badge
     html = re.sub(r'<span class=\"version-badge\">[^<]+</span>', f'<span class=\"version-badge\">{tag} • Latest Release</span>', html)
-    # Update release date
     html = re.sub(r'<span class=\"release-date\">[^<]+</span>', f'<span class=\"release-date\">{month_year}</span>', html)
-    # Update JavaScript constants for smart detection
+    html = re.sub(r'\"softwareVersion\":\s*\"[^\"]+\"', f'\"softwareVersion\": \"{target_ver}\"', html)
+    html = re.sub(r'\"fileSize\":\s*\"[^\"]+\"', f'\"fileSize\": \"{size_mb}\"', html)
     html = re.sub(r'const LATEST_VERSION = \'[^\']+\';', f'const LATEST_VERSION = \'{tag}\';', html)
     html = re.sub(r'const APK_SIZE = \'[^\']+\';', f'const APK_SIZE = \'{size_mb}\';', html)
     with open('docs/index.html', 'w') as f:
         f.write(html)
-    print("✓ Updated docs/index.html (Version badge, Release date, APK size)")
+    print("✓ Updated docs/index.html (Version badge, JSON-LD, Release date, APK size)")
 except Exception as e:
     print(f"Notice updating docs/index.html: {e}")
 
@@ -203,18 +202,45 @@ try:
 except Exception as e:
     print(f"Notice updating docs/blend.html: {e}")
 
+# 5. Update docs/download/index.html
+try:
+    with open('docs/download/index.html', 'r') as f:
+        d_html = f.read()
+    d_html = re.sub(r'<title>Download WhatsPlay APK \([^)]+\)', f'<title>Download WhatsPlay APK ({tag})', d_html)
+    d_html = re.sub(r'Download the official WhatsPlay APK \([^,]+,[^,]+,', f'Download the official WhatsPlay APK ({tag}, {size_mb},', d_html)
+    d_html = re.sub(r'⬇️ Download WhatsPlay\.apk \([^)]+\)', f'⬇️ Download WhatsPlay.apk ({size_mb})', d_html)
+    d_html = re.sub(r'Downloading WhatsPlay\.apk \([^)]+\)', f'Downloading WhatsPlay.apk ({size_mb})', d_html)
+    d_html = re.sub(r'Downloading APK \([^)]+\)', f'Downloading APK ({size_mb})', d_html)
+    d_html = re.sub(r'<span id="dl-version-text">[^<]+</span>', f'<span id="dl-version-text">{tag} (Build {full_ver})</span>', d_html)
+    d_html = re.sub(r'<span id="dl-size-text">[^<]+</span>', f'<span id="dl-size-text">{size_mb}</span>', d_html)
+    if sha256:
+        d_html = re.sub(r'<code id="dl-sha256"[^>]*>[^<]+</code>', f'<code id="dl-sha256" style="word-break:break-all;">{sha256}</code>', d_html)
+    d_html = re.sub(r'\"softwareVersion\":\s*\"[^\"]+\"', f'\"softwareVersion\": \"{target_ver}\"', d_html)
+    d_html = re.sub(r'\"fileSize\":\s*\"[^\"]+\"', f'\"fileSize\": \"{size_mb}\"', d_html)
+    d_html = re.sub(r'const LATEST_VERSION = \'[^\']+\';', f'const LATEST_VERSION = \'{tag}\';', d_html)
+    d_html = re.sub(r'const APK_SIZE = \'[^\']+\';', f'const APK_SIZE = \'{size_mb}\';', d_html)
+    with open('docs/download/index.html', 'w') as f:
+        f.write(d_html)
+    print("✓ Updated docs/download/index.html (Version, SHA256, JSON-LD, APK size)")
+except Exception as e:
+    print(f"Notice updating docs/download/index.html: {e}")
+
 print(f"Artifact sync complete for {tag} ({size_mb})")
 EOF
 
-# Sync docs HTML to root HTML for GitHub Pages compatibility
+# Sync docs web files to root for GitHub Pages compatibility
 cp docs/index.html index.html
 cp docs/blend.html blend.html
+cp docs/sitemap.xml sitemap.xml
+cp docs/robots.txt robots.txt
+mkdir -p download
+cp docs/download/index.html download/index.html
 
 APK_SIZE_MB="$(python3 -c "print(f'{$APK_SIZE_BYTES / (1024 * 1024):.1f} MB')")"
 
 # 5. Commit release artifacts with author Nikhil
 echo "💾 4. Committing release artifacts..."
-git add -A pubspec.yaml CHANGELOG.md scripts/ README.md index.html blend.html docs/index.html docs/blend.html downloads/WhatsPlay.apk docs/downloads/WhatsPlay.apk android/ lib/
+git add -A pubspec.yaml CHANGELOG.md scripts/ README.md index.html blend.html sitemap.xml robots.txt download/ docs/ downloads/WhatsPlay.apk android/ lib/
 git commit --author="Nikhil <nikhil@whatsplay.com>" -m "release: $TAG_NAME ($FULL_VERSION) - $SUMMARY" || echo "No changes to commit"
 
 # 6. Create annotated Git tag
