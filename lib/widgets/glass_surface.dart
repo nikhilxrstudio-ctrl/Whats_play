@@ -47,14 +47,14 @@ class GlassSurface extends StatelessWidget {
             tintColor.withValues(alpha: endOpacity),
           ],
         ),
-        border: Border(
-          top: isTopBar
-              ? BorderSide.none
-              : BorderSide(color: resolvedBorderColor, width: borderWidth),
-          bottom: isTopBar
-              ? BorderSide(color: resolvedBorderColor, width: borderWidth)
-              : BorderSide.none,
-        ),
+        border: isTopBar
+            ? null
+            : Border(
+                top: BorderSide(
+                  color: resolvedBorderColor,
+                  width: borderWidth,
+                ),
+              ),
       ),
       child: child,
     );
