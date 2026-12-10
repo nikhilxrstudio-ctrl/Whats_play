@@ -346,13 +346,13 @@ class _VersionPreviewBanner extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: <Color>[
-            AppColors.primary.withValues(alpha: 0.2),
-            Colors.black.withValues(alpha: 0.34),
+            Colors.white.withValues(alpha: 0.08),
+            Colors.white.withValues(alpha: 0.03),
           ],
         ),
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.35),
+          color: Colors.white.withValues(alpha: 0.12),
         ),
       ),
       child: Column(
@@ -364,15 +364,18 @@ class _VersionPreviewBanner extends StatelessWidget {
                 width: 40.w,
                 height: 40.w,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: Colors.white.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.12),
+                  ),
                 ),
                 child: Icon(
                   isUpdateAvailable
                       ? CupertinoIcons.sparkles
                       : CupertinoIcons.checkmark_seal_fill,
-                  color: Colors.black,
-                  size: 20.sp,
+                  color: AppColors.primary,
+                  size: 19.sp,
                 ),
               ),
               SizedBox(width: 11.w),
@@ -384,7 +387,7 @@ class _VersionPreviewBanner extends StatelessWidget {
                       update.versionTitle,
                       style: TextStyle(
                         fontSize: 15.sp,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -393,8 +396,8 @@ class _VersionPreviewBanner extends StatelessWidget {
                       'Latest: ${update.displayVersion} • ${update.formattedSize}',
                       style: TextStyle(
                         fontSize: 12.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -403,17 +406,18 @@ class _VersionPreviewBanner extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: isUpdateAvailable
-                      ? AppColors.primary
-                      : AppColors.primary.withValues(alpha: 0.16),
+                  color: AppColors.primary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(100.r),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.28),
+                  ),
                 ),
                 child: Text(
                   isUpdateAvailable ? 'NEW' : 'LATEST',
                   style: TextStyle(
-                    fontSize: 10.5.sp,
-                    fontWeight: FontWeight.w800,
-                    color: isUpdateAvailable ? Colors.black : AppColors.primary,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -423,7 +427,7 @@ class _VersionPreviewBanner extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.28),
+              color: Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(10.r),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
