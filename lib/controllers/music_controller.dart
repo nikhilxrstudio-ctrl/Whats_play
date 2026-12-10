@@ -434,6 +434,15 @@ class MusicController extends GetxController {
     isSearching.value = false;
   }
 
+  /// Dismisses keyboard focus and resets Search back to Browse All without loading.
+  void resetSearchToBrowseAll() {
+    if (searchFocusNode.hasFocus) {
+      searchFocusNode.unfocus();
+    }
+    isSearchFieldFocused.value = false;
+    clearSearch();
+  }
+
   @override
   void onClose() {
     _searchDebounceTimer?.cancel();
@@ -444,7 +453,18 @@ class MusicController extends GetxController {
   }
 
   void changeTab(int index) {
-    if (currentTabIndex.value == index) return;
+    if (currentTabIndex.value == index) {
+      if (index == 1 &&
+          (searchFocusNode.hasFocus ||
+              isSearchFieldFocused.value ||
+              searchQuery.value.isNotEmpty)) {
+        resetSearchToBrowseAll();
+      }
+      return;
+    }
+    if (currentTabIndex.value == 1) {
+      resetSearchToBrowseAll();
+    }
     currentTabIndex.value = index;
     if (tabController != null && tabController!.index != index) {
       tabController!.animateTo(index);

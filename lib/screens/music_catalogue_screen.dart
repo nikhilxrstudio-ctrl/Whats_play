@@ -61,7 +61,11 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-        if (controller.currentTabIndex.value != _tabController.index) {
+        final previousIndex = controller.currentTabIndex.value;
+        if (previousIndex != _tabController.index) {
+          if (previousIndex == 1) {
+            controller.resetSearchToBrowseAll();
+          }
           controller.currentTabIndex.value = _tabController.index;
         }
       }
@@ -1781,15 +1785,23 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
   /// Tab 1: Search View (Instant Music Search + Browse Categories)
   Widget _buildSearchView(BuildContext context) {
     return Builder(
-      builder: (innerContext) => Padding(
-        padding: EdgeInsets.only(
-          top: MediaQuery.paddingOf(innerContext).top + 10.h,
-          left: 16.w,
-          right: 16.w,
-        ),
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      builder: (innerContext) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          if (controller.searchFocusNode.hasFocus) {
+            controller.searchFocusNode.unfocus();
+          }
+          FocusScope.of(innerContext).unfocus();
+        },
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(innerContext).top + 10.h,
+            left: 16.w,
+            right: 16.w,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
           // Fixed Height Cupertino-Styled Search Input Bar (No Height Jumps)
           Container(
             height: 46.h,
@@ -1848,29 +1860,33 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
               ],
             ),
           ),
-          Obx(() {
-            final isFocused = controller.isSearchFieldFocused.value;
-            final hasQuery = controller.searchQuery.value.trim().isNotEmpty;
-            if (!isFocused && !hasQuery) {
-              return const SizedBox.shrink();
-            }
-            return Padding(
-              padding: EdgeInsets.only(top: 10.h, bottom: 4.h),
-              child: SizedBox(
-                height: 34.h,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _buildSearchFilterChip(controller, 'All', 'All'),
-                    SizedBox(width: 8.w),
-                    _buildSearchFilterChip(controller, 'Songs', 'Songs'),
-                    SizedBox(width: 8.w),
-                    _buildSearchFilterChip(controller, 'Artists', 'Artists'),
-                  ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            child: Obx(() {
+              final isFocused = controller.isSearchFieldFocused.value;
+              final hasQuery = controller.searchQuery.value.trim().isNotEmpty;
+              if (!isFocused && !hasQuery) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: EdgeInsets.only(top: 10.h, bottom: 4.h),
+                child: SizedBox(
+                  height: 34.h,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _buildSearchFilterChip(controller, 'All', 'All'),
+                      SizedBox(width: 8.w),
+                      _buildSearchFilterChip(controller, 'Songs', 'Songs'),
+                      SizedBox(width: 8.w),
+                      _buildSearchFilterChip(controller, 'Artists', 'Artists'),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }),
+              );
+            }),
+          ),
           SizedBox(height: 10.h),
           // Content: Search Results, Suggested Songs on Focus, or Browse Categories
           Expanded(
@@ -1878,17 +1894,19 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
               context: innerContext,
               removeTop: true,
               child: Obx(() {
+              final Widget content;
+
               if (controller.isSearching.value) {
-                return const Center(
+                content = const Center(
+                  key: ValueKey('search_loading'),
                   child: CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 );
-              }
-
-              if (controller.searchQuery.value.isNotEmpty) {
+              } else if (controller.searchQuery.value.isNotEmpty) {
                 if (controller.searchResults.isEmpty) {
-                  return Center(
+                  content = Center(
+                    key: const ValueKey('search_empty'),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1909,38 +1927,41 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                       ],
                     ),
                   );
+                } else {
+                  content = ListView.builder(
+                    key: const ValueKey('search_results'),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    itemCount: controller.searchResults.length,
+                    itemBuilder: (context, index) {
+                      final track = controller.searchResults[index];
+                      return MusicTrackCard(
+                        track: track,
+                        onTap: () {
+                          controller.searchFocusNode.unfocus();
+                          if (Get.isRegistered<PlayerController>()) {
+                            final playerCtrl = Get.find<PlayerController>();
+                            playerCtrl.playTrack(
+                              track,
+                              queue: controller.searchResults,
+                            );
+                          }
+                          Get.toNamed(AppRoutes.player, arguments: track);
+                        },
+                      );
+                    },
+                  );
                 }
-
-                return ListView.builder(
-                  itemCount: controller.searchResults.length,
-                  itemBuilder: (context, index) {
-                    final track = controller.searchResults[index];
-                    return MusicTrackCard(
-                      track: track,
-                      onTap: () {
-                        if (Get.isRegistered<PlayerController>()) {
-                          final playerCtrl = Get.find<PlayerController>();
-                          playerCtrl.playTrack(
-                            track,
-                            queue: controller.searchResults,
-                          );
-                        }
-                        Get.toNamed(AppRoutes.player, arguments: track);
-                      },
-                    );
-                  },
-                );
-              }
-
-              // When keyboard / search field is active and query is empty: show suggested songs from Home!
-              if (controller.isSearchFieldFocused.value) {
+              } else if (controller.isSearchFieldFocused.value) {
+                // When keyboard / search field is active and query is empty: show suggested songs from Home!
                 final suggestions = controller.suggestedTracks.isNotEmpty
                     ? controller.suggestedTracks
                     : (controller.trendingTracks.isNotEmpty
                         ? controller.trendingTracks
                         : controller.tracks);
 
-                return Column(
+                content = Column(
+                  key: const ValueKey('search_suggestions'),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
@@ -1976,20 +1997,25 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                               ),
                             )
                           : ListView.builder(
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
                               itemCount: suggestions.length,
                               itemBuilder: (context, index) {
                                 final track = suggestions[index];
                                 return MusicTrackCard(
                                   track: track,
                                   onTap: () {
+                                    controller.searchFocusNode.unfocus();
                                     if (Get.isRegistered<PlayerController>()) {
-                                      final playerCtrl = Get.find<PlayerController>();
+                                      final playerCtrl =
+                                          Get.find<PlayerController>();
                                       playerCtrl.playTrack(
                                         track,
                                         queue: suggestions,
                                       );
                                     }
-                                    Get.toNamed(AppRoutes.player, arguments: track);
+                                    Get.toNamed(AppRoutes.player,
+                                        arguments: track);
                                   },
                                 );
                               },
@@ -1997,94 +2023,105 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                     ),
                   ],
                 );
+              } else {
+                // Default Search Home: Browse All Categories
+                content = Column(
+                  key: const ValueKey('search_browse_all'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Browse all',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    Expanded(
+                      child: GridView.count(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 10.w,
+                        mainAxisSpacing: 10.h,
+                        childAspectRatio: 1.75,
+                        children: [
+                          _buildBrowseCard(
+                            title: 'Punjabi',
+                            color: const Color(0xFFBA5D07),
+                            query: 'Punjabi',
+                            imageUrl:
+                                'https://c.saavncdn.com/editorial/PunjabiHitSongs_20261027063731_500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Bollywood',
+                            color: const Color(0xFF8D67AB),
+                            query: 'Bollywood',
+                            imageUrl:
+                                'https://c.saavncdn.com/editorial/BollywoodLoveSongs_20231129150319_500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Gujarati',
+                            color: const Color(0xFFE8115B),
+                            query: 'Gujarati',
+                            imageUrl:
+                                'https://c.saavncdn.com/editorial/Gujarati-IndiaSuperhitsTop50_20260904074620_500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Pop',
+                            color: const Color(0xFF148A08),
+                            query: 'Pop',
+                            imageUrl:
+                                'https://c.saavncdn.com/245/Hass-Hass-English-2023-20231026170517-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Hip-Hop',
+                            color: const Color(0xFFBC5900),
+                            query: 'Hip-Hop',
+                            imageUrl:
+                                'https://c.saavncdn.com/artists/Yo_Yo_Honey_Singh_004_20260811095253_500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Dance / EDM',
+                            color: const Color(0xFF0D73EC),
+                            query: 'Electronic',
+                            imageUrl:
+                                'https://c.saavncdn.com/editorial/PartyTop50_20240405105214_500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Romantic',
+                            color: const Color(0xFFE91429),
+                            query: 'Romantic',
+                            imageUrl:
+                                'https://c.saavncdn.com/artists/Arijit_Singh_004_20241118063717_500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Rock & Hits',
+                            color: const Color(0xFF608108),
+                            query: 'Rock',
+                            imageUrl:
+                                'https://c.saavncdn.com/artists/Sidhu_Moose_Wala_004_20250617183705_500x500.jpg',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
               }
 
-              // Default Search Home: Browse All Categories
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Browse all',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-                  Expanded(
-                    child: GridView.count(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 10.w,
-                      mainAxisSpacing: 10.h,
-                      childAspectRatio: 1.75,
-                      children: [
-                        _buildBrowseCard(
-                          title: 'Punjabi',
-                          color: const Color(0xFFBA5D07),
-                          query: 'Punjabi',
-                          imageUrl:
-                              'https://c.saavncdn.com/editorial/PunjabiHitSongs_20261027063731_500x500.jpg',
-                        ),
-                        _buildBrowseCard(
-                          title: 'Bollywood',
-                          color: const Color(0xFF8D67AB),
-                          query: 'Bollywood',
-                          imageUrl:
-                              'https://c.saavncdn.com/editorial/BollywoodLoveSongs_20231129150319_500x500.jpg',
-                        ),
-                        _buildBrowseCard(
-                          title: 'Gujarati',
-                          color: const Color(0xFFE8115B),
-                          query: 'Gujarati',
-                          imageUrl:
-                              'https://c.saavncdn.com/editorial/Gujarati-IndiaSuperhitsTop50_20260904074620_500x500.jpg',
-                        ),
-                        _buildBrowseCard(
-                          title: 'Pop',
-                          color: const Color(0xFF148A08),
-                          query: 'Pop',
-                          imageUrl:
-                              'https://c.saavncdn.com/245/Hass-Hass-English-2023-20231026170517-500x500.jpg',
-                        ),
-                        _buildBrowseCard(
-                          title: 'Hip-Hop',
-                          color: const Color(0xFFBC5900),
-                          query: 'Hip-Hop',
-                          imageUrl:
-                              'https://c.saavncdn.com/artists/Yo_Yo_Honey_Singh_004_20260811095253_500x500.jpg',
-                        ),
-                        _buildBrowseCard(
-                          title: 'Dance / EDM',
-                          color: const Color(0xFF0D73EC),
-                          query: 'Electronic',
-                          imageUrl:
-                              'https://c.saavncdn.com/editorial/PartyTop50_20240405105214_500x500.jpg',
-                        ),
-                        _buildBrowseCard(
-                          title: 'Romantic',
-                          color: const Color(0xFFE91429),
-                          query: 'Romantic',
-                          imageUrl:
-                              'https://c.saavncdn.com/artists/Arijit_Singh_004_20241118063717_500x500.jpg',
-                        ),
-                        _buildBrowseCard(
-                          title: 'Rock & Hits',
-                          color: const Color(0xFF608108),
-                          query: 'Rock',
-                          imageUrl:
-                              'https://c.saavncdn.com/artists/Sidhu_Moose_Wala_004_20250617183705_500x500.jpg',
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              return AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                child: content,
               );
             }),
             ),
           ),
         ],
       ),
+    ),
     ),
     );
   }

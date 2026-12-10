@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 import 'package:audio_service/audio_service.dart';
+import 'package:clarity_flutter/clarity_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -174,9 +175,19 @@ Future<void> main() async {
 
   final onboardingDone = await OnboardingService().isOnboardingDone();
 
-  runApp(WhatsPlayApp(
-    initialRoute: onboardingDone ? AppRoutes.catalogue : AppRoutes.onboarding,
-  ));
+  final clarityConfig = ClarityConfig(
+    projectId: 'zqv9rn44lx',
+    logLevel: LogLevel.None,
+  );
+
+  runApp(
+    ClarityWidget(
+      app: WhatsPlayApp(
+        initialRoute: onboardingDone ? AppRoutes.catalogue : AppRoutes.onboarding,
+      ),
+      clarityConfig: clarityConfig,
+    ),
+  );
 }
 
 class WhatsPlayApp extends StatelessWidget {

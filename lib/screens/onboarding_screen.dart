@@ -89,7 +89,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   // ── helpers ────────────────────────────────────────────────────────────────
 
+  void _dismissKeyboard() {
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+
   void _next() {
+    _dismissKeyboard();
     if (_currentPage < _totalPages - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 380),
@@ -102,6 +107,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   Future<void> _finish() async {
     if (_isSaving) return;
+    _dismissKeyboard();
     setState(() => _isSaving = true);
     HapticFeedback.mediumImpact();
 
@@ -145,17 +151,21 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       child: Scaffold(
         backgroundColor: const Color(0xFF0A0A0A),
         resizeToAvoidBottomInset: true,
-        body: PopScope(
-          canPop: _currentPage == 0,
-          onPopInvokedWithResult: (didPop, result) {
-            if (didPop) return;
-            if (_currentPage > 0) {
-              _pageController.previousPage(
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeInOutCubic,
-              );
-            }
-          },
+        body: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: _dismissKeyboard,
+          child: PopScope(
+            canPop: _currentPage == 0,
+            onPopInvokedWithResult: (didPop, result) {
+              if (didPop) return;
+              _dismissKeyboard();
+              if (_currentPage > 0) {
+                _pageController.previousPage(
+                  duration: const Duration(milliseconds: 320),
+                  curve: Curves.easeInOutCubic,
+                );
+              }
+            },
           child: SafeArea(
             child: Column(
               children: [
@@ -232,7 +242,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   child: PageView(
                     controller: _pageController,
                     physics: const NeverScrollableScrollPhysics(),
-                    onPageChanged: (p) => setState(() => _currentPage = p),
+                    onPageChanged: (p) {
+                      _dismissKeyboard();
+                      setState(() => _currentPage = p);
+                    },
                     children: [
                       _buildWelcomeLoginPage(),
                       _buildNamePage(),
@@ -245,6 +258,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
         ),
       ),
+    ),
     );
   }
 

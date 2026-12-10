@@ -6,6 +6,11 @@ Version series follows: `1.0.0+1`, `1.0.1+2`, `1.0.2+3`, ... where the semantic 
 
 ---
 
+## [v1.0.20] - 2026-12-10 (Build: 1.0.20+21)
+
+### ⚡ What's New
+- Smooth Search tab keyboard dismiss & Browse All reset; Onboarding keyboard auto-dismiss; Microsoft Clarity Flutter analytics
+
 ## [v1.0.19] - 2026-12-10 (Build: 1.0.19+20)
 
 ### ⚡ What's New
