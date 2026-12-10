@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
+import 'glass_surface.dart';
 
 class SpotifyBottomNavigationBar extends StatelessWidget {
   final int currentIndex;
@@ -35,16 +36,7 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.bottomBar,
-        border: Border(
-          top: BorderSide(
-            color: const Color(0xFF1E1E1E),
-            width: 1.w,
-          ),
-        ),
-      ),
+    return GlassSurface(
       child: SafeArea(
         top: false,
         bottom: true,

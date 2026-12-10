@@ -140,6 +140,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
         ),
         child: Scaffold(
           backgroundColor: AppColors.background,
+          extendBody: true,
           appBar: PreferredSize(
             preferredSize: Size.fromHeight(56.h),
             child: Obx(() {
@@ -270,35 +271,31 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
               _KeepAliveTab(child: _buildLibraryView(context)),
             ],
           ),
-          bottomNavigationBar: SafeArea(
-            top: false,
-            bottom: true,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Docked Mini Player Bar directly above bottom navigation bar
-                if (Get.isRegistered<PlayerController>())
-                  const MiniPlayerBar(),
-                // Spotify-Style Cupertino Bottom Navigation Bar with isolated Obx
-                Obx(() {
-                  final isViewingCustom = controller.activeCustomPlaylist.value != null;
-                  final isViewingLiked = controller.isViewingLikedSongs.value;
-                  final isDetail = controller.currentTabIndex.value == 2 &&
-                      (isViewingLiked || isViewingCustom);
-                  return SpotifyBottomNavigationBar(
-                    currentIndex: controller.currentTabIndex.value,
-                    tabController: _tabController,
-                    onTabSelected: (index) {
-                      if (isDetail) {
-                        controller.closeLikedSongs();
-                        controller.closeCustomPlaylist();
-                      }
-                      controller.changeTab(index);
-                    },
-                  );
-                }),
-              ],
-            ),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Docked Mini Player Bar directly above bottom navigation bar
+              if (Get.isRegistered<PlayerController>())
+                const MiniPlayerBar(),
+              // Spotify-Style Cupertino Bottom Navigation Bar with isolated Obx
+              Obx(() {
+                final isViewingCustom = controller.activeCustomPlaylist.value != null;
+                final isViewingLiked = controller.isViewingLikedSongs.value;
+                final isDetail = controller.currentTabIndex.value == 2 &&
+                    (isViewingLiked || isViewingCustom);
+                return SpotifyBottomNavigationBar(
+                  currentIndex: controller.currentTabIndex.value,
+                  tabController: _tabController,
+                  onTabSelected: (index) {
+                    if (isDetail) {
+                      controller.closeLikedSongs();
+                      controller.closeCustomPlaylist();
+                    }
+                    controller.changeTab(index);
+                  },
+                );
+              }),
+            ],
           ),
         ),
       ),
@@ -556,7 +553,11 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                   ),
 
                 SliverToBoxAdapter(
-                  child: SizedBox(height: 16.h),
+                  child: Builder(
+                    builder: (innerContext) => SizedBox(
+                      height: 16.h + MediaQuery.paddingOf(innerContext).bottom,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -3311,7 +3312,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       final currentFilter = controller.selectedLibraryFilter.value;
 
       return Padding(
-        padding: EdgeInsets.only(top: 10.h, left: 16.w, right: 16.w, bottom: 8.h),
+        padding: EdgeInsets.only(top: 10.h, left: 16.w, right: 16.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -3380,7 +3381,6 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
   Widget _buildPlaylistsSection(PlayerController? playerCtrl) {
     return ListView(
-      padding: EdgeInsets.zero,
       children: [
         // Liked Songs Item (Real-time count + Tap to view)
         if (playerCtrl != null)
@@ -3681,7 +3681,6 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       }
 
       return ListView(
-        padding: EdgeInsets.zero,
         children: [
           for (final artist in followed)
             ListTile(
@@ -3780,7 +3779,6 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       }
 
       return ListView(
-        padding: EdgeInsets.zero,
         children: [
           for (final entry in grouped.entries) ...[
             Padding(
@@ -3876,7 +3874,6 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       }
 
       return ListView(
-        padding: EdgeInsets.zero,
         children: [
           Padding(
             padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
@@ -4612,7 +4609,6 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
       return ListView(
         physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.zero,
         children: [
           Padding(
             padding: EdgeInsets.symmetric(vertical: 8.h),
