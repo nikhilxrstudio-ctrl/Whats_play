@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121212">
-  <title>How Offline Music Libraries Work on Android | WhatsPlay</title>
-  <meta name="description" content="Technical walkthrough of how Android music players combine SQLite databases, sandboxed file storage, and audio_service for reliable offline playback.">
+  <title>How Offline Audio Works | Whats Play Music Player</title>
+  <meta name="description" content="Technical walkthrough of how Whats Play Music Player combines SQLite databases, sandboxed storage, and audio_service for offline Android playback.">
   <meta name="author" content="Nikhil">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/how-offline-music-libraries-work-android/">
@@ -16,21 +16,21 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png?v=2">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="WhatsPlay">
+  <meta property="og:site_name" content="Whats Play Music Player">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/how-offline-music-libraries-work-android/">
-  <meta property="og:title" content="How Offline Music Libraries Work on Android">
-  <meta property="og:description" content="Inside SQLite playlists, sandboxed audio downloads, and lock-screen background playback in Flutter.">
+  <meta property="og:title" content="How Offline Audio Works | Whats Play Music Player">
+  <meta property="og:description" content="Inside SQLite playlists, sandboxed audio downloads, and lock-screen background playback in Whats Play Music Player.">
   <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="How Offline Music Libraries Work on Android with SQLite">
+  <meta property="og:image:alt" content="How Offline Music Libraries Work in Whats Play Music Player">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="How Offline Music Libraries Work on Android">
-  <meta name="twitter:description" content="Learn how SQLite and sandboxed audio files power fast offline Android playback.">
+  <meta name="twitter:title" content="How Offline Audio Works | Whats Play Music Player">
+  <meta name="twitter:description" content="Learn how SQLite and sandboxed audio files power fast offline playback in Whats Play Music Player.">
   <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
-  <meta name="twitter:image:alt" content="Android Offline Music Library Architecture">
+  <meta name="twitter:image:alt" content="Whats Play Music Player Offline Music Library Architecture">
 
   <link rel="stylesheet" href="../../assets/css/site.css">
 
@@ -40,7 +40,7 @@
     "@graph": [
       {
         "@type": "Article",
-        "headline": "How Offline Music Libraries Work on Android with SQLite & Sandboxed Storage",
+        "headline": "How Offline Music Libraries Work in Whats Play Music Player with SQLite & Sandboxed Storage",
         "description": "An engineering look at local audio persistence, playlist relational tables, and background playback on Android.",
         "image": "https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png",
         "datePublished": "2026-12-10",
@@ -83,14 +83,14 @@
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="../../">Home</a> <span>/</span> <a href="../">Guides</a> <span>/</span> <span aria-current="page">Offline Music Libraries on Android</span>
     </nav>
-    <h1>How Offline Music Libraries Work on Android</h1>
-    <p class="tagline">A closer look at how WhatsPlay uses embedded SQLite tables and app-sandboxed audio files to keep playback instant even offline.</p>
+    <h1>How Offline Music Libraries Work in Whats Play Music Player</h1>
+    <p class="tagline">A closer look at how Whats Play Music Player uses embedded SQLite tables and app-sandboxed audio files to keep playback instant even offline.</p>
   </header>
 
   <main class="container">
     <article class="prose-panel">
       <h2>1. Sandboxed File Storage &amp; Android Scoped Storage</h2>
-      <p>Modern Android releases restrict arbitrary reads and writes to shared external folders through scoped storage. Rather than requesting broad external storage permissions or polluting your phone's shared Downloads directory, WhatsPlay saves downloaded tracks directly inside the app's private application directory and records verified file paths cleanly inside SQLite via <code>sqflite</code>.</p>
+      <p>Modern Android releases restrict arbitrary reads and writes to shared external folders through scoped storage. Rather than requesting broad external storage permissions or polluting your phone's shared Downloads directory, Whats Play Music Player saves downloaded tracks directly inside the app's private application directory and records verified file paths cleanly inside SQLite via <code>sqflite</code>.</p>
       <p>This design keeps downloaded tracks out of random system ringtone/media scanners while ensuring zero extra storage permission dialogs are needed when saving songs for travel.</p>
 
       <h2>2. Relational SQLite Tables for Playlists, Likes &amp; History</h2>
@@ -100,16 +100,16 @@
         <figure class="media-frame">
           <picture>
             <source srcset="../../assets/screenshots/playstore_4_library.webp" type="image/webp">
-            <img src="../../assets/screenshots/playstore_4_library.png" alt="WhatsPlay Your Library tab organizing offline downloads, liked songs, and playlists" width="1080" height="1920" loading="lazy" decoding="async">
+            <img src="../../assets/screenshots/playstore_4_library.png" alt="Whats Play Music Player Your Library tab organizing offline downloads, liked songs, and playlists" width="1080" height="1920" loading="lazy" decoding="async">
           </picture>
           <figcaption>SQLite-backed Library view grouping Playlists, Downloaded Songs, and Liked Songs.</figcaption>
         </figure>
         <figure class="media-frame">
           <picture>
             <source srcset="../../assets/screenshots/playstore_3_player.webp" type="image/webp">
-            <img src="../../assets/screenshots/playstore_3_player.png" alt="WhatsPlay audio player playing cached audio with ambient gradients" width="1080" height="1920" loading="lazy" decoding="async">
+            <img src="../../assets/screenshots/playstore_3_player.png" alt="Whats Play Music Player audio view playing cached audio with ambient gradients" width="1080" height="1920" loading="lazy" decoding="async">
           </picture>
-          <figcaption>Seamless local-first playback inside WhatsPlay's full-screen player.</figcaption>
+          <figcaption>Seamless local-first playback inside Whats Play Music Player's full-screen view.</figcaption>
         </figure>
       </div>
 
@@ -126,7 +126,7 @@
         <li><strong>Automated Database Tests:</strong> Every CRUD operation—saving liked songs, managing custom playlists, and tracking offline tracks—is covered under unit tests in <code>test/services/local_database_service_test.dart</code>.</li>
       </ul>
 
-      <p><a href="../../offline-music-player/">Explore WhatsPlay's Offline Player &rarr;</a> • <a href="../../features/">See All Features &rarr;</a> • <a href="../../download/">Download the Android APK &rarr;</a></p>
+      <p><a href="../../offline-music-player/">Explore Whats Play Music Player Offline Mode &rarr;</a> • <a href="../../features/">See All Features &rarr;</a> • <a href="../../download/">Download the Android APK &rarr;</a></p>
     </article>
   </main>
 
@@ -144,7 +144,7 @@
       <a href="../../privacy-policy/">Privacy Policy</a>
       <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">Support</a>
     </nav>
-    <p>&copy; 2026 WhatsPlay • Open-source under the MIT License • Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
+    <p>&copy; 2026 Whats Play Music Player • Open-source under the MIT License • Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
   </footer>
 </body>
 </html>
