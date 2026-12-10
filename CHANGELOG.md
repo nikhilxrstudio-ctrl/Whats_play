@@ -6,6 +6,11 @@ Version series follows: `1.0.0+1`, `1.0.1+2`, `1.0.2+3`, ... where the semantic 
 
 ---
 
+## [v1.0.19] - 2026-12-10 (Build: 1.0.19+20)
+
+### ⚡ What's New
+- Frosted glass AppUpdateBottomSheet matching bottom navigation bar; Lighter top version card styling inside update sheet
+
 ## [v1.0.18] - 2026-12-10 (Build: 1.0.18+19)
 
 ### ⚡ What's New

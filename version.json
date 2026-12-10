@@ -1,15 +1,14 @@
 {
-  "latest_version": "1.0.18",
-  "build_number": 19,
-  "version_tag": "v1.0.18+19",
-  "version_name": "WhatsPlay Music 1.0.18(19)",
+  "latest_version": "1.0.19",
+  "build_number": 20,
+  "version_tag": "v1.0.19+20",
+  "version_name": "WhatsPlay Music 1.0.19(20)",
   "apk_url": "https://nikhilxrstudio-ctrl.github.io/Whats_play/downloads/WhatsPlay.apk",
   "apk_size_bytes": 31246181,
-  "sha256": "20317cff5936a40b345eab4c436f2a87fa617677386bfb360327852760f64635",
+  "sha256": "ac1ca331191c9c40540578cd85e53af138b3fcd30f7554ab26289a6877131cac",
   "released_at": "Dec 10, 2026",
   "release_notes": [
-    "In-app update rollout verification build (v1.0.18)",
-    "Includes automatic dashboard update check and Library update tile",
-    "Enhanced live progress button and direct Android APK installer"
+    "Frosted glass AppUpdateBottomSheet matching bottom navigation bar",
+    "Lighter top version card styling inside update sheet"
   ]
 }
