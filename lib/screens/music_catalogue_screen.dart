@@ -21,6 +21,7 @@ import '../widgets/category_selector_bar.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/glass_surface.dart';
+import '../widgets/liked_songs_content.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_track_card.dart';
@@ -358,10 +359,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                   onCategorySelected: (category) {
                     controller.selectCategory(category);
                   },
-                  onLikedSongsSelected: () {
-                    controller.changeTab(2);
-                    controller.openLikedSongs();
-                  },
+                  onLikedSongsSelected: () => Get.toNamed(AppRoutes.likedSongs),
                 ),
               );
             }),
@@ -2235,170 +2233,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
 
 
-  Widget _buildLikedSongsDetailView() {
-    if (!Get.isRegistered<PlayerController>()) {
-      return const SizedBox.shrink();
-    }
-    final playerCtrl = Get.find<PlayerController>();
-
-    return Obx(() {
-      final likedTracks = playerCtrl.likedTracks;
-
-      return Column(
-        children: [
-          // Large Spotify Liked Songs Playlist Header
-          Builder(
-            builder: (innerContext) => Padding(
-              padding: EdgeInsets.only(
-                top: MediaQuery.paddingOf(innerContext).top + 10.h,
-                left: 16.w,
-                right: 16.w,
-                bottom: 10.h,
-              ),
-              child: Row(
-              children: [
-                Container(
-                  width: 80.w,
-                  height: 80.w,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF450AF5), Color(0xFFC4EFD9)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(6.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF450AF5).withValues(alpha: 0.35),
-                        blurRadius: 12.r,
-                        offset: Offset(0, 4.h),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Icon(
-                      CupertinoIcons.heart_fill,
-                      color: Colors.white,
-                      size: 38.sp,
-                    ),
-                  ),
-                ),
-                SizedBox(width: 14.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Liked Songs',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      SizedBox(height: 4.h),
-                      Text(
-                        '${likedTracks.length} ${likedTracks.length == 1 ? 'song' : 'songs'}',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (likedTracks.isNotEmpty)
-                  GestureDetector(
-                    onTap: () {
-                      playerCtrl.playTrack(
-                        likedTracks.first,
-                        queue: likedTracks,
-                      );
-                    },
-                    child: Container(
-                      width: 48.w,
-                      height: 48.w,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.primary,
-                      ),
-                      child: Icon(
-                        Icons.play_arrow_rounded,
-                        color: Colors.black,
-                        size: 32.sp,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          ),
-          const Divider(color: Color(0xFF1E1E1E), height: 1),
-          // Liked Tracks List or Empty State
-          Expanded(
-            child: likedTracks.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24.w),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            CupertinoIcons.heart,
-                            size: 48.sp,
-                            color: AppColors.textMuted,
-                          ),
-                          SizedBox(height: 12.h),
-                          Text(
-                            'Songs you like will appear here',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          SizedBox(height: 6.h),
-                          Text(
-                            'Save songs by tapping the heart icon while playing or browsing.',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12.5.sp,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Builder(
-                    builder: (innerContext) => ListView.builder(
-                      padding: EdgeInsets.only(
-                        top: 4.h,
-                        bottom: 4.h + MediaQuery.paddingOf(innerContext).bottom,
-                      ),
-                      itemCount: likedTracks.length,
-                      itemBuilder: (context, index) {
-                        final track = likedTracks[index];
-                        return MusicTrackCard(
-                          track: track,
-                          onTap: () {
-                            playerCtrl.playTrack(
-                              track,
-                              queue: likedTracks,
-                            );
-                            Get.toNamed(AppRoutes.player, arguments: track);
-                          },
-                        );
-                      },
-                    ),
-                  ),
-          ),
-        ],
-      );
-    });
-  }
+  Widget _buildLikedSongsDetailView() => const LikedSongsContent();
 
 
 
@@ -3386,22 +3221,22 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
             // User Profile Tile right after App Bar
             _buildUserProfileTile(),
 
-            // Category Pills: Blends, Playlists, History, Downloaded, Artists
+            // Category Pills: Playlists, Blends, History, Downloaded, Artists
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               child: Row(
                 children: [
                   _buildLibraryPill(
-                    'Blends',
-                    isSelected: currentFilter == 'Blends',
-                    onTap: () => controller.selectLibraryFilter('Blends'),
-                  ),
-                  SizedBox(width: 8.w),
-                  _buildLibraryPill(
                     'Playlists',
                     isSelected: currentFilter == 'Playlists',
                     onTap: () => controller.selectLibraryFilter('Playlists'),
+                  ),
+                  SizedBox(width: 8.w),
+                  _buildLibraryPill(
+                    'Blends',
+                    isSelected: currentFilter == 'Blends',
+                    onTap: () => controller.selectLibraryFilter('Blends'),
                   ),
                   SizedBox(width: 8.w),
                   _buildLibraryPill(

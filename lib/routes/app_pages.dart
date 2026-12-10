@@ -8,6 +8,7 @@ import '../repositories/music_repository.dart';
 import '../screens/artist_detail_screen.dart';
 import '../screens/blend_detail_screen.dart';
 import '../screens/category_detail_screen.dart';
+import '../screens/liked_songs_screen.dart';
 import '../screens/music_catalogue_screen.dart';
 import '../screens/music_player_screen.dart';
 import '../screens/onboarding_screen.dart';
@@ -84,6 +85,12 @@ class AppPages {
     GetPage(
       name: AppRoutes.blendDetail,
       page: () => const BlendDetailScreen(),
+      transition: Transition.cupertino,
+      popGesture: true,
+    ),
+    GetPage(
+      name: AppRoutes.likedSongs,
+      page: () => const LikedSongsScreen(),
       transition: Transition.cupertino,
       popGesture: true,
     ),
