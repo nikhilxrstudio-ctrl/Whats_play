@@ -6,6 +6,11 @@ Version series follows: `1.0.0+1`, `1.0.1+2`, `1.0.2+3`, ... where the semantic 
 
 ---
 
+## [v1.0.18] - 2026-12-10 (Build: 1.0.18+19)
+
+### ⚡ What's New
+- In-app update rollout verification build (v1.0.18); Includes automatic dashboard update check and Library update tile; Enhanced live progress button and direct Android APK installer
+
 ## [v1.0.17] - 2026-12-10 (Build: 1.0.17+18)
 
 ### ⚡ What's New
