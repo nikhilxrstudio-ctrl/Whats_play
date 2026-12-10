@@ -6,6 +6,11 @@ Version series follows: `1.0.0+1`, `1.0.1+2`, `1.0.2+3`, ... where the semantic 
 
 ---
 
+## [v1.0.17] - 2026-12-10 (Build: 1.0.17+18)
+
+### ⚡ What's New
+- In-app APK updater with dashboard auto-check, live progress button, Library tile & Android installer; Frosted glass effect across bottom bar, system nav bar & app bars; Standalone Liked Songs screen navigation and Library Playlists ordering; Smart open.html deep-link fallback
+
 ## [v1.0.16] - 2026-12-02 (Build: 1.0.16+17)
 
 ### ⚡ What's New

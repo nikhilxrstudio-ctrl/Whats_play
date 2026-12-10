@@ -88,8 +88,8 @@
         "name": "WhatsPlay",
         "applicationCategory": "MusicApplication",
         "operatingSystem": "Android",
-        "softwareVersion": "1.0.16",
-        "fileSize": "29.4 MB",
+        "softwareVersion": "1.0.17",
+        "fileSize": "29.8 MB",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "description": "WhatsPlay is an open-source Flutter Android music streaming and discovery application with dual-engine playback (JioSaavn and Audius), Bollywood, Punjabi, and Gujarati music discovery, offline SQLite downloads, background lock-screen audio controls, synchronized lyrics, and real-time Blend rooms.",
@@ -1039,7 +1039,7 @@
         <!-- Download APK Button -->
         <a href="downloads/WhatsPlay.apk" id="main-download-btn" class="btn btn-primary" download="WhatsPlay.apk"
           onclick="onDownloadClick('Website Hero Download', event)">
-          ⬇️ Download WhatsPlay.apk (29.4 MB)
+          ⬇️ Download WhatsPlay.apk (29.8 MB)
         </a>
         <!-- Quick Open App Pill (Opens native app if already installed on phone) -->
         <a href="javascript:void(0)" id="main-open-btn" onclick="launchAppWithFallback()"
@@ -1182,14 +1182,14 @@
     <div class="changelog-container">
       <div class="changelog-header">
         <div class="version-meta">
-          <span class="version-badge">v1.0.16 • Latest Release</span>
+          <span class="version-badge">v1.0.17 • Latest Release</span>
           <span class="release-date">December 2026</span>
           <span class="arch-badge">Android 7.0+ (arm64-v8a)</span>
         </div>
         <div class="changelog-actions">
           <a href="downloads/WhatsPlay.apk" id="changelog-download-btn" class="btn btn-sm btn-primary"
             download="WhatsPlay.apk" onclick="onDownloadClick('Website Changelog Download', event)">
-            ⬇️ Download APK (29.4 MB)
+            ⬇️ Download APK (29.8 MB)
           </a>
           <a href="javascript:void(0)" id="changelog-open-btn" onclick="launchAppWithFallback()"
             class="btn btn-sm btn-secondary btn-open-pill">
@@ -1437,9 +1437,9 @@
     // =========================================================================
     // WhatsPlay Smart App Detection & Deep Link Launcher
     // =========================================================================
-    const LATEST_VERSION = 'v1.0.16';
+    const LATEST_VERSION = 'v1.0.17';
     const APK_URL = 'downloads/WhatsPlay.apk';
-    const APK_SIZE = '29.4 MB';
+    const APK_SIZE = '29.8 MB';
     const APP_SCHEME = 'whatsplay://open';
     const APP_SCHEME_ALT = 'whatsplay://blend';
     const ANDROID_PACKAGE = 'com.whatsplay.music.app';
@@ -1907,8 +1907,8 @@
       if (statusLabel) statusLabel.textContent = '❌ Download Cancelled';
       if (title) title.textContent = 'Download Cancelled';
       if (cancelNotice) cancelNotice.textContent = 'Cancelled by user. Tap Download to retry anytime.';
-      if (dlBtn) dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (29.4 MB)';
-      if (changelogDlBtn) changelogDlBtn.innerHTML = '⬇️ Download APK (29.4 MB)';
+      if (dlBtn) dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (29.8 MB)';
+      if (changelogDlBtn) changelogDlBtn.innerHTML = '⬇️ Download APK (29.8 MB)';
       if (pulseDot) pulseDot.style.background = '#ff453a';
     }
 
@@ -2040,7 +2040,7 @@
         // First visit or downloading state
         if (dlBtn) {
           dlBtn.className = 'btn btn-primary';
-          dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (29.4 MB)';
+          dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (29.8 MB)';
         }
         if (openBtn) {
           openBtn.className = 'btn btn-secondary btn-open-pill';
@@ -2048,7 +2048,7 @@
         }
         if (changelogDlBtn) {
           changelogDlBtn.className = 'btn btn-sm btn-primary';
-          changelogDlBtn.innerHTML = '⬇️ Download APK (29.4 MB)';
+          changelogDlBtn.innerHTML = '⬇️ Download APK (29.8 MB)';
         }
         if (changelogOpenBtn) {
           changelogOpenBtn.className = 'btn btn-sm btn-secondary btn-open-pill';

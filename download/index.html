@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121212">
-  <title>Download WhatsPlay APK (v1.0.16) for Android | Official Release</title>
-  <meta name="description" content="Download the official WhatsPlay APK (v1.0.16, 29.4 MB, arm64-v8a) for Android 7.0+. Verify SHA256 checksum, review Android installation steps, or build from MIT source.">
+  <title>Download WhatsPlay APK (v1.0.17) for Android | Official Release</title>
+  <meta name="description" content="Download the official WhatsPlay APK (v1.0.17, 29.8 MB, arm64-v8a) for Android 7.0+. Verify SHA256 checksum, review Android installation steps, or build from MIT source.">
   <meta name="author" content="Nikhil">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/download/">
@@ -39,8 +39,8 @@
         "name": "WhatsPlay",
         "applicationCategory": "MusicApplication",
         "operatingSystem": "Android",
-        "softwareVersion": "1.0.16",
-        "fileSize": "29.4 MB",
+        "softwareVersion": "1.0.17",
+        "fileSize": "29.8 MB",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "downloadUrl": "https://nikhilxrstudio-ctrl.github.io/Whats_play/downloads/WhatsPlay.apk",
@@ -79,7 +79,7 @@
     <div class="btn-group">
       <a href="../downloads/WhatsPlay.apk" id="sub-download-btn" class="btn btn-primary" download="WhatsPlay.apk"
         onclick="onDownloadClick('Download Page', event)">
-        ⬇️ Download WhatsPlay.apk (29.4 MB)
+        ⬇️ Download WhatsPlay.apk (29.8 MB)
       </a>
       <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/releases" class="btn btn-secondary">
         View GitHub Releases
@@ -89,11 +89,11 @@
     <div id="install-guide" class="install-guide-card">
       <div class="guide-header">
         <span class="pulse-dot" id="download-pulse-dot"></span>
-        <strong id="download-header-title">Downloading WhatsPlay.apk (29.4 MB)...</strong>
+        <strong id="download-header-title">Downloading WhatsPlay.apk (29.8 MB)...</strong>
       </div>
       <div id="download-progress-container" style="margin: 12px 0;">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; margin-bottom:6px; color:#1DB954; font-weight:700;">
-          <span id="download-status-label">Downloading APK (29.4 MB)...</span>
+          <span id="download-status-label">Downloading APK (29.8 MB)...</span>
           <span id="download-progress-pct">0%</span>
         </div>
         <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
@@ -120,7 +120,7 @@
       <table class="spec-table">
         <tr>
           <th>Version</th>
-          <td><span id="dl-version-text">v1.0.16 (Build 1.0.16+17)</span></td>
+          <td><span id="dl-version-text">v1.0.17 (Build 1.0.17+18)</span></td>
         </tr>
         <tr>
           <th>Package Identifier</th>
@@ -132,11 +132,11 @@
         </tr>
         <tr>
           <th>File Size</th>
-          <td><span id="dl-size-text">29.4 MB</span></td>
+          <td><span id="dl-size-text">29.8 MB</span></td>
         </tr>
         <tr>
           <th>SHA-256 Checksum</th>
-          <td><code id="dl-sha256" style="word-break:break-all;">4f61f4e2779c466489ffade438a25fdd6ea6899dadc6b621b9e892dc61f5a6ff</code></td>
+          <td><code id="dl-sha256" style="word-break:break-all;">c44b572528fff97aad39265c8299c1a59475548cd194c9e8160d1aa2b25225b5</code></td>
         </tr>
       </table>
 
@@ -167,9 +167,9 @@
   </footer>
 
   <script>
-    const LATEST_VERSION = 'v1.0.16';
+    const LATEST_VERSION = 'v1.0.17';
     const APK_URL = '../downloads/WhatsPlay.apk';
-    const APK_SIZE = '29.4 MB';
+    const APK_SIZE = '29.8 MB';
     const FIREBASE_API_KEY = 'AIzaSyAcD-T_MwdgdVd2NAp4dj9wGDM9AcKolhY';
     let activeDownloadXhr = null;
     let currentDownloadDocName = null;
@@ -228,7 +228,7 @@
           currentProgressPercent = pct;
           if (bar) bar.style.width = pct + '%';
           if (pctLabel) pctLabel.textContent = pct + '%';
-          if (statusLabel) statusLabel.textContent = 'Downloading WhatsPlay.apk (' + pct + '%)...';
+          if (statusLabel) statusLabel.textContent = 'Downloading WhatsPlay.apk (29.8 MB)...';
           if (btn) btn.innerHTML = '⏳ Downloading (' + pct + '%)...';
         }
       };
@@ -268,7 +268,7 @@
 
       xhr.onabort = function() {
         if (statusLabel) statusLabel.textContent = '❌ Download Cancelled';
-        if (btn) btn.innerHTML = '⬇️ Download WhatsPlay.apk (' + APK_SIZE + ')';
+        if (btn) btn.innerHTML = '⬇️ Download WhatsPlay.apk (29.8 MB)';
         patchStatus('Cancelled', currentProgressPercent + '%');
         activeDownloadXhr = null;
       };
