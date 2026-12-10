@@ -188,14 +188,198 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
     body {
       background-color: var(--background);
       color: var(--text-primary);
       line-height: 1.6;
     }
 
-    header {
-      padding: 60px 20px 40px;
+    body.is-music-dragging {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grabbing;
+    }
+
+    /* Sticky Top Header Navigation */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(18, 18, 18, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 24px;
+    }
+
+    .sticky-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .nav-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 2px 0;
+    }
+
+    .site-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .site-nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 20px;
+      white-space: nowrap;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .site-nav a:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .site-nav a.active,
+    .site-nav a[aria-current="page"] {
+      color: #000000;
+      background: var(--primary);
+    }
+
+    [id] {
+      scroll-margin-top: 84px;
+    }
+
+    /* Custom Right-Side Music Scrollbar */
+    .music-scrollbar {
+      position: fixed;
+      right: 12px;
+      top: 82px;
+      bottom: 24px;
+      width: 34px;
+      z-index: 950;
+      display: flex;
+      justify-content: center;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .music-scroll-track {
+      position: relative;
+      width: 3px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: visible;
+    }
+
+    .music-scroll-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #1ed760, var(--primary));
+      border-radius: 99px;
+      box-shadow: 0 0 10px rgba(29, 185, 84, 0.45);
+    }
+
+    .music-scroll-thumb {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #181818;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 14px rgba(29, 185, 84, 0.35);
+      cursor: grab;
+      transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .music-scroll-thumb:hover,
+    body.is-music-dragging .music-scroll-thumb {
+      background: var(--primary);
+      color: #000000;
+      transform: translate(-50%, -50%) scale(1.14);
+      box-shadow: 0 6px 20px rgba(29, 185, 84, 0.6);
+    }
+
+    body.is-music-dragging .music-scroll-thumb {
+      cursor: grabbing;
+    }
+
+    @media (max-width: 768px) {
+      .sticky-header {
+        padding: 10px 14px;
+      }
+      .nav-brand span {
+        display: none;
+      }
+      .music-scrollbar {
+        right: 4px;
+        top: 72px;
+        bottom: 16px;
+        width: 26px;
+      }
+      .music-scroll-thumb {
+        width: 28px;
+        height: 28px;
+      }
+      .container {
+        padding-right: 36px;
+      }
+    }
+
+    header.hero-header {
+      padding: 48px 20px 40px;
       text-align: center;
       background: radial-gradient(circle at top, #1f3b2b 0%, var(--background) 70%);
     }
@@ -506,33 +690,6 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
-    .site-nav {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      max-width: 1040px;
-      margin: 0 auto 30px;
-      padding: 10px 18px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 30px;
-    }
-
-    .site-nav a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: color 0.2s ease;
-    }
-
-    .site-nav a:hover,
-    .site-nav a[aria-current="page"] {
-      color: var(--primary);
-    }
-
     .seo-intro-panel {
       background: var(--surface);
       border-radius: 16px;
@@ -787,19 +944,43 @@
   </style>
 </head>
 
-<body>
+<body id="top">
 
-  <header>
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a href="./" aria-current="page">Home</a>
-      <a href="features/">Features</a>
-      <a href="music-discovery/">Music Discovery</a>
-      <a href="regional-indian-music/">Indian Music</a>
-      <a href="offline-music-player/">Offline Player</a>
-      <a href="download/">Download APK</a>
-      <a href="about/">About</a>
-      <a href="faq/">FAQ</a>
-    </nav>
+  <div class="sticky-header">
+    <div class="sticky-header-inner">
+      <a href="#top" class="nav-brand" aria-label="WhatsPlay Home">
+        <picture>
+          <source srcset="assets/icons/app_icon.webp" type="image/webp">
+          <img src="assets/icons/app_icon.png" alt="WhatsPlay" width="30" height="30">
+        </picture>
+        <span>WhatsPlay</span>
+      </a>
+      <nav class="site-nav" aria-label="Page sections">
+        <a href="#top" class="nav-section-link active">Home</a>
+        <a href="#screenshots" class="nav-section-link">Screenshots</a>
+        <a href="#changelog" class="nav-section-link">Updates</a>
+        <a href="#capabilities" class="nav-section-link">Features</a>
+        <a href="#streaming-discovery" class="nav-section-link">Indian Music</a>
+        <a href="#player-offline" class="nav-section-link">Offline &amp; Lyrics</a>
+        <a href="#android-apk" class="nav-section-link">APK Info</a>
+        <a href="#faq" class="nav-section-link">FAQ</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Custom Right-Side Draggable Music Scrollbar -->
+  <div class="music-scrollbar" id="music-scrollbar" role="scrollbar" aria-label="Page scroll controller" aria-controls="top" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="music-scroll-track" id="music-scroll-track">
+      <div class="music-scroll-fill" id="music-scroll-fill"></div>
+      <div class="music-scroll-thumb" id="music-scroll-thumb" title="Drag to scroll">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero-header">
     <div class="logo-container">
       <picture>
         <source srcset="assets/icons/app_icon.webp" type="image/webp">
@@ -887,7 +1068,7 @@
       <p>Explore trending <a href="regional-indian-music/">Bollywood, Punjabi, Gujarati, and Hindi songs</a>, check live <a href="music-discovery/">India Superhits Top 50 charts</a>, save tracks to your <a href="offline-music-player/">offline SQLite music library</a>, read synchronized lyrics, and listen uninterrupted with native Android lock-screen background playback. <em>Note: WhatsPlay is an independent music player application and is not affiliated with WhatsApp or any messaging platform.</em></p>
     </section>
 
-    <h2 class="section-title">App Walkthrough &amp; Screenshots</h2>
+    <h2 class="section-title" id="screenshots">App Walkthrough &amp; Screenshots</h2>
     <div class="screenshots-grid">
       <div class="screenshot-card">
         <picture>
@@ -1043,7 +1224,7 @@
       </div>
     </div>
 
-    <h2 class="section-title">Key Capabilities</h2>
+    <h2 class="section-title" id="capabilities">Key Capabilities</h2>
 
     <div class="grid">
       <div class="card">
@@ -1846,6 +2027,135 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateAppButtons);
+
+    // =========================================================================
+    // Sticky Section Navigation & Smooth Scroll Highlighting
+    // =========================================================================
+    (function initStickySectionNav() {
+      const navLinks = Array.from(document.querySelectorAll('.site-nav a.nav-section-link'));
+      if (!navLinks.length) return;
+
+      navLinks.forEach(function(link) {
+        link.addEventListener('click', function(e) {
+          const targetId = link.getAttribute('href');
+          if (!targetId || !targetId.startsWith('#')) return;
+          const targetEl = document.querySelector(targetId);
+          if (!targetEl) return;
+          e.preventDefault();
+          navLinks.forEach(function(l) { l.classList.remove('active'); });
+          link.classList.add('active');
+          if (targetId === '#top') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            const headerEl = document.querySelector('.sticky-header');
+            const offset = headerEl ? headerEl.offsetHeight + 14 : 78;
+            const top = targetEl.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          }
+          link.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
+      });
+
+      const sections = navLinks
+        .map(function(l) {
+          const id = l.getAttribute('href');
+          return { link: l, id: id, el: document.querySelector(id) };
+        })
+        .filter(function(item) { return item.el !== null; });
+
+      function updateActiveNav() {
+        const scrollPos = window.scrollY + 130;
+        let current = sections[0];
+        for (let i = 0; i < sections.length; i++) {
+          const s = sections[i];
+          const top = s.id === '#top' ? 0 : s.el.offsetTop;
+          if (scrollPos >= top) {
+            current = s;
+          }
+        }
+        if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 20) {
+          current = sections[sections.length - 1];
+        }
+        if (current) {
+          navLinks.forEach(function(l) {
+            l.classList.toggle('active', l === current.link);
+          });
+        }
+      }
+
+      window.addEventListener('scroll', updateActiveNav, { passive: true });
+      updateActiveNav();
+    })();
+
+    // =========================================================================
+    // Custom Right-Side Draggable Music Scrollbar
+    // =========================================================================
+    (function initMusicScrollbar() {
+      const scrollbar = document.getElementById('music-scrollbar');
+      const track = document.getElementById('music-scroll-track');
+      const fill = document.getElementById('music-scroll-fill');
+      const thumb = document.getElementById('music-scroll-thumb');
+      if (!scrollbar || !track || !fill || !thumb) return;
+
+      let isDragging = false;
+
+      function getMaxScroll() {
+        return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      }
+
+      function syncScrollbarUI() {
+        const maxScroll = getMaxScroll();
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        const pct = ratio * 100;
+        thumb.style.top = pct + '%';
+        fill.style.height = pct + '%';
+        scrollbar.setAttribute('aria-valuenow', String(Math.round(pct)));
+      }
+
+      function scrollFromClientY(clientY, smooth) {
+        const rect = track.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+        const targetY = ratio * getMaxScroll();
+        window.scrollTo({
+          top: targetY,
+          behavior: smooth ? 'smooth' : 'instant'
+        });
+      }
+
+      scrollbar.addEventListener('pointerdown', function(e) {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        isDragging = true;
+        document.body.classList.add('is-music-dragging');
+        if (scrollbar.setPointerCapture) {
+          try { scrollbar.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        const clickedThumb = e.target === thumb || thumb.contains(e.target);
+        scrollFromClientY(e.clientY, !clickedThumb);
+      });
+
+      window.addEventListener('pointermove', function(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        scrollFromClientY(e.clientY, false);
+      }, { passive: false });
+
+      function stopDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        document.body.classList.remove('is-music-dragging');
+        if (e && scrollbar.releasePointerCapture) {
+          try { scrollbar.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+
+      window.addEventListener('pointerup', stopDrag);
+      window.addEventListener('pointercancel', stopDrag);
+      window.addEventListener('scroll', syncScrollbarUI, { passive: true });
+      window.addEventListener('resize', syncScrollbarUI, { passive: true });
+      syncScrollbarUI();
+    })();
   </script>
 </body>
 
