@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121212">
-  <title>WhatsPlay Features – Android Music Player, Lyrics &amp; Background Audio</title>
-  <meta name="description" content="Explore WhatsPlay Android music player features: dual-engine streaming, background lock-screen playback, offline SQLite downloads, synced lyrics, and Blend rooms.">
+  <title>WhatsPlay Features – Android Music Player &amp; Audio Engine</title>
+  <meta name="description" content="Explore WhatsPlay features: JioSaavn and Audius streaming, background lock-screen controls, offline SQLite downloads, song lyrics, and shared Blends.">
   <meta name="author" content="Nikhil">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/features/">
 
   <link rel="icon" type="image/x-icon" href="../favicon.ico?v=2">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png?v=2">
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
 
@@ -19,15 +20,17 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/features/">
   <meta property="og:title" content="WhatsPlay Features – Open-Source Android Music Player">
-  <meta property="og:description" content="Dual-engine audio streaming, Android background playback, offline SQLite library, synced lyrics, and real-time Blend rooms.">
+  <meta property="og:description" content="Dual-engine audio streaming, Android background playback, offline SQLite library, in-app song lyrics, and real-time Blend rooms.">
   <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="WhatsPlay open-source Android music player features overview">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="WhatsPlay Features – Android Music Streaming App">
-  <meta name="twitter:description" content="Explore dual-engine streaming, offline downloads, background audio controls, and synced lyrics in WhatsPlay.">
+  <meta name="twitter:description" content="Explore dual-engine streaming, offline downloads, background audio controls, and in-app song lyrics in WhatsPlay.">
   <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
+  <meta name="twitter:image:alt" content="WhatsPlay Android Music Player showcase">
 
   <link rel="stylesheet" href="../assets/css/site.css">
 
@@ -38,9 +41,9 @@
       {
         "@type": "WebPage",
         "@id": "https://nikhilxrstudio-ctrl.github.io/Whats_play/features/",
-        "name": "WhatsPlay Features – Android Music Player, Lyrics & Background Audio",
+        "name": "WhatsPlay Features – Android Music Player & Audio Engine",
         "url": "https://nikhilxrstudio-ctrl.github.io/Whats_play/features/",
-        "description": "Complete overview of WhatsPlay music player capabilities including dual-engine streaming, offline SQLite downloads, background lock-screen controls, and synchronized lyrics.",
+        "description": "Complete overview of WhatsPlay music player capabilities including dual-engine streaming, offline SQLite downloads, background lock-screen controls, and in-app song lyrics.",
         "isPartOf": { "@id": "https://nikhilxrstudio-ctrl.github.io/Whats_play/#website" }
       },
       {
@@ -63,6 +66,7 @@
       <a href="../regional-indian-music/">Indian Music</a>
       <a href="../offline-music-player/">Offline Player</a>
       <a href="../download/">Download APK</a>
+      <a href="../guides/">Guides</a>
       <a href="../about/">About</a>
       <a href="../faq/">FAQ</a>
     </nav>
@@ -70,7 +74,7 @@
       <a href="../">Home</a> <span>/</span> <span aria-current="page">Features</span>
     </nav>
     <h1>WhatsPlay Music Player Features for Android</h1>
-    <p class="tagline">Built in Flutter for smooth 60/120 FPS performance, WhatsPlay pairs regional Indian and independent audio streaming with native background playback, offline storage, and lyrics.</p>
+    <p class="tagline">Built in Flutter for smooth 60/120 FPS performance, WhatsPlay pairs regional Indian and independent audio streaming with native background playback, offline storage, and full song lyrics.</p>
     <div class="btn-group">
       <a href="../download/" class="btn btn-primary">Download WhatsPlay APK</a>
       <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play" class="btn btn-secondary">View Source on GitHub</a>
@@ -80,27 +84,27 @@
   <main class="container">
     <section class="section-block">
       <h2 class="section-title">Core Streaming &amp; Playback Capabilities</h2>
-      <p class="section-lead">Every feature in WhatsPlay is implemented using production-grade Flutter plugins and clean MVVM + Repository separation.</p>
+      <p class="section-lead">Every capability in WhatsPlay is implemented using native Android media APIs and clean MVVM + Repository separation inside an open-source Dart codebase.</p>
       <div class="grid">
         <article class="card">
           <div class="card-icon">🎧</div>
           <h3>Dual-Engine Audio Streaming</h3>
-          <p><code>SaavnService</code> connects to regional Indian feeds while <code>AudiusService</code> streams decentralized global electronic, hip-hop, and indie music through a unified repository interface.</p>
+          <p><code>SaavnService</code> connects to regional Indian feeds while <code>AudiusService</code> streams decentralized global electronic, hip-hop, and indie music through a unified <code>IMusicRepository</code> interface.</p>
         </article>
         <article class="card">
           <div class="card-icon">📱</div>
           <h3>Background &amp; Lock-Screen Controls</h3>
-          <p>Powered by <code>audio_service</code> and <code>just_audio</code>, WhatsPlay registers an Android foreground media service with lock-screen artwork, play/pause, skip, and seek notifications.</p>
+          <p>Powered by <code>audio_service</code> and <code>just_audio</code>, WhatsPlay registers an Android foreground media service with lock-screen artwork, play/pause, skip, and notification shade controls.</p>
         </article>
         <article class="card">
           <div class="card-icon">🎤</div>
-          <h3>Synchronized Song Lyrics</h3>
-          <p><code>LyricsService</code> displays lyrics directly inside the full-screen ambient player by querying JioSaavn track lyrics first and falling back to LRCLIB automatically.</p>
+          <h3>In-App Song Lyrics Display</h3>
+          <p><code>LyricsService</code> displays full expandable song lyrics directly inside the ambient player view by querying JioSaavn track lyrics first and falling back to LRCLIB plain text automatically.</p>
         </article>
         <article class="card">
           <div class="card-icon">💾</div>
           <h3>Offline SQLite Library</h3>
-          <p>Save tracks into sandboxed device storage and organize custom playlists, Liked Songs, and 10-second listening history in SQLite via <code>sqflite</code>. <a href="../offline-music-player/">Learn more &rarr;</a></p>
+          <p>Save tracks into app-sandboxed device storage and organize custom playlists, Liked Songs, followed artists, and 10-second listening history in SQLite via <code>sqflite</code>. <a href="../offline-music-player/">Learn more &rarr;</a></p>
         </article>
         <article class="card">
           <div class="card-icon">👥</div>
@@ -108,21 +112,78 @@
           <p>Create a collaborative Blend room with a 6-character invite code, share a <a href="../blend.html">Blend invite link</a>, and sync added tracks across friends in real time using Cloud Firestore.</p>
         </article>
         <article class="card">
-          <div class="card-icon">🎨</div>
-          <h3>Dynamic Ambient UI &amp; Equalizer</h3>
-          <p>Scoped GetX reactive rebuilds keep scrolling smooth across track shelves, while album art color extraction drives player background gradients and swipe-to-skip artwork carousels.</p>
+          <div class="card-icon">🔄</div>
+          <h3>Direct In-App APK Updates</h3>
+          <p>The dashboard automatically checks hosted release metadata and lets listeners download and launch the signed Android package installer directly inside the app without opening external websites.</p>
         </article>
+      </div>
+
+      <div class="media-showcase">
+        <figure class="media-frame">
+          <picture>
+            <source srcset="../assets/screenshots/playstore_3_player.webp" type="image/webp">
+            <img src="../assets/screenshots/playstore_3_player.png" alt="WhatsPlay full-screen music player displaying album art gradients, scrubber controls, and expandable lyrics" width="1080" height="1920" loading="lazy" decoding="async">
+          </picture>
+          <figcaption>Full-screen ambient player with artwork palette extraction, +/-10s seek, and expandable lyrics view.</figcaption>
+        </figure>
+        <figure class="media-frame">
+          <picture>
+            <source srcset="../assets/screenshots/playstore_1_home.webp" type="image/webp">
+            <img src="../assets/screenshots/playstore_1_home.png" alt="WhatsPlay home catalogue showcasing Bollywood, Punjabi, and Gujarati music shelves" width="1080" height="1920" loading="lazy" decoding="async">
+          </picture>
+          <figcaption>Personalized Home feed pairing Indian regional categories with curated mood collections.</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="prose-panel">
-      <h2>Designed for Speed on Modern Android Devices</h2>
-      <p>WhatsPlay avoids sluggish full-screen state rebuilds by isolating reactive <code>Obx</code> observers to discrete player controls, mini-player bars, and equalizer animations. Bottom navigation transitions between <strong>Home</strong>, <strong>Search</strong>, and <strong>Your Library</strong> use Flutter's native <code>TabController</code> and <code>TabBarView</code> for instant switching.</p>
-      <h3>Next Steps</h3>
+      <h2>Engineered for Responsive Performance</h2>
+      <p>WhatsPlay avoids sluggish full-screen state rebuilds by isolating GetX reactive observers (<code>Obx</code>) to discrete player controls, mini-player bars, frosted glass bottom bars, and equalizer animations. Switching between <strong>Home</strong>, <strong>Search</strong>, and <strong>Your Library</strong> uses Flutter's native <code>TabController</code> and <code>TabBarView</code> for instant transitions.</p>
+
+      <h3>How Audio Queue &amp; Player Controls Work Together</h3>
       <ul>
-        <li>Explore how <a href="../music-discovery/">India Superhits Top 50 and smart search</a> help you find tracks faster.</li>
+        <li><strong>Artwork Carousel Swipe:</strong> Swiping album artwork horizontally advances cleanly to the next or previous song in the queue while updating notification metadata.</li>
+        <li><strong>Similar Songs Queue:</strong> Opening the bottom sheet or scrolling down inside the player reveals matching tracks in the active category for instant continuous listening.</li>
+        <li><strong>Adaptive Album Palette &amp; Equalizer:</strong> Ambient background gradients adapt dynamically to each track's artwork colors while animated equalizer bars highlight the playing item in lists.</li>
+        <li><strong>Guest-First Access:</strong> Core streaming, search, custom playlists, and offline downloads work immediately on first launch; Google Sign-In is completely optional for Blend rooms.</li>
+      </ul>
+
+      <h3>Technical Feature Comparison</h3>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <tr>
+            <th>Feature Area</th>
+            <th>WhatsPlay Implementation</th>
+          </tr>
+          <tr>
+            <th>Audio Playback</th>
+            <td><code>just_audio</code> + <code>audio_service</code> foreground service with lock-screen controls</td>
+          </tr>
+          <tr>
+            <th>Song Catalogs</th>
+            <td>Regional Indian feeds via <code>SaavnService</code> &amp; indie streams via <code>AudiusService</code></td>
+          </tr>
+          <tr>
+            <th>Lyrics Engine</th>
+            <td>Plain expandable lyrics via JioSaavn track lookup and <code>lrclib.net</code> fallback</td>
+          </tr>
+          <tr>
+            <th>Local Persistence</th>
+            <td>Embedded SQLite database (<code>LocalDatabaseService</code>) + sandboxed offline audio files</td>
+          </tr>
+          <tr>
+            <th>Social Listening</th>
+            <td>Shared Blend rooms with 6-character invite codes synced via Cloud Firestore</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Continue Exploring</h3>
+      <ul>
+        <li>Explore how <a href="../music-discovery/">India Superhits Top 50 and smart search</a> surface trending songs faster.</li>
         <li>Browse <a href="../regional-indian-music/">Bollywood, Punjabi, Gujarati, and Hindi music collections</a>.</li>
-        <li>Grab the latest verified release from the <a href="../download/">WhatsPlay APK download page</a>.</li>
+        <li>Read the architecture deep dive in <a href="../guides/how-offline-music-libraries-work-android/">How Offline Music Libraries Work on Android</a>.</li>
+        <li>Download the latest build on the <a href="../download/">WhatsPlay APK download page</a>.</li>
       </ul>
     </section>
   </main>
@@ -139,6 +200,7 @@
       <a href="../about/">About</a>
       <a href="../faq/">FAQ</a>
       <a href="../privacy-policy/">Privacy Policy</a>
+      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">Support</a>
     </nav>
     <p>&copy; 2026 WhatsPlay • Open-source under the MIT License • Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
   </footer>

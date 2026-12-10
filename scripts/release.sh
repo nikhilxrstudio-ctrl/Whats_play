@@ -177,6 +177,8 @@ try:
         html = f.read()
     html = re.sub(r'⬇️ Download WhatsPlay\.apk \([^)]+\)', f'⬇️ Download WhatsPlay.apk ({size_mb})', html)
     html = re.sub(r'⬇️ Download APK \([^)]+\)', f'⬇️ Download APK ({size_mb})', html)
+    html = re.sub(r'Downloading WhatsPlay\.apk \([^)]+\)', f'Downloading WhatsPlay.apk ({size_mb})', html)
+    html = re.sub(r'Downloading APK \([^)]+\)', f'Downloading APK ({size_mb})', html)
     html = re.sub(r'<span class=\"version-badge\">[^<]+</span>', f'<span class=\"version-badge\">{tag} • Latest Release</span>', html)
     html = re.sub(r'<span class=\"release-date\">[^<]+</span>', f'<span class=\"release-date\">{month_year}</span>', html)
     html = re.sub(r'\"softwareVersion\":\s*\"[^\"]+\"', f'\"softwareVersion\": \"{target_ver}\"', html)
@@ -194,6 +196,7 @@ try:
     with open('docs/blend.html', 'r') as f:
         b_html = f.read()
     b_html = re.sub(r'⬇️ Download WhatsPlay APK \([^)]+\)', f'⬇️ Download WhatsPlay APK ({size_mb})', b_html)
+    b_html = re.sub(r'Downloading APK \([^)]+\)', f'Downloading APK ({size_mb})', b_html)
     b_html = re.sub(r'const LATEST_VERSION = \'[^\']+\';', f'const LATEST_VERSION = \'{tag}\';', b_html)
     b_html = re.sub(r'const APK_SIZE = \'[^\']+\';', f'const APK_SIZE = \'{size_mb}\';', b_html)
     with open('docs/blend.html', 'w') as f:
@@ -207,7 +210,7 @@ try:
     with open('docs/download/index.html', 'r') as f:
         d_html = f.read()
     d_html = re.sub(r'<title>Download WhatsPlay APK \([^)]+\)', f'<title>Download WhatsPlay APK ({tag})', d_html)
-    d_html = re.sub(r'Download the official WhatsPlay APK \([^,]+,[^,]+,', f'Download the official WhatsPlay APK ({tag}, {size_mb},', d_html)
+    d_html = re.sub(r'Download (?:the )?official WhatsPlay APK \([^,]+,[^,]+,', f'Download official WhatsPlay APK ({tag}, {size_mb},', d_html)
     d_html = re.sub(r'⬇️ Download WhatsPlay\.apk \([^)]+\)', f'⬇️ Download WhatsPlay.apk ({size_mb})', d_html)
     d_html = re.sub(r'Downloading WhatsPlay\.apk \([^)]+\)', f'Downloading WhatsPlay.apk ({size_mb})', d_html)
     d_html = re.sub(r'Downloading APK \([^)]+\)', f'Downloading APK ({size_mb})', d_html)

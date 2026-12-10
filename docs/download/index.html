@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121212">
-  <title>Download WhatsPlay APK (v1.0.19) for Android | Official Release</title>
-  <meta name="description" content="Download the official WhatsPlay APK (v1.0.19, 29.8 MB, arm64-v8a) for Android 7.0+. Verify SHA256 checksum, review Android installation steps, or build from MIT source.">
+  <title>Download WhatsPlay APK (v1.0.19) for Android | WhatsPlay</title>
+  <meta name="description" content="Download official WhatsPlay APK (v1.0.19, 29.8 MB, arm64-v8a) for Android 7.0+. Verify SHA-256 checksum, follow install steps, or build from MIT source.">
   <meta name="author" content="Nikhil">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/download/">
 
   <link rel="icon" type="image/x-icon" href="../favicon.ico?v=2">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png?v=2">
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
 
@@ -21,11 +22,15 @@
   <meta property="og:title" content="Download WhatsPlay APK for Android (Official Release)">
   <meta property="og:description" content="Get the latest verified arm64-v8a WhatsPlay Android APK directly from the official GitHub Pages distribution.">
   <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Download WhatsPlay Android APK official release">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Download WhatsPlay APK for Android">
-  <meta name="twitter:description" content="Official Android APK download, SHA256 checksum, and installation guide for WhatsPlay.">
+  <meta name="twitter:description" content="Official Android APK download, SHA-256 checksum, and installation guide for WhatsPlay.">
   <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
+  <meta name="twitter:image:alt" content="WhatsPlay Android APK download banner">
 
   <link rel="stylesheet" href="../assets/css/site.css">
 
@@ -43,9 +48,15 @@
         "fileSize": "29.8 MB",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        },
         "downloadUrl": "https://nikhilxrstudio-ctrl.github.io/Whats_play/downloads/WhatsPlay.apk",
         "url": "https://nikhilxrstudio-ctrl.github.io/Whats_play/download/",
-        "description": "Free open-source Flutter Android music streaming and discovery APK featuring Bollywood, Punjabi, and Gujarati music, offline SQLite downloads, background playback, and synced lyrics."
+        "description": "Free open-source Flutter Android music streaming and discovery APK featuring Bollywood, Punjabi, and Gujarati music, offline SQLite downloads, background playback, and in-app song lyrics."
       },
       {
         "@type": "BreadcrumbList",
@@ -67,6 +78,7 @@
       <a href="../regional-indian-music/">Indian Music</a>
       <a href="../offline-music-player/">Offline Player</a>
       <a href="./" aria-current="page">Download APK</a>
+      <a href="../guides/">Guides</a>
       <a href="../about/">About</a>
       <a href="../faq/">FAQ</a>
     </nav>
@@ -74,15 +86,15 @@
       <a href="../">Home</a> <span>/</span> <span aria-current="page">Download APK</span>
     </nav>
     <h1>Download WhatsPlay APK for Android</h1>
-    <p class="tagline">Official <code>arm64-v8a</code> Android release package built from open-source MIT-licensed Flutter code.</p>
+    <p class="tagline">Official <code>arm64-v8a</code> Android release package built directly from open-source MIT-licensed Flutter code.</p>
 
     <div class="btn-group">
       <a href="../downloads/WhatsPlay.apk" id="sub-download-btn" class="btn btn-primary" download="WhatsPlay.apk"
         onclick="onDownloadClick('Download Page', event)">
         ⬇️ Download WhatsPlay.apk (29.8 MB)
       </a>
-      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/releases" class="btn btn-secondary">
-        View GitHub Releases
+      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/tags" class="btn btn-secondary">
+        View GitHub Version Tags
       </a>
     </div>
 
@@ -117,36 +129,58 @@
   <main class="container">
     <section class="prose-panel">
       <h2>Release Package Verification</h2>
-      <table class="spec-table">
-        <tr>
-          <th>Version</th>
-          <td><span id="dl-version-text">v1.0.19 (Build 1.0.19+20)</span></td>
-        </tr>
-        <tr>
-          <th>Package Identifier</th>
-          <td><code>com.whatsplay.music.app</code></td>
-        </tr>
-        <tr>
-          <th>Architecture</th>
-          <td><code>arm64-v8a</code> (Android 7.0+)</td>
-        </tr>
-        <tr>
-          <th>File Size</th>
-          <td><span id="dl-size-text">29.8 MB</span></td>
-        </tr>
-        <tr>
-          <th>SHA-256 Checksum</th>
-          <td><code id="dl-sha256" style="word-break:break-all;">ac1ca331191c9c40540578cd85e53af138b3fcd30f7554ab26289a6877131cac</code></td>
-        </tr>
-      </table>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <tr>
+            <th>Version</th>
+            <td><span id="dl-version-text">v1.0.19 (Build 1.0.19+20)</span></td>
+          </tr>
+          <tr>
+            <th>Package Identifier</th>
+            <td><code>com.whatsplay.music.app</code></td>
+          </tr>
+          <tr>
+            <th>Architecture</th>
+            <td><code>arm64-v8a</code> (Android 7.0+)</td>
+          </tr>
+          <tr>
+            <th>File Size</th>
+            <td><span id="dl-size-text">29.8 MB</span></td>
+          </tr>
+          <tr>
+            <th>SHA-256 Checksum</th>
+            <td><code id="dl-sha256" style="word-break:break-all;">ac1ca331191c9c40540578cd85e53af138b3fcd30f7554ab26289a6877131cac</code></td>
+          </tr>
+        </table>
+      </div>
 
       <h3>How to Install the WhatsPlay APK on Android</h3>
       <ol>
-        <li>Tap the <strong>Download WhatsPlay.apk</strong> button above to fetch the signed release APK.</li>
-        <li>Once the download finishes, tap the file in Chrome or your Android Files app.</li>
-        <li>If prompted by Android security settings, enable <em>Install unknown apps</em> for your browser, then tap <strong>Install</strong>.</li>
-        <li>Open WhatsPlay to stream <a href="../regional-indian-music/">Indian &amp; global tracks</a> or save songs into your <a href="../offline-music-player/">offline SQLite library</a>.</li>
+        <li>Tap <strong>Download WhatsPlay.apk</strong> above to fetch the signed release package directly from GitHub Pages.</li>
+        <li>Once the download completes, open your browser Downloads panel or your Android Files manager.</li>
+        <li>If prompted by Android package security, enable <em>Install unknown apps</em> for your browser, then confirm <strong>Install</strong>.</li>
+        <li>Open WhatsPlay to stream <a href="../regional-indian-music/">Indian &amp; global tracks</a>, read <a href="../features/">in-app song lyrics</a>, or save songs into your <a href="../offline-music-player/">offline SQLite library</a>.</li>
       </ol>
+
+      <h3>Verify Your APK Checksum Before Installing</h3>
+      <p>For reproducible security, every WhatsPlay APK published via automated release scripts updates its SHA-256 hash in both this table and <a href="../version.json"><code>version.json</code></a>. Before installing manually or via ADB, you can verify file integrity on macOS, Linux, or Windows:</p>
+      <ul>
+        <li><strong>macOS / Linux:</strong> Run <code>shasum -a 256 WhatsPlay.apk</code> or <code>sha256sum WhatsPlay.apk</code> and compare against the checksum printed above.</li>
+        <li><strong>ADB Install (USB Debugging):</strong> Run <code>adb install -r WhatsPlay.apk</code> to install or upgrade without losing local SQLite playlists.</li>
+      </ul>
+
+      <h3>Seamless In-App Updates After First Install</h3>
+      <p>Starting in recent releases, WhatsPlay includes an integrated in-app updater inside the Android app and <strong>Your Library</strong>. Whenever a newer build is published to GitHub Pages, the dashboard presents a frosted-glass update sheet that downloads the signed APK in-app and hands it off via Android <code>FileProvider</code> without sending you back to a browser.</p>
+
+      <div class="media-showcase">
+        <figure class="media-frame">
+          <picture>
+            <source srcset="../assets/screenshots/playstore_1_home.webp" type="image/webp">
+            <img src="../assets/screenshots/playstore_1_home.png" alt="WhatsPlay Android home screen preview after installing APK" width="1080" height="1920" loading="lazy" decoding="async">
+          </picture>
+          <figcaption>First-launch dashboard with regional Indian music shelves ready immediately without sign-in.</figcaption>
+        </figure>
+      </div>
     </section>
   </main>
 
@@ -162,6 +196,7 @@
       <a href="../about/">About</a>
       <a href="../faq/">FAQ</a>
       <a href="../privacy-policy/">Privacy Policy</a>
+      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">Support</a>
     </nav>
     <p>&copy; 2026 WhatsPlay • Open-source under the MIT License • Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
   </footer>
@@ -192,6 +227,7 @@
 
       try {
         const ua = navigator.userAgent || '';
+        const tz = (Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'Unknown';
         const payload = {
           fields: {
             apkVersion: { stringValue: LATEST_VERSION },
@@ -200,6 +236,7 @@
             status: { stringValue: 'Started' },
             progress: { stringValue: '0%' },
             fileSize: { stringValue: APK_SIZE },
+            timezone: { stringValue: tz },
             downloadDate: { timestampValue: new Date().toISOString() },
             userAgent: { stringValue: ua.substring(0, 250) }
           }
@@ -228,7 +265,7 @@
           currentProgressPercent = pct;
           if (bar) bar.style.width = pct + '%';
           if (pctLabel) pctLabel.textContent = pct + '%';
-          if (statusLabel) statusLabel.textContent = 'Downloading WhatsPlay.apk (29.8 MB)...';
+          if (statusLabel) statusLabel.textContent = 'Downloading WhatsPlay.apk (' + APK_SIZE + ')...';
           if (btn) btn.innerHTML = '⏳ Downloading (' + pct + '%)...';
         }
       };
@@ -268,7 +305,7 @@
 
       xhr.onabort = function() {
         if (statusLabel) statusLabel.textContent = '❌ Download Cancelled';
-        if (btn) btn.innerHTML = '⬇️ Download WhatsPlay.apk (29.8 MB)';
+        if (btn) btn.innerHTML = '⬇️ Download WhatsPlay.apk (' + APK_SIZE + ')';
         patchStatus('Cancelled', currentProgressPercent + '%');
         activeDownloadXhr = null;
       };

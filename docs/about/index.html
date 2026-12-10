@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121212">
   <title>About WhatsPlay – Open-Source Flutter Music Streaming App</title>
-  <meta name="description" content="Learn about WhatsPlay: an open-source MIT-licensed Flutter music streaming player created by Nikhil using MVVM architecture, GetX, just_audio, audio_service, and SQLite.">
+  <meta name="description" content="About WhatsPlay: MIT-licensed Flutter music player by Nikhil built with MVVM architecture, GetX, just_audio, audio_service, and SQLite.">
   <meta name="author" content="Nikhil">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/about/">
 
   <link rel="icon" type="image/x-icon" href="../favicon.ico?v=2">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png?v=2">
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
 
@@ -21,11 +22,15 @@
   <meta property="og:title" content="About WhatsPlay – Open-Source Flutter Android Music App">
   <meta property="og:description" content="Architecture, open-source MIT license, and technical overview of the WhatsPlay music player project.">
   <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="About WhatsPlay open-source Flutter Android music player">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About WhatsPlay – Open-Source Music Streaming App">
   <meta name="twitter:description" content="MVVM + Repository Flutter architecture powering WhatsPlay on Android.">
   <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
+  <meta name="twitter:image:alt" content="About WhatsPlay Flutter project">
 
   <link rel="stylesheet" href="../assets/css/site.css">
 
@@ -61,6 +66,7 @@
       <a href="../regional-indian-music/">Indian Music</a>
       <a href="../offline-music-player/">Offline Player</a>
       <a href="../download/">Download APK</a>
+      <a href="../guides/">Guides</a>
       <a href="./" aria-current="page">About</a>
       <a href="../faq/">FAQ</a>
     </nav>
@@ -71,25 +77,37 @@
     <p class="tagline">Created by Nikhil to bring Indian regional discovery, background playback, and offline SQLite libraries together inside a clean open-source Flutter codebase.</p>
     <div class="btn-group">
       <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play" class="btn btn-primary">Explore GitHub Repository</a>
-      <a href="../PROJECT_OVERVIEW.md" class="btn btn-secondary">Read Technical Spec</a>
+      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues" class="btn btn-secondary">Support &amp; Issue Tracker</a>
     </div>
   </header>
 
   <main class="container">
     <section class="prose-panel">
       <h2>Project Mission &amp; Brand Clarity</h2>
-      <p><strong>WhatsPlay</strong> is a free, MIT-licensed Flutter music streaming and local audio discovery application for Android. It is built solely for listening to music, exploring regional Indian and independent charts, saving offline tracks, and sharing playlists via Blend rooms—and has no connection or affiliation with WhatsApp or any messaging platform.</p>
+      <p><strong>WhatsPlay</strong> is a free, MIT-licensed Flutter music streaming and local audio discovery application for Android. It is built solely for listening to music, exploring regional Indian and independent charts, saving offline tracks, and sharing playlists via <a href="../blend.html">Shared Blend Rooms</a>—and has no connection or affiliation with WhatsApp or any messaging platform.</p>
+      <p>Many open-source Android music players focus strictly on local device files or Western catalogs. WhatsPlay bridges that gap by combining legitimate Indian regional feeds (Bollywood, Hindi, Punjabi, and Gujarati music) with decentralized Audius streaming and first-class local SQLite persistence.</p>
 
       <h3>Clean MVVM + Repository Architecture</h3>
       <ul>
-        <li><strong>Data Services</strong>: <code>SaavnService</code> (Bollywood, Punjabi, Gujarati, India Top 50), <code>AudiusService</code> (global independent streams), <code>LyricsService</code> (JioSaavn + LRCLIB), and <code>LocalDatabaseService</code> (SQLite via <code>sqflite</code>).</li>
-        <li><strong>Repository Layer</strong>: <code>IMusicRepository</code> and <code>MusicRepository</code> unify playback feeds and error recovery cleanly.</li>
-        <li><strong>State &amp; Controllers</strong>: Built with GetX (<code>MusicController</code>, <code>PlayerController</code>, <code>SectionTracksController</code>, <code>ArtistDetailController</code>, <code>CategoryDetailController</code>).</li>
-        <li><strong>Native Media Service</strong>: Background audio and lock-screen controls via <code>audio_service</code> and <code>just_audio</code>.</li>
+        <li><strong>Data Services:</strong> <code>SaavnService</code> (Bollywood, Punjabi, Gujarati, India Top 50), <code>AudiusService</code> (global independent streams), <code>LyricsService</code> (plain lyrics via JioSaavn + LRCLIB), and <code>LocalDatabaseService</code> (SQLite via <code>sqflite</code>).</li>
+        <li><strong>Repository Layer:</strong> <code>IMusicRepository</code> and <code>MusicRepository</code> unify streaming sources, caching, and error recovery cleanly so UI screens stay independent of API formatting.</li>
+        <li><strong>State &amp; Controllers:</strong> Powered by GetX (<code>MusicController</code>, <code>PlayerController</code>, <code>SectionTracksController</code>, <code>ArtistDetailController</code>, <code>CategoryDetailController</code>) with granular reactive observers.</li>
+        <li><strong>Native Media &amp; Updates:</strong> Background playback and lock-screen artwork via <code>audio_service</code> + <code>just_audio</code>, plus native Android <code>FileProvider</code> in-app APK updates via <code>AppUpdateService</code>.</li>
       </ul>
 
-      <h3>Open-Source License</h3>
-      <p>WhatsPlay is open source under the <a href="https://opensource.org/licenses/MIT">MIT License</a>. Developers can inspect the entire codebase, run unit and widget tests, or compile builds locally using Flutter <code>3.41.8</code>.</p>
+      <div class="media-showcase">
+        <figure class="media-frame">
+          <picture>
+            <source srcset="../assets/screenshots/playstore_5_artist.webp" type="image/webp">
+            <img src="../assets/screenshots/playstore_5_artist.png" alt="WhatsPlay artist profile and discography interface built in Flutter" width="1080" height="1920" loading="lazy" decoding="async">
+          </picture>
+          <figcaption>Artist profile and track list built with sliver collapsing headers and frosted glass bars.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Open-Source License, Testing &amp; Contact</h3>
+      <p>WhatsPlay is open source under the <a href="https://opensource.org/licenses/MIT">MIT License</a>. Developers can inspect the entire Dart and Android Kotlin source code, review our <a href="../PROJECT_OVERVIEW.md">technical architecture overview</a>, run automated static analysis (<code>flutter analyze</code>) and unit/widget tests locally using Flutter <code>3.41.8</code>, or install the signed build from our <a href="../download/">Download APK page</a>.</p>
+      <p><strong>Maintainer &amp; Support Contact:</strong> WhatsPlay is maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a>. For bug reports, feature requests, or security questions, open an issue on the <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">WhatsPlay GitHub Issues tracker</a>.</p>
     </section>
   </main>
 
@@ -105,6 +123,7 @@
       <a href="./">About</a>
       <a href="../faq/">FAQ</a>
       <a href="../privacy-policy/">Privacy Policy</a>
+      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">Support</a>
     </nav>
     <p>&copy; 2026 WhatsPlay • Open-source under the MIT License • Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
   </footer>

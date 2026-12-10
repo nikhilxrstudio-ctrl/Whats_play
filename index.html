@@ -5,11 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121212">
-  <title>WhatsPlay – Free Open-Source Android Music Streaming &amp; Discovery App</title>
+  <title>WhatsPlay – Free Android Music Player &amp; Indian Streaming App</title>
 
   <!-- Primary Meta Tags -->
   <meta name="description"
-    content="WhatsPlay is a free open-source Android music player built with Flutter. Stream Bollywood, Punjabi &amp; Gujarati songs with offline downloads and synced lyrics.">
+    content="Free open-source Flutter Android music player. Stream Bollywood, Punjabi &amp; Gujarati songs with offline SQLite downloads, background audio, and lyrics.">
   <meta name="author" content="Nikhil">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="google-site-verification" content="Ajh7JENrJUuNciD3V6RrljZFOOyMG93MXfAeOXeobm8">
@@ -30,9 +30,9 @@
   <meta property="og:site_name" content="WhatsPlay">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/">
-  <meta property="og:title" content="WhatsPlay – Free Open-Source Android Music Streaming &amp; Discovery App">
+  <meta property="og:title" content="WhatsPlay – Free Android Music Player &amp; Indian Streaming App">
   <meta property="og:description"
-    content="Stream Bollywood, Punjabi, Gujarati, Hindi, and global indie music on Android with offline SQLite downloads, background playback, and synchronized lyrics.">
+    content="Stream Bollywood, Punjabi, Gujarati, Hindi, and global indie music on Android with offline SQLite downloads, background playback, and in-app song lyrics.">
   <meta property="og:image"
     content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
   <meta property="og:image:width" content="1280">
@@ -44,7 +44,7 @@
   <meta name="twitter:url" content="https://nikhilxrstudio-ctrl.github.io/Whats_play/">
   <meta name="twitter:title" content="WhatsPlay – Free Open-Source Android Music Streaming App">
   <meta name="twitter:description"
-    content="Stream Bollywood, Punjabi, Gujarati, and global indie music on Android with background audio playback, offline SQLite downloads, and synced lyrics.">
+    content="Stream Bollywood, Punjabi, Gujarati, and global indie music on Android with background audio playback, offline SQLite downloads, and in-app lyrics.">
   <meta name="twitter:image"
     content="https://nikhilxrstudio-ctrl.github.io/Whats_play/assets/screenshots/github_social_preview.png">
   <meta name="twitter:image:alt" content="WhatsPlay Android music player showcase">
@@ -92,7 +92,13 @@
         "fileSize": "29.8 MB",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
-        "description": "WhatsPlay is an open-source Flutter Android music streaming and discovery application with dual-engine playback (JioSaavn and Audius), Bollywood, Punjabi, and Gujarati music discovery, offline SQLite downloads, background lock-screen audio controls, synchronized lyrics, and real-time Blend rooms.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        },
+        "description": "WhatsPlay is an open-source Flutter Android music streaming and discovery application with dual-engine playback (JioSaavn and Audius), Bollywood, Punjabi, and Gujarati music discovery, offline SQLite downloads, background lock-screen audio controls, in-app song lyrics, and real-time Blend rooms.",
         "url": "https://nikhilxrstudio-ctrl.github.io/Whats_play/",
         "downloadUrl": "https://nikhilxrstudio-ctrl.github.io/Whats_play/downloads/WhatsPlay.apk",
         "installUrl": "https://nikhilxrstudio-ctrl.github.io/Whats_play/download/",
@@ -115,7 +121,7 @@
           "Live ranked India Superhits Top 50 charts and Taaza Tunes new releases",
           "Background audio playback and Android lock-screen media notifications via audio_service",
           "Offline SQLite music library, custom playlists, Liked Songs, and listening history",
-          "Synchronized song lyrics powered by JioSaavn and LRCLIB",
+          "In-app song lyrics powered by JioSaavn and LRCLIB",
           "Collaborative real-time Blend rooms with 6-character join codes"
         ]
       },
@@ -128,7 +134,7 @@
             "name": "What is WhatsPlay?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "WhatsPlay is a free, open-source Android music streaming and discovery app built with Flutter. It features regional Indian music discovery across Bollywood, Punjabi, Gujarati, and Hindi songs, global indie tracks via Audius, offline SQLite downloads, background playback, and synchronized lyrics. WhatsPlay is purely a music player application and is not affiliated with WhatsApp or any messaging service."
+              "text": "WhatsPlay is a free, open-source Android music streaming and discovery app built with Flutter. It features regional Indian music discovery across Bollywood, Punjabi, Gujarati, and Hindi songs, global indie tracks via Audius, offline SQLite downloads, background playback, and in-app song lyrics. WhatsPlay is purely a music player application and is not affiliated with WhatsApp or any messaging service."
             }
           },
           {
@@ -152,7 +158,7 @@
             "name": "Does WhatsPlay support background playback and lyrics?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. WhatsPlay uses audio_service and just_audio to continue streaming in the background with Android notification drawer and lock-screen playback controls. It also fetches synchronized lyrics using JioSaavn lyrics and the LRCLIB fallback engine."
+              "text": "Yes. WhatsPlay uses audio_service and just_audio to continue streaming in the background with Android notification drawer and lock-screen playback controls. It also fetches full song lyrics using JioSaavn lyrics and the LRCLIB fallback engine."
             }
           },
           {
@@ -178,7 +184,7 @@
       --surface-light: #282828;
       --text-primary: #FFFFFF;
       --text-secondary: #B3B3B3;
-      --text-muted: #727272;
+      --text-muted: #8E8E8E;
     }
 
     * {
@@ -411,7 +417,7 @@
         font-size: 0.86rem;
       }
       header.hero-header {
-        padding-top: 94px;
+        padding: 94px 36px 40px 20px;
       }
       .music-scrollbar {
         right: 4px;
@@ -471,6 +477,27 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hero-hub-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 14px;
+      font-size: 0.88rem;
+    }
+
+    .hero-hub-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .hero-hub-links a:hover {
+      color: var(--primary);
+      text-decoration: underline;
     }
 
     .btn-primary {
@@ -1032,7 +1059,7 @@
       </picture>
     </div>
     <h1>WhatsPlay — Free Open-Source Android Music Streaming &amp; Discovery App</h1>
-    <p class="tagline">An open-source Flutter music player for Android with dual-engine audio streaming, Bollywood, Punjabi, and Gujarati music discovery, background playback, synchronized lyrics, and offline SQLite downloads.</p>
+    <p class="tagline">An open-source Flutter music player for Android with dual-engine audio streaming, Bollywood, Punjabi, and Gujarati music discovery, background playback, in-app song lyrics, and offline SQLite downloads.</p>
 
     <div class="hero-actions-container">
       <div class="btn-group">
@@ -1042,36 +1069,45 @@
           ⬇️ Download WhatsPlay.apk (29.8 MB)
         </a>
         <!-- Quick Open App Pill (Opens native app if already installed on phone) -->
-        <a href="javascript:void(0)" id="main-open-btn" onclick="launchAppWithFallback()"
+        <button type="button" id="main-open-btn" onclick="launchAppWithFallback()"
           class="btn btn-secondary btn-open-pill">
           📱 Open App
+        </button>
+        <a href="download/" class="btn btn-secondary">
+          APK &amp; Checksum
         </a>
         <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play" class="btn btn-secondary">
-          ★ Star on GitHub
+          Source on GitHub
         </a>
         <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play#readme" class="btn btn-secondary">
           Documentation
         </a>
-        <a href="llms.txt" class="btn btn-secondary">
-          llms.txt (AI Spec)
-        </a>
         <a href="#changelog" class="btn btn-secondary">
-          ⚡ Updates & Changelog
+          ⚡ Updates &amp; Changelog
         </a>
       </div>
       <div id="hero-subtext" class="action-subtext"></div>
+      <nav class="hero-hub-links" aria-label="Topic guides and documentation">
+        <a href="features/">Features</a>
+        <a href="regional-indian-music/">Regional Indian Music</a>
+        <a href="music-discovery/">Music Discovery</a>
+        <a href="offline-music-player/">Offline Library</a>
+        <a href="guides/">Guides</a>
+        <a href="about/">About</a>
+        <a href="faq/">FAQ</a>
+      </nav>
 
       <!-- Installation Guide Card (Appears while downloading) -->
       <div id="install-guide" class="install-guide-card">
         <div class="guide-header">
           <span class="pulse-dot" id="download-pulse-dot"></span>
-          <strong id="download-header-title">Downloading WhatsPlay.apk (29.4 MB)...</strong>
+          <strong id="download-header-title">Downloading WhatsPlay.apk (29.8 MB)...</strong>
         </div>
 
         <!-- Live Progress Bar & Cancel Button -->
         <div id="download-progress-container" style="margin: 12px 0;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; margin-bottom:6px; color:#1DB954; font-weight:700;">
-            <span id="download-status-label">Downloading APK (29.4 MB)...</span>
+            <span id="download-status-label">Downloading APK (29.8 MB)...</span>
             <span id="download-progress-pct">0%</span>
           </div>
           <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
@@ -1096,12 +1132,31 @@
       </div>
     </div>
 
-    <div class="badges">
-      <img src="https://img.shields.io/github/stars/nikhilxrstudio-ctrl/Whats_play?style=flat-square&color=1DB954"
-        alt="WhatsPlay GitHub Stars" height="20" loading="lazy" decoding="async">
-      <img src="https://img.shields.io/badge/Flutter-3.41.8-02569B?style=flat-square" alt="Built with Flutter 3.41.8" height="20" loading="lazy" decoding="async">
-      <img src="https://img.shields.io/badge/Dart-3.11+-0175C2?style=flat-square" alt="Dart 3.11+ Language" height="20" loading="lazy" decoding="async">
-      <img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="MIT Open Source License" height="20" loading="lazy" decoding="async">
+    <div class="badges" aria-label="Project technical badges">
+      <svg width="108" height="20" viewBox="0 0 108 20" role="img" aria-label="Flutter 3.41.8">
+        <rect width="54" height="20" rx="2" fill="#555"/>
+        <rect x="54" width="54" height="20" rx="2" fill="#02569B"/>
+        <text x="27" y="14" fill="#fff" font-size="11" font-family="sans-serif" text-anchor="middle">Flutter</text>
+        <text x="81" y="14" fill="#fff" font-size="11" font-family="sans-serif" text-anchor="middle">3.41.8</text>
+      </svg>
+      <svg width="96" height="20" viewBox="0 0 96 20" role="img" aria-label="Dart 3.11+">
+        <rect width="42" height="20" rx="2" fill="#555"/>
+        <rect x="42" width="54" height="20" rx="2" fill="#0175C2"/>
+        <text x="21" y="14" fill="#fff" font-size="11" font-family="sans-serif" text-anchor="middle">Dart</text>
+        <text x="69" y="14" fill="#fff" font-size="11" font-family="sans-serif" text-anchor="middle">3.11+</text>
+      </svg>
+      <svg width="96" height="20" viewBox="0 0 96 20" role="img" aria-label="License MIT">
+        <rect width="54" height="20" rx="2" fill="#555"/>
+        <rect x="54" width="42" height="20" rx="2" fill="#1DB954"/>
+        <text x="27" y="14" fill="#fff" font-size="11" font-family="sans-serif" text-anchor="middle">License</text>
+        <text x="75" y="14" fill="#000" font-size="11" font-weight="700" font-family="sans-serif" text-anchor="middle">MIT</text>
+      </svg>
+      <svg width="128" height="20" viewBox="0 0 128 20" role="img" aria-label="Android arm64-v8a">
+        <rect width="56" height="20" rx="2" fill="#555"/>
+        <rect x="56" width="72" height="20" rx="2" fill="#2e7d32"/>
+        <text x="28" y="14" fill="#fff" font-size="11" font-family="sans-serif" text-anchor="middle">Android</text>
+        <text x="92" y="14" fill="#fff" font-size="11" font-family="sans-serif" text-anchor="middle">arm64-v8a</text>
+      </svg>
     </div>
   </header>
 
@@ -1109,7 +1164,7 @@
     <section aria-labelledby="intro-heading" class="seo-intro-panel">
       <h2 class="section-title" id="intro-heading">Stream Indian &amp; Global Music Free on Android</h2>
       <p><strong>WhatsPlay</strong> is a free, open-source Android music streaming and discovery application engineered in Flutter with a clean MVVM + Repository architecture. Designed specifically for listeners who want responsive performance and deep regional catalogs, WhatsPlay combines legitimate <strong>JioSaavn</strong> Indian music feeds with decentralized <strong>Audius</strong> independent audio streams in one ad-free interface.</p>
-      <p>Explore trending <a href="regional-indian-music/">Bollywood, Punjabi, Gujarati, and Hindi songs</a>, check live <a href="music-discovery/">India Superhits Top 50 charts</a>, save tracks to your <a href="offline-music-player/">offline SQLite music library</a>, read synchronized lyrics, and listen uninterrupted with native Android lock-screen background playback. <em>Note: WhatsPlay is an independent music player application and is not affiliated with WhatsApp or any messaging platform.</em></p>
+      <p>Explore trending <a href="regional-indian-music/">Bollywood, Punjabi, Gujarati, and Hindi songs</a>, check live <a href="music-discovery/">India Superhits Top 50 charts</a>, save tracks to your <a href="offline-music-player/">offline SQLite music library</a>, read in-app song lyrics, and listen uninterrupted with native Android lock-screen background playback. <em>Note: WhatsPlay is an independent music player application and is not affiliated with WhatsApp or any messaging platform.</em></p>
     </section>
 
     <h2 class="section-title" id="screenshots">App Walkthrough &amp; Screenshots</h2>
@@ -1191,10 +1246,10 @@
             download="WhatsPlay.apk" onclick="onDownloadClick('Website Changelog Download', event)">
             ⬇️ Download APK (29.8 MB)
           </a>
-          <a href="javascript:void(0)" id="changelog-open-btn" onclick="launchAppWithFallback()"
+          <button type="button" id="changelog-open-btn" onclick="launchAppWithFallback()"
             class="btn btn-sm btn-secondary btn-open-pill">
             📱 Open App
-          </a>
+          </button>
         </div>
       </div>
 
@@ -1233,8 +1288,8 @@
         <div class="changelog-item">
           <div class="changelog-icon">🎤</div>
           <div class="changelog-content">
-            <h3>Real-Time Synchronized Lyrics</h3>
-            <p>Added interactive Lyrics support directly in the Player screen powered by JioSaavn and LRCLIB fallback
+            <h3>Full Song Lyrics Display</h3>
+            <p>Added expandable Lyrics support directly in the Player screen powered by JioSaavn and LRCLIB fallback
               engines, featuring dynamic Ambient Glassmorphism styling.</p>
           </div>
         </div>
@@ -1342,8 +1397,8 @@
       </div>
       <div class="card">
         <div class="card-icon">🎙️</div>
-        <h3>Synchronized Lyrics View</h3>
-        <p>Sing along with built-in lyrics lookup combining JioSaavn track lyrics with LRCLIB fallback inside the ambient glassmorphism player view.</p>
+        <h3>In-App Song Lyrics</h3>
+        <p>Read along with built-in track lyrics combining JioSaavn lyrics with LRCLIB fallback inside the ambient glassmorphism player view.</p>
       </div>
       <div class="card">
         <div class="card-icon">🔓</div>
@@ -1396,7 +1451,7 @@
     <div class="faq-list">
       <details class="faq-item">
         <summary>What is WhatsPlay?</summary>
-        <p>WhatsPlay is a free, open-source Android music streaming and discovery app built with Flutter. It streams regional Indian music (Bollywood, Punjabi, Gujarati, Hindi) via JioSaavn feeds alongside global independent tracks via Audius, with offline SQLite caching, background playback, and synced lyrics. WhatsPlay is strictly a music application and has no affiliation with WhatsApp.</p>
+        <p>WhatsPlay is a free, open-source Android music streaming and discovery app built with Flutter. It streams regional Indian music (Bollywood, Punjabi, Gujarati, Hindi) via JioSaavn feeds alongside global independent tracks via Audius, with offline SQLite caching, background playback, and in-app song lyrics. WhatsPlay is strictly a music application and has no affiliation with WhatsApp.</p>
       </details>
       <details class="faq-item">
         <summary>How does the offline music player work on Android?</summary>
@@ -1426,11 +1481,13 @@
       <a href="about/">About</a>
       <a href="faq/">FAQ</a>
       <a href="privacy-policy/">Privacy Policy</a>
+      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">Support &amp; Issues</a>
       <a href="llms.txt">llms.txt</a>
       <a href="sitemap.xml">Sitemap</a>
     </nav>
     <p>&copy; 2026 WhatsPlay • Distributed under the <a href="https://opensource.org/licenses/MIT">MIT License</a> •
-      Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
+      Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a> •
+      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">Report an Issue</a></p>
   </footer>
 
   <script>
@@ -1454,14 +1511,11 @@
     }
 
     // =========================================================================
-    // Geolocation & Device Telemetry Capture
+    // Passive Timezone Region & Device Telemetry (No page-load external IP call)
     // =========================================================================
     const geoInfo = {
-      ip: '',
       country: '',
       countryCode: '',
-      city: '',
-      region: '',
       timezone: (Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || ''
     };
 
@@ -1482,50 +1536,6 @@
     const tzInit = getFallbackCountryFromTimezone(geoInfo.timezone);
     geoInfo.country = tzInit.country;
     geoInfo.countryCode = tzInit.countryCode;
-
-    function fetchGeoLocation() {
-      // 1. Try ipwho.is (CORS supported, detailed geolocation)
-      fetch('https://ipwho.is/')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          if (data && data.success !== false) {
-            if (data.ip) geoInfo.ip = data.ip;
-            if (data.country) geoInfo.country = data.country;
-            if (data.country_code) geoInfo.countryCode = data.country_code;
-            if (data.city) geoInfo.city = data.city;
-            if (data.region) geoInfo.region = data.region;
-            if (data.timezone && data.timezone.id) geoInfo.timezone = data.timezone.id;
-          }
-        })
-        .catch(function() {
-          // 2. Fallback to ipapi.co
-          fetch('https://ipapi.co/json/')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-              if (data && !data.error) {
-                if (data.ip) geoInfo.ip = data.ip;
-                if (data.country_name) geoInfo.country = data.country_name;
-                if (data.country_code) geoInfo.countryCode = data.country_code;
-                if (data.city) geoInfo.city = data.city;
-                if (data.region) geoInfo.region = data.region;
-                if (data.timezone) geoInfo.timezone = data.timezone;
-              }
-            })
-            .catch(function() {
-              // 3. Fallback to api.country.is
-              fetch('https://api.country.is')
-                .then(function(r) { return r.json(); })
-                .then(function(data) {
-                  if (data) {
-                    if (data.ip) geoInfo.ip = data.ip;
-                    if (data.country) geoInfo.countryCode = data.country;
-                  }
-                })
-                .catch(function() {});
-            });
-        });
-    }
-    fetchGeoLocation();
 
     // Client Hints for modern Android Chromium browsers
     let clientHintModel = '';
@@ -1687,12 +1697,9 @@
             fileSize: { stringValue: APK_SIZE },
             downloadDate: { timestampValue: new Date().toISOString() },
 
-            // Geolocation & Network
+            // Approximate Region & Network (no raw IP address stored)
             country: { stringValue: geoInfo.country || 'Unknown' },
             countryCode: { stringValue: geoInfo.countryCode || 'Unknown' },
-            city: { stringValue: geoInfo.city || 'Unknown' },
-            region: { stringValue: geoInfo.region || 'Unknown' },
-            ip: { stringValue: geoInfo.ip || 'Unknown' },
             timezone: { stringValue: geoInfo.timezone || 'Unknown' },
             networkType: { stringValue: dev.networkType || 'unknown' },
 
@@ -1886,7 +1893,7 @@
       const pulseDot = document.getElementById('download-pulse-dot');
       const statusLabel = document.getElementById('download-status-label');
 
-      if (statusLabel) statusLabel.textContent = '✅ Download Complete (29.4 MB)';
+      if (statusLabel) statusLabel.textContent = '✅ Download Complete (' + APK_SIZE + ')';
       if (title) title.innerHTML = '✅ WhatsPlay.apk Downloaded Successfully!';
       if (cancelRow) cancelRow.style.display = 'none';
       if (stepsText) stepsText.style.display = 'block';
@@ -1907,8 +1914,8 @@
       if (statusLabel) statusLabel.textContent = '❌ Download Cancelled';
       if (title) title.textContent = 'Download Cancelled';
       if (cancelNotice) cancelNotice.textContent = 'Cancelled by user. Tap Download to retry anytime.';
-      if (dlBtn) dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (29.8 MB)';
-      if (changelogDlBtn) changelogDlBtn.innerHTML = '⬇️ Download APK (29.8 MB)';
+      if (dlBtn) dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (' + APK_SIZE + ')';
+      if (changelogDlBtn) changelogDlBtn.innerHTML = '⬇️ Download APK (' + APK_SIZE + ')';
       if (pulseDot) pulseDot.style.background = '#ff453a';
     }
 
@@ -2030,7 +2037,7 @@
         if (subtext) {
           subtext.innerHTML = `
             <span style="color: #1DB954; font-weight: 600;">✓ Latest version (${LATEST_VERSION}) installed on your device</span> • 
-            <a href="javascript:void(0)" onclick="resetInstallState()" style="color: #727272; text-decoration: underline;">Reset</a>
+            <button type="button" onclick="resetInstallState()" style="background:none; border:none; padding:0; color: #8E8E8E; text-decoration: underline; cursor:pointer; font:inherit;">Reset</button>
           `;
         }
         if (guide) {
@@ -2040,7 +2047,7 @@
         // First visit or downloading state
         if (dlBtn) {
           dlBtn.className = 'btn btn-primary';
-          dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (29.8 MB)';
+          dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (' + APK_SIZE + ')';
         }
         if (openBtn) {
           openBtn.className = 'btn btn-secondary btn-open-pill';
@@ -2048,7 +2055,7 @@
         }
         if (changelogDlBtn) {
           changelogDlBtn.className = 'btn btn-sm btn-primary';
-          changelogDlBtn.innerHTML = '⬇️ Download APK (29.8 MB)';
+          changelogDlBtn.innerHTML = '⬇️ Download APK (' + APK_SIZE + ')';
         }
         if (changelogOpenBtn) {
           changelogOpenBtn.className = 'btn btn-sm btn-secondary btn-open-pill';

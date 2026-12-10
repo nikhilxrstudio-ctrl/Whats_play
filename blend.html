@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121212">
-  <title>Join Shared Blend Rooms | WhatsPlay Music Streaming App</title>
+  <title>Join Shared Blend Rooms | WhatsPlay Android Music</title>
 
   <!-- Primary Meta Tags -->
-  <meta name="description" content="Join collaborative real-time music Blend rooms in WhatsPlay for Android. Share tracks with friends using a 6-character invite code with live Firestore sync.">
+  <meta name="description" content="Join real-time music Blend rooms in WhatsPlay for Android. Share tracks with friends using a 6-character invite code with live Firestore sync.">
   <meta name="author" content="Nikhil">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/blend.html">
@@ -105,6 +105,31 @@
       justify-content: center;
       padding: 24px 16px;
       overflow-x: hidden;
+    }
+
+    .blend-top-nav {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 18px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .blend-top-nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .blend-top-nav a:hover {
+      color: var(--primary);
     }
 
     /* Ambient background gradient glow */
@@ -343,7 +368,17 @@
 <body>
   <div class="glow-bg"></div>
 
-  <div class="container">
+  <header>
+    <nav class="blend-top-nav" aria-label="Primary navigation">
+      <a href="./">Home</a>
+      <a href="features/">Features</a>
+      <a href="music-discovery/">Discovery</a>
+      <a href="download/">Download APK</a>
+      <a href="faq/">FAQ</a>
+    </nav>
+  </header>
+
+  <main class="container">
     <a href="./" class="app-brand">
       <picture>
         <source srcset="assets/icons/app_icon.webp" type="image/webp">
@@ -382,7 +417,7 @@
       <!-- Live Progress Bar & Cancel Button for Blend page -->
       <div id="blend-download-progress-container" style="display:none; margin: 12px 0;">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; margin-bottom:6px; color:#1DB954; font-weight:700;">
-          <span id="blend-download-status-label">Downloading APK (29.4 MB)...</span>
+          <span id="blend-download-status-label">Downloading APK (29.8 MB)...</span>
           <span id="blend-download-progress-pct">0%</span>
         </div>
         <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
@@ -397,8 +432,8 @@
       </div>
     </div>
 
-    <div class="steps">
-      <h2 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text-dim);">How to Join with a Friend</h2>
+    <section class="steps" aria-labelledby="blend-steps-heading">
+      <h2 id="blend-steps-heading" style="font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text-dim);">How to Join with a Friend</h2>
       <div class="step-item">
         <div class="step-num">1</div>
         <div>Install or open <strong>WhatsPlay Music</strong> on your Android device.</div>
@@ -411,12 +446,14 @@
         <div class="step-num">3</div>
         <div>Enter the 6-character code above to blend your songs together in real time!</div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <footer>
-    <a href="./">WhatsPlay Home</a> • <a href="features/">Features</a> • <a href="download/">Download APK</a> •
-    Maintained by <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play">Nikhil</a>
+    <nav aria-label="Footer navigation" style="margin-bottom:8px;">
+      <a href="./">Home</a> • <a href="features/">Features</a> • <a href="offline-music-player/">Offline Player</a> • <a href="download/">Download APK</a> • <a href="guides/">Guides</a> • <a href="faq/">FAQ</a> • <a href="about/">About</a> • <a href="privacy-policy/">Privacy Policy</a>
+    </nav>
+    Maintained by <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play">Nikhil</a> • <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">Support</a>
   </footer>
 
   <script>
@@ -424,14 +461,11 @@
     const APK_SIZE = '29.8 MB';
 
     // =========================================================================
-    // Geolocation & Device Telemetry Capture
+    // Passive Timezone Region & Device Telemetry (No page-load external IP call)
     // =========================================================================
     const geoInfo = {
-      ip: '',
       country: '',
       countryCode: '',
-      city: '',
-      region: '',
       timezone: (Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || ''
     };
 
@@ -452,47 +486,6 @@
     const tzInit = getFallbackCountryFromTimezone(geoInfo.timezone);
     geoInfo.country = tzInit.country;
     geoInfo.countryCode = tzInit.countryCode;
-
-    function fetchGeoLocation() {
-      fetch('https://ipwho.is/')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          if (data && data.success !== false) {
-            if (data.ip) geoInfo.ip = data.ip;
-            if (data.country) geoInfo.country = data.country;
-            if (data.country_code) geoInfo.countryCode = data.country_code;
-            if (data.city) geoInfo.city = data.city;
-            if (data.region) geoInfo.region = data.region;
-            if (data.timezone && data.timezone.id) geoInfo.timezone = data.timezone.id;
-          }
-        })
-        .catch(function() {
-          fetch('https://ipapi.co/json/')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-              if (data && !data.error) {
-                if (data.ip) geoInfo.ip = data.ip;
-                if (data.country_name) geoInfo.country = data.country_name;
-                if (data.country_code) geoInfo.countryCode = data.country_code;
-                if (data.city) geoInfo.city = data.city;
-                if (data.region) geoInfo.region = data.region;
-                if (data.timezone) geoInfo.timezone = data.timezone;
-              }
-            })
-            .catch(function() {
-              fetch('https://api.country.is')
-                .then(function(r) { return r.json(); })
-                .then(function(data) {
-                  if (data) {
-                    if (data.ip) geoInfo.ip = data.ip;
-                    if (data.country) geoInfo.countryCode = data.country;
-                  }
-                })
-                .catch(function() {});
-            });
-        });
-    }
-    fetchGeoLocation();
 
     let clientHintModel = '';
     let clientHintPlatform = '';
@@ -648,12 +641,9 @@
             fileSize: { stringValue: APK_SIZE },
             downloadDate: { timestampValue: new Date().toISOString() },
 
-            // Geolocation & Network
+            // Approximate Region & Network (no raw IP address stored)
             country: { stringValue: geoInfo.country || 'Unknown' },
             countryCode: { stringValue: geoInfo.countryCode || 'Unknown' },
-            city: { stringValue: geoInfo.city || 'Unknown' },
-            region: { stringValue: geoInfo.region || 'Unknown' },
-            ip: { stringValue: geoInfo.ip || 'Unknown' },
             timezone: { stringValue: geoInfo.timezone || 'Unknown' },
             networkType: { stringValue: dev.networkType || 'unknown' },
 
@@ -832,7 +822,7 @@
       const statusLabel = document.getElementById('blend-download-status-label');
       const cancelRow = document.getElementById('blend-cancel-row');
 
-      if (statusLabel) statusLabel.textContent = '✅ Download Complete (29.4 MB)';
+      if (statusLabel) statusLabel.textContent = '✅ Download Complete (' + APK_SIZE + ')';
       if (cancelRow) cancelRow.style.display = 'none';
       if (btn) btn.innerHTML = '✅ Download Complete • Re-download (' + APK_SIZE + ')';
     }
@@ -844,7 +834,7 @@
 
       if (statusLabel) statusLabel.textContent = '❌ Download Cancelled';
       if (cancelNotice) cancelNotice.textContent = 'Download cancelled. You can tap Download to try again.';
-      if (btn) btn.innerHTML = '⬇️ Download WhatsPlay APK (29.8 MB)';
+      if (btn) btn.innerHTML = '⬇️ Download WhatsPlay APK (' + APK_SIZE + ')';
     }
 
     function onDownloadFailedUI() {
@@ -854,6 +844,11 @@
       if (btn) btn.innerHTML = '⬇️ Retry Download (' + APK_SIZE + ')';
     }
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const querySource = urlParams.get('source') || urlParams.get('ref');
+    const rawCode = (urlParams.get('code') || '').trim().toUpperCase();
+    const rawName = (urlParams.get('name') || '').trim();
+
     function onDownloadClick(sourceName, event) {
       if (event) {
         try { event.preventDefault(); } catch(e) {}
@@ -861,10 +856,6 @@
       const blendSource = querySource || (rawCode ? ('Blend Invite (Code: ' + rawCode + ')') : (sourceName || 'Blend Invite Page'));
       startApkDownload(blendSource);
     }
-    // Extract query parameters from URL (e.g. ?code=RB4X4T&name=Weekend+Vibes)
-    const urlParams = new URLSearchParams(window.location.search);
-    const rawCode = (urlParams.get('code') || '').trim().toUpperCase();
-    const rawName = (urlParams.get('name') || '').trim();
 
     if (rawCode) {
       document.getElementById('blend-code').textContent = rawCode;
