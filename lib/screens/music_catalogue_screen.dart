@@ -1863,7 +1863,10 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
           SizedBox(height: 10.h),
           // Content: Search Results, Suggested Songs on Focus, or Browse Categories
           Expanded(
-            child: Obx(() {
+            child: MediaQuery.removePadding(
+              context: innerContext,
+              removeTop: true,
+              child: Obx(() {
               if (controller.isSearching.value) {
                 return const Center(
                   child: CircularProgressIndicator(
@@ -2067,6 +2070,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                 ],
               );
             }),
+            ),
           ),
         ],
       ),
@@ -2368,22 +2372,27 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                       ),
                     ),
                   )
-                : ListView.builder(
-                    padding: EdgeInsets.symmetric(vertical: 4.h),
-                    itemCount: likedTracks.length,
-                    itemBuilder: (context, index) {
-                      final track = likedTracks[index];
-                      return MusicTrackCard(
-                        track: track,
-                        onTap: () {
-                          playerCtrl.playTrack(
-                            track,
-                            queue: likedTracks,
-                          );
-                          Get.toNamed(AppRoutes.player, arguments: track);
-                        },
-                      );
-                    },
+                : Builder(
+                    builder: (innerContext) => ListView.builder(
+                      padding: EdgeInsets.only(
+                        top: 4.h,
+                        bottom: 4.h + MediaQuery.paddingOf(innerContext).bottom,
+                      ),
+                      itemCount: likedTracks.length,
+                      itemBuilder: (context, index) {
+                        final track = likedTracks[index];
+                        return MusicTrackCard(
+                          track: track,
+                          onTap: () {
+                            playerCtrl.playTrack(
+                              track,
+                              queue: likedTracks,
+                            );
+                            Get.toNamed(AppRoutes.player, arguments: track);
+                          },
+                        );
+                      },
+                    ),
                   ),
           ),
         ],
@@ -2546,31 +2555,37 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                           ),
                         ),
                       )
-                    : ListView.builder(
-                        padding: EdgeInsets.symmetric(vertical: 4.h),
-                        itemCount: tracks.length,
-                        itemBuilder: (context, index) {
-                          final track = tracks[index];
-                          return MusicTrackCard(
-                            track: track,
-                            onTap: () {
-                              if (playerCtrl != null) {
-                                playerCtrl.playTrack(
-                                  track,
-                                  queue: tracks,
-                                );
-                              }
-                              Get.toNamed(AppRoutes.player, arguments: track);
-                            },
-                            onMoreTap: () => TrackOptionsSheet.show(
-                              context,
-                              track,
-                              currentPlaylistId: currentPlaylist.id,
-                              onOpenCreatePlaylist: () =>
-                                  _showCreatePlaylistSheet(context),
-                            ),
-                          );
-                        },
+                    : Builder(
+                        builder: (innerContext) => ListView.builder(
+                          padding: EdgeInsets.only(
+                            top: 4.h,
+                            bottom:
+                                4.h + MediaQuery.paddingOf(innerContext).bottom,
+                          ),
+                          itemCount: tracks.length,
+                          itemBuilder: (context, index) {
+                            final track = tracks[index];
+                            return MusicTrackCard(
+                              track: track,
+                              onTap: () {
+                                if (playerCtrl != null) {
+                                  playerCtrl.playTrack(
+                                    track,
+                                    queue: tracks,
+                                  );
+                                }
+                                Get.toNamed(AppRoutes.player, arguments: track);
+                              },
+                              onMoreTap: () => TrackOptionsSheet.show(
+                                context,
+                                track,
+                                currentPlaylistId: currentPlaylist.id,
+                                onOpenCreatePlaylist: () =>
+                                    _showCreatePlaylistSheet(context),
+                              ),
+                            );
+                          },
+                        ),
                       ),
           ),
         ],
@@ -3413,15 +3428,19 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
             // Content based on selected Library Pill
             Expanded(
-              child: currentFilter == 'Blends'
-                  ? _buildBlendsSection()
-                  : currentFilter == 'Artists'
-                      ? _buildFollowedArtistsSection()
-                      : currentFilter == 'History'
-                          ? _buildHistorySection(playerCtrl)
-                          : currentFilter == 'Downloaded'
-                              ? _buildDownloadedSection(playerCtrl)
-                              : _buildPlaylistsSection(playerCtrl),
+              child: MediaQuery.removePadding(
+                context: innerContext,
+                removeTop: true,
+                child: currentFilter == 'Blends'
+                    ? _buildBlendsSection()
+                    : currentFilter == 'Artists'
+                        ? _buildFollowedArtistsSection()
+                        : currentFilter == 'History'
+                            ? _buildHistorySection(playerCtrl)
+                            : currentFilter == 'Downloaded'
+                                ? _buildDownloadedSection(playerCtrl)
+                                : _buildPlaylistsSection(playerCtrl),
+              ),
             ),
           ],
         ),
