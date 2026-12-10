@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../constants/app_colors.dart';
 import '../models/app_update_info.dart';
+import 'glass_surface.dart';
 
 /// WhatsPlay-themed bottom sheet showing the new version details, release notes,
 /// live in-app APK download progress, and native Android installer actions.
@@ -44,24 +45,20 @@ class AppUpdateBottomSheet extends StatelessWidget {
       return Future<void>.value();
     }
     return Get.bottomSheet<void>(
-      SafeArea(
-        top: false,
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-            border: Border(
-              top: BorderSide(
-                color: Colors.white.withValues(alpha: 0.12),
-                width: 1,
-              ),
+      ClipRRect(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        child: GlassSurface(
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+              child: builder(),
             ),
           ),
-          padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
-          child: builder(),
         ),
       ),
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
       isScrollControlled: true,
       isDismissible: isDismissible,
       enableDrag: isDismissible,
@@ -145,9 +142,9 @@ class AppUpdateBottomSheet extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(12.w),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
+                  color: Colors.black.withValues(alpha: 0.28),
                   borderRadius: BorderRadius.circular(14.r),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,7 +347,7 @@ class _VersionPreviewBanner extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: <Color>[
             AppColors.primary.withValues(alpha: 0.2),
-            const Color(0xFF1A1A1A),
+            Colors.black.withValues(alpha: 0.34),
           ],
         ),
         borderRadius: BorderRadius.circular(16.r),
@@ -426,9 +423,9 @@ class _VersionPreviewBanner extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: Colors.black.withValues(alpha: 0.28),
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Row(
               children: <Widget>[
@@ -490,7 +487,7 @@ class _DownloadProgressPanel extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.black.withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
           color: AppColors.primary.withValues(alpha: isComplete ? 0.45 : 0.28),
