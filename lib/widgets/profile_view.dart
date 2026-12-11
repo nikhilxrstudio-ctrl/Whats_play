@@ -21,8 +21,13 @@ import 'notification_permission_sheet.dart';
 
 class ProfileView extends StatelessWidget {
   final double topPadding;
+  final ScrollController? scrollController;
 
-  const ProfileView({super.key, this.topPadding = 0.0});
+  const ProfileView({
+    super.key,
+    this.topPadding = 0.0,
+    this.scrollController,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +45,7 @@ class ProfileView extends StatelessWidget {
       final isLoggedIn = auth.isLoggedIn.value;
 
       return ListView(
+        controller: scrollController,
         physics: const AlwaysScrollableScrollPhysics(
           parent: ClampingScrollPhysics(),
         ),

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_constants.dart';
 import '../models/artist_category_model.dart';
 import '../models/audio_verification_model.dart';
@@ -42,6 +43,12 @@ class MusicController extends GetxController {
 
   // Top chips under App Bar: ONLY 'All' + user's selected genres from onboarding
   final RxList<String> userFavoriteCategories = <String>['All'].obs;
+
+  // Custom user-defined order & pinned items for Your Library -> Playlists
+  static const String _libraryOrderPrefsKey = 'library_playlists_order_v1';
+  static const String _libraryPinnedPrefsKey = 'library_playlists_pinned_v1';
+  final RxList<String> libraryItemOrder = <String>[].obs;
+  final RxList<String> pinnedLibraryItems = <String>['liked'].obs;
 
   // Full category selector (in Home body): all available categories
   final RxList<String> categories = <String>[
@@ -531,6 +538,7 @@ class MusicController extends GetxController {
     fetchTracks();
     loadFollowedArtists();
     loadCustomPlaylists();
+    loadLibraryItemOrder();
     loadSuggestions();
     loadListeningHistory();
     loadTrendingTracks();
@@ -538,6 +546,69 @@ class MusicController extends GetxController {
     loadTopCharts();
     loadRomanticTracks();
     loadPartyTracks();
+  }
+
+  Future<void> loadLibraryItemOrder() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedOrder = prefs.getStringList(_libraryOrderPrefsKey);
+      if (savedOrder != null && savedOrder.isNotEmpty) {
+        libraryItemOrder.assignAll(savedOrder);
+      }
+      final savedPinned = prefs.getStringList(_libraryPinnedPrefsKey);
+      if (savedPinned != null) {
+        pinnedLibraryItems.assignAll(savedPinned);
+      }
+    } catch (e) {
+      debugPrint('[MusicController] Error loading library order/pins: $e');
+    }
+  }
+
+  bool isLibraryItemPinned(String key) => pinnedLibraryItems.contains(key);
+
+  Future<void> togglePinLibraryItem(String key) async {
+    if (pinnedLibraryItems.contains(key)) {
+      pinnedLibraryItems.remove(key);
+    } else {
+      pinnedLibraryItems.add(key);
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_libraryPinnedPrefsKey, pinnedLibraryItems.toList());
+    } catch (e) {
+      debugPrint('[MusicController] Error saving pinned library items: $e');
+    }
+  }
+
+  Future<void> reorderLibraryItems(
+    int oldIndex,
+    int newIndex,
+    List<String> currentKeys,
+  ) async {
+    if (oldIndex < 0 || oldIndex >= currentKeys.length) return;
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex < 0 || newIndex >= currentKeys.length || oldIndex == newIndex) {
+      return;
+    }
+
+    // Keep pinned items locked at the top.
+    final pinnedCount =
+        currentKeys.where((k) => pinnedLibraryItems.contains(k)).length;
+    if (oldIndex < pinnedCount) return;
+    final clampedNewIndex = newIndex < pinnedCount ? pinnedCount : newIndex;
+    if (clampedNewIndex == oldIndex) return;
+
+    final updated = List<String>.from(currentKeys);
+    final moved = updated.removeAt(oldIndex);
+    updated.insert(clampedNewIndex, moved);
+    libraryItemOrder.assignAll(updated);
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_libraryOrderPrefsKey, updated);
+    } catch (e) {
+      debugPrint('[MusicController] Error saving library order: $e');
+    }
   }
 
   /// Loads favorite genres from onboarding for the top filter chips

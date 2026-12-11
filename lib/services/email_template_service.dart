@@ -9,7 +9,7 @@ import '../models/blend_model.dart';
 import 'auth_service.dart';
 
 class EmailTemplateService {
-  static const String appUrl = 'https://nikhilxrstudio-ctrl.github.io/Whats_play';
+  static const String appUrl = 'https://whats-play-web.vercel.app';
   static const String openAppUrl = '$appUrl/open.html';
 
   // Brevo SMTP Relay configuration (resolved via ApiSecrets)

@@ -56,11 +56,11 @@ class AppUpdateService extends GetxService {
   );
 
   static const String primaryVersionUrl =
-      'https://nikhilxrstudio-ctrl.github.io/Whats_play/version.json';
+      'https://whats-play-web.vercel.app/version.json';
   static const String fallbackVersionUrl =
       'https://raw.githubusercontent.com/nikhilxrstudio-ctrl/Whats_play/main/docs/version.json';
   static const String fallbackApkUrl =
-      'https://raw.githubusercontent.com/nikhilxrstudio-ctrl/Whats_play/main/downloads/WhatsPlay.apk';
+      'https://whats-play-web.vercel.app/downloads/WhatsPlay.apk';
 
   static const InstalledAppInfo _fallbackInstalledApp = InstalledAppInfo(
     versionName: '1.0.16',

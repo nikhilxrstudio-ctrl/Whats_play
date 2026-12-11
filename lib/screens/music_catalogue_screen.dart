@@ -51,32 +51,77 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
   late final MusicController controller;
   Worker? _tabWorker;
   Timer? _notifPromptTimer;
+  int _lastActiveTabIndex = 0;
+
+  late final ScrollController _homeScrollController;
+  late final ScrollController _searchBrowseScrollController;
+  late final ScrollController _libraryScrollController;
+  late final ScrollController _profileScrollController;
+
+  void _resetScrollController(ScrollController scrollCtrl) {
+    if (scrollCtrl.hasClients && scrollCtrl.offset != 0.0) {
+      scrollCtrl.jumpTo(0.0);
+    }
+  }
+
+  void _resetTabScrollToTop(int tabIndex) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      switch (tabIndex) {
+        case 0:
+          _resetScrollController(_homeScrollController);
+          break;
+        case 1:
+          _resetScrollController(_searchBrowseScrollController);
+          break;
+        case 2:
+          _resetScrollController(_libraryScrollController);
+          break;
+        case 3:
+          _resetScrollController(_profileScrollController);
+          break;
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     controller = Get.find<MusicController>();
+    _lastActiveTabIndex = controller.currentTabIndex.value.clamp(0, 3);
+    _homeScrollController = ScrollController();
+    _searchBrowseScrollController = ScrollController();
+    _libraryScrollController = ScrollController();
+    _profileScrollController = ScrollController();
     _tabController = TabController(
       length: 4,
       vsync: this,
-      initialIndex: controller.currentTabIndex.value.clamp(0, 3),
+      initialIndex: _lastActiveTabIndex,
     );
     controller.tabController = _tabController;
 
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-        final previousIndex = controller.currentTabIndex.value;
-        if (previousIndex != _tabController.index) {
+        final previousIndex = _lastActiveTabIndex;
+        final newIndex = _tabController.index;
+        if (previousIndex != newIndex) {
+          _lastActiveTabIndex = newIndex;
           if (previousIndex == 1) {
             controller.resetSearchToBrowseAll();
           }
-          controller.currentTabIndex.value = _tabController.index;
+          _resetTabScrollToTop(previousIndex);
+          controller.currentTabIndex.value = newIndex;
         }
       }
     });
 
     _tabWorker = ever<int>(controller.currentTabIndex, (newIndex) {
       if (mounted && _tabController.index != newIndex) {
+        final previousIndex = _lastActiveTabIndex;
+        _lastActiveTabIndex = newIndex;
+        if (previousIndex != newIndex) {
+          _resetTabScrollToTop(previousIndex);
+        }
         _tabController.animateTo(newIndex);
       }
     });
@@ -132,6 +177,10 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       controller.tabController = null;
     }
     _tabController.dispose();
+    _homeScrollController.dispose();
+    _searchBrowseScrollController.dispose();
+    _libraryScrollController.dispose();
+    _profileScrollController.dispose();
     super.dispose();
   }
 
@@ -364,6 +413,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                 child: Builder(
                   builder: (innerContext) => ProfileView(
                     topPadding: MediaQuery.paddingOf(innerContext).top,
+                    scrollController: _profileScrollController,
                   ),
                 ),
               ),
@@ -382,23 +432,31 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                   height: 46.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF141414),
                     border: Border.all(
                       color: AppColors.primary.withValues(alpha: 0.78),
-                      width: 1.6,
+                      width: 1.4,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.25),
+                        color: AppColors.primary.withValues(alpha: 0.22),
                         blurRadius: 12,
                         offset: const Offset(0, 3),
                       ),
                     ],
                   ),
-                  child: Icon(
-                    Icons.auto_awesome_rounded,
-                    color: AppColors.primary,
-                    size: 22.sp,
+                  child: GlassSurface(
+                    isTopBar: true,
+                    blurSigma: 14.0,
+                    topOpacity: 0.32,
+                    bottomOpacity: 0.48,
+                    borderRadius: BorderRadius.circular(100),
+                    child: Center(
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        color: AppColors.primary,
+                        size: 22.sp,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -411,30 +469,38 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                 child: Container(
                   width: 54.w,
                   height: 54.w,
-                  padding: EdgeInsets.all(2.5.w),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF141414),
                     border: Border.all(
                       color: AppColors.primary.withValues(alpha: 0.85),
-                      width: 2,
+                      width: 1.6,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.32),
-                        blurRadius: 16,
+                        color: AppColors.primary.withValues(alpha: 0.28),
+                        blurRadius: 14,
                         offset: const Offset(0, 4),
                       ),
                     ],
                   ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/icons/app_logo.png',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Icon(
-                        CupertinoIcons.waveform,
-                        color: AppColors.primary,
-                        size: 26.sp,
+                  child: GlassSurface(
+                    isTopBar: true,
+                    blurSigma: 14.0,
+                    topOpacity: 0.32,
+                    bottomOpacity: 0.48,
+                    borderRadius: BorderRadius.circular(100),
+                    child: Padding(
+                      padding: EdgeInsets.all(2.5.w),
+                      child: ClipOval(
+                        child: Image.asset(
+                          'assets/icons/app_logo.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Icon(
+                            CupertinoIcons.waveform,
+                            color: AppColors.primary,
+                            size: 26.sp,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -458,6 +524,17 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                   currentIndex: controller.currentTabIndex.value,
                   tabController: _tabController,
                   onTabSelected: (index) {
+                    if (index == 0 &&
+                        controller.currentTabIndex.value == 0 &&
+                        _homeScrollController.hasClients &&
+                        _homeScrollController.offset > 0) {
+                      _homeScrollController.animateTo(
+                        0.0,
+                        duration: const Duration(milliseconds: 380),
+                        curve: Curves.easeOutCubic,
+                      );
+                      return;
+                    }
                     if (isDetail) {
                       controller.closeLikedSongs();
                       controller.closeCustomPlaylist();
@@ -483,6 +560,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
         edgeOffset: MediaQuery.paddingOf(innerContext).top,
         onRefresh: () => controller.refreshCatalogue(),
         child: CustomScrollView(
+          controller: _homeScrollController,
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
@@ -2195,6 +2273,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                     SizedBox(height: 10.h),
                     Expanded(
                       child: GridView.count(
+                        controller: _searchBrowseScrollController,
                         keyboardDismissBehavior:
                             ScrollViewKeyboardDismissBehavior.onDrag,
                         crossAxisCount: 2,
@@ -2784,249 +2863,6 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
     });
   }
 
-  Widget _buildUserProfileTile() {
-    final auth = Get.isRegistered<AuthService>()
-        ? Get.find<AuthService>()
-        : Get.put(AuthService());
-
-    return Obx(() {
-      final isLoggedIn = auth.isLoggedIn.value;
-      final userName = auth.userName.value;
-      final userEmail = auth.userEmail.value;
-      final userPhoto = auth.userPhotoUrl.value;
-
-      return Container(
-        margin: EdgeInsets.only(bottom: 14.h),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              const Color(0xFF1DB954).withValues(alpha: isLoggedIn ? 0.22 : 0.16),
-              const Color(0xFF242424),
-              const Color(0xFF181818),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: isLoggedIn
-                ? const Color(0xFF1DB954).withValues(alpha: 0.4)
-                : Colors.white.withValues(alpha: 0.12),
-            width: 1.2.w,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isLoggedIn
-                  ? const Color(0xFF1DB954).withValues(alpha: 0.12)
-                  : Colors.black.withValues(alpha: 0.25),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14.r),
-            onTap: () {
-              if (isLoggedIn) {
-                _showAccountBottomSheet(context, auth);
-              } else {
-                _showGoogleSignInBottomSheet(context);
-              }
-            },
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-              child: Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(2.w),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary,
-                          AppColors.primary.withValues(alpha: 0.4),
-                        ],
-                      ),
-                    ),
-                    child: ClipOval(
-                      child: userPhoto.isNotEmpty
-                          ? Image.network(
-                              userPhoto,
-                              width: 38.w,
-                              height: 38.w,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  _buildAvatarFallback(isLoggedIn, userName),
-                            )
-                          : _buildAvatarFallback(isLoggedIn, userName),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                isLoggedIn
-                                    ? (userName.isNotEmpty ? userName : 'Music Lover')
-                                    : 'Sign in to WhatsPlay',
-                                style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 14.5.sp,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.2,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (isLoggedIn) ...[
-                              SizedBox(width: 4.w),
-                              Icon(
-                                Icons.verified_rounded,
-                                color: AppColors.primary,
-                                size: 14.sp,
-                              ),
-                            ],
-                          ],
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          isLoggedIn
-                              ? (userEmail.isNotEmpty ? userEmail : 'Google Account Connected')
-                              : 'Sync your liked songs & playlists with Google',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 11.5.sp,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  if (!isLoggedIn)
-                    InkWell(
-                      borderRadius: BorderRadius.circular(18.r),
-                      onTap: () => _showGoogleSignInBottomSheet(context),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(18.r),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.35),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.login_rounded, size: 13.sp, color: Colors.black),
-                            SizedBox(width: 4.w),
-                            Text(
-                              'Sign In',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 11.5.sp,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  else
-                    InkWell(
-                      borderRadius: BorderRadius.circular(14.r),
-                      onTap: () => _showSignOutDialog(context, auth),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(14.r),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.1),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.logout_rounded,
-                              color: Colors.white70,
-                              size: 13.sp,
-                            ),
-                            SizedBox(width: 4.w),
-                            Text(
-                              'Sign out',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    });
-  }
-
-  Widget _buildAvatarFallback(bool isLoggedIn, String name) {
-    if (isLoggedIn && name.trim().isNotEmpty) {
-      final initial = name.trim()[0].toUpperCase();
-      return Container(
-        width: 38.w,
-        height: 38.w,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          initial,
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      );
-    }
-    return Container(
-      width: 38.w,
-      height: 38.w,
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceLight,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        CupertinoIcons.person_crop_circle_fill,
-        color: AppColors.primary,
-        size: 24.sp,
-      ),
-    );
-  }
-
   void _showGoogleSignInBottomSheet(
     BuildContext context, {
     String? subtitle,
@@ -3276,284 +3112,6 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
     );
   }
 
-  void _showAccountBottomSheet(BuildContext context, AuthService auth) {
-    final playerCtrl = Get.isRegistered<PlayerController>()
-        ? Get.find<PlayerController>()
-        : null;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: const SystemUiOverlayStyle(
-            systemNavigationBarColor: Color(0xFF191919),
-            systemNavigationBarIconBrightness: Brightness.light,
-            systemNavigationBarDividerColor: Colors.transparent,
-          ),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 18.h),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF242424), Color(0xFF141414)],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.08),
-                width: 1,
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Obx(() {
-                final userName = auth.userName.value;
-                final userEmail = auth.userEmail.value;
-                final userPhoto = auth.userPhotoUrl.value;
-                final likedCount = playerCtrl?.likedTracks.length ?? 0;
-                final playlistCount = controller.customPlaylists.length;
-                final downloadCount = playerCtrl?.downloadedTracks.length ?? 0;
-
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 40.w,
-                      height: 4.h,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(2.r),
-                      ),
-                    ),
-                    SizedBox(height: 20.h),
-                    Container(
-                      padding: EdgeInsets.all(3.w),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.primary,
-                            AppColors.primary.withValues(alpha: 0.3),
-                          ],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.25),
-                            blurRadius: 16,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: userPhoto.isNotEmpty
-                            ? Image.network(
-                                userPhoto,
-                                width: 56.w,
-                                height: 56.w,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    _buildAvatarFallback(true, userName),
-                              )
-                            : _buildAvatarFallback(true, userName),
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            userName.isNotEmpty ? userName : 'Music Lover',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        SizedBox(width: 6.w),
-                        Icon(
-                          Icons.verified_rounded,
-                          color: AppColors.primary,
-                          size: 16.sp,
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      userEmail.isNotEmpty ? userEmail : 'Google Account Connected',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12.5.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 20.h),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildQuickStatTile(
-                            'Liked',
-                            likedCount.toString(),
-                            Icons.favorite_rounded,
-                            const Color(0xFFE91E63),
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: _buildQuickStatTile(
-                            'Playlists',
-                            playlistCount.toString(),
-                            Icons.playlist_play_rounded,
-                            AppColors.primary,
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: _buildQuickStatTile(
-                            'Downloads',
-                            downloadCount.toString(),
-                            Icons.download_done_rounded,
-                            const Color(0xFF00E5FF),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 20.h),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 46.h,
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.pop(sheetContext);
-                          _showSignOutDialog(context, auth);
-                        },
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFFF5252),
-                          side: BorderSide(
-                            color: const Color(0xFFFF5252).withValues(alpha: 0.35),
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(23.r),
-                          ),
-                        ),
-                        icon: Icon(Icons.logout_rounded, size: 16.sp),
-                        label: Text(
-                          'Sign Out of Google',
-                          style: TextStyle(
-                            fontSize: 13.5.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    TextButton(
-                      onPressed: () => Navigator.pop(sheetContext),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.textSecondary,
-                      ),
-                      child: Text(
-                        'Close',
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              }),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildQuickStatTile(
-    String label,
-    String value,
-    IconData icon,
-    Color accentColor,
-  ) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.06),
-        ),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 18.sp, color: accentColor),
-          SizedBox(height: 6.h),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          SizedBox(height: 2.h),
-          Text(
-            label,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 10.5.sp,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showSignOutDialog(BuildContext context, AuthService auth) {
-    Get.defaultDialog(
-      title: 'Sign Out',
-      titleStyle: TextStyle(
-        color: AppColors.textPrimary,
-        fontSize: 17.sp,
-        fontWeight: FontWeight.w800,
-      ),
-      middleText: 'Are you sure you want to sign out of your Google account?',
-      middleTextStyle: TextStyle(
-        color: AppColors.textSecondary,
-        fontSize: 13.sp,
-      ),
-      backgroundColor: const Color(0xFF222222),
-      radius: 16.r,
-      textCancel: 'Cancel',
-      cancelTextColor: AppColors.textSecondary,
-      textConfirm: 'Sign Out',
-      confirmTextColor: Colors.white,
-      buttonColor: const Color(0xFFFF5252),
-      onConfirm: () async {
-        Get.back();
-        await auth.signOut();
-        Get.snackbar(
-          'Signed Out',
-          'You have signed out of Google.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: AppColors.surfaceLight,
-          colorText: AppColors.textPrimary,
-          duration: const Duration(seconds: 2),
-        );
-      },
-    );
-  }
-
   Widget _buildLibraryOverview() {
     final playerCtrl = Get.isRegistered<PlayerController>()
         ? Get.find<PlayerController>()
@@ -3563,63 +3121,78 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       final currentFilter = controller.selectedLibraryFilter.value;
 
       return Builder(
-        builder: (innerContext) => Padding(
-          padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(innerContext).top + 10.h,
-            left: 16.w,
-            right: 16.w,
-          ),
-          child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // User Profile Tile right after App Bar
-            _buildUserProfileTile(),
-
-            // In-App Update Tile (shown in Your Library when an update is available)
-            _buildLibraryUpdateTile(),
-
-            // Category Pills: Playlists, Blends, History, Downloaded, Artists
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                children: [
-                  _buildLibraryPill(
-                    'Playlists',
-                    isSelected: currentFilter == 'Playlists',
-                    onTap: () => controller.selectLibraryFilter('Playlists'),
-                  ),
-                  SizedBox(width: 8.w),
-                  _buildLibraryPill(
-                    'Blends',
-                    isSelected: currentFilter == 'Blends',
-                    onTap: () => controller.selectLibraryFilter('Blends'),
-                  ),
-                  SizedBox(width: 8.w),
-                  _buildLibraryPill(
-                    'History',
-                    isSelected: currentFilter == 'History',
-                    onTap: () => controller.selectLibraryFilter('History'),
-                  ),
-                  SizedBox(width: 8.w),
-                  _buildLibraryPill(
-                    'Downloaded',
-                    isSelected: currentFilter == 'Downloaded',
-                    onTap: () => controller.selectLibraryFilter('Downloaded'),
-                  ),
-                  SizedBox(width: 8.w),
-                  _buildLibraryPill(
-                    'Artists',
-                    isSelected: currentFilter == 'Artists',
-                    onTap: () => controller.selectLibraryFilter('Artists'),
-                  ),
-                ],
-              ),
+        builder: (innerContext) {
+          final topInset = MediaQuery.paddingOf(innerContext).top + 10.h;
+          return NestedScrollView(
+            controller: _libraryScrollController,
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
             ),
-            SizedBox(height: 16.h),
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: topInset,
+                    left: 16.w,
+                    right: 16.w,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // In-App Update Tile (shown in Your Library when an update is available)
+                      _buildLibraryUpdateTile(),
 
-            // Content based on selected Library Pill
-            Expanded(
+                      // Category Pills: Playlists, Blends, History, Downloaded, Artists
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        child: Row(
+                          children: [
+                            _buildLibraryPill(
+                              'Playlists',
+                              isSelected: currentFilter == 'Playlists',
+                              onTap: () =>
+                                  controller.selectLibraryFilter('Playlists'),
+                            ),
+                            SizedBox(width: 8.w),
+                            _buildLibraryPill(
+                              'Blends',
+                              isSelected: currentFilter == 'Blends',
+                              onTap: () =>
+                                  controller.selectLibraryFilter('Blends'),
+                            ),
+                            SizedBox(width: 8.w),
+                            _buildLibraryPill(
+                              'History',
+                              isSelected: currentFilter == 'History',
+                              onTap: () =>
+                                  controller.selectLibraryFilter('History'),
+                            ),
+                            SizedBox(width: 8.w),
+                            _buildLibraryPill(
+                              'Downloaded',
+                              isSelected: currentFilter == 'Downloaded',
+                              onTap: () =>
+                                  controller.selectLibraryFilter('Downloaded'),
+                            ),
+                            SizedBox(width: 8.w),
+                            _buildLibraryPill(
+                              'Artists',
+                              isSelected: currentFilter == 'Artists',
+                              onTap: () =>
+                                  controller.selectLibraryFilter('Artists'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 16.h),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            body: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: MediaQuery.removePadding(
                 context: innerContext,
                 removeTop: true,
@@ -3634,9 +3207,8 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                                 : _buildPlaylistsSection(playerCtrl),
               ),
             ),
-          ],
-        ),
-        ),
+          );
+        },
       );
     });
   }
@@ -3644,266 +3216,477 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
 
   Widget _buildPlaylistsSection(PlayerController? playerCtrl) {
-    return ListView(
-      children: [
-        // Liked Songs Item (Real-time count + Tap to view)
-        if (playerCtrl != null)
-          Obx(() {
-            final count = playerCtrl.likedTracks.length;
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              splashColor: Colors.transparent,
-              hoverColor: Colors.transparent,
-              focusColor: Colors.transparent,
-              leading: Container(
-                width: 52.w,
-                height: 52.w,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF450AF5), Color(0xFFC4EFD9)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(4.r),
-                ),
-                child: Icon(
-                  CupertinoIcons.heart_fill,
-                  color: Colors.white,
-                  size: 24.sp,
-                ),
-              ),
-              title: Text(
-                'Liked Songs',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14.5.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              subtitle: Text(
-                'Playlist • $count ${count == 1 ? 'song' : 'songs'}',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12.sp,
-                ),
-              ),
-              trailing: Icon(
-                CupertinoIcons.pin_fill,
-                color: AppColors.primary,
-                size: 16.sp,
-              ),
-              onTap: () => Get.to(
-                () => const LikedSongsScreen(),
-                transition: Transition.cupertino,
-              ),
-            );
-          }),
-        SizedBox(height: 8.h),
-        // Downloaded Songs Item
-        if (playerCtrl != null)
-          Obx(() {
-            final count = playerCtrl.downloadedTracks.length;
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              splashColor: Colors.transparent,
-              hoverColor: Colors.transparent,
-              focusColor: Colors.transparent,
-              leading: Container(
-                width: 52.w,
-                height: 52.w,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF009688), Color(0xFF1DB954)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(4.r),
-                ),
-                child: Icon(
-                  CupertinoIcons.arrow_down_circle_fill,
-                  color: Colors.white,
-                  size: 24.sp,
-                ),
-              ),
-              title: Text(
-                'Downloaded Songs',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14.5.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              subtitle: Text(
-                'Playlist • $count ${count == 1 ? 'song' : 'songs'}',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12.sp,
-                ),
-              ),
-              trailing: Icon(
-                CupertinoIcons.chevron_right,
-                color: AppColors.textMuted,
-                size: 16.sp,
-              ),
-              onTap: () => controller.selectLibraryFilter('Downloaded'),
-            );
-          }),
-        SizedBox(height: 8.h),
-        // Listening History Item
-        Obx(() {
-          final count = controller.listeningHistory.length;
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            splashColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            focusColor: Colors.transparent,
-            leading: Container(
-              width: 52.w,
-              height: 52.w,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF1E88E5), Color(0xFF42A5F5)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(4.r),
-              ),
-              child: Icon(
-                CupertinoIcons.clock_fill,
-                color: Colors.white,
-                size: 24.sp,
-              ),
-            ),
-            title: Text(
-              'Listening History',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 14.5.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            subtitle: Text(
-              'History • $count ${count == 1 ? 'song played' : 'songs played'}',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12.sp,
-              ),
-            ),
-            trailing: Icon(
-              CupertinoIcons.chevron_right,
-              color: AppColors.textMuted,
-              size: 16.sp,
-            ),
-            onTap: () => controller.selectLibraryFilter('History'),
-          );
-        }),
-        SizedBox(height: 8.h),
-        // Custom User Collections / Playlists
-        Obx(() {
-          final customList = controller.customPlaylists;
-          if (customList.isEmpty) return const SizedBox.shrink();
+    return Obx(() {
+      final items = <String, Widget>{};
 
-          return Column(
-            children: [
-              for (final pl in customList)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  splashColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  leading: Container(
-                    width: 52.w,
-                    height: 52.w,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: PlaylistIconHelper.getGradient(pl.iconKey),
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(4.r),
-                    ),
-                    child: Icon(
-                      PlaylistIconHelper.getIcon(pl.iconKey),
-                      color: Colors.white,
-                      size: 24.sp,
-                    ),
-                  ),
-                  title: Text(
-                    pl.name,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 14.5.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(
-                    'Playlist • ${pl.songCount} ${pl.songCount == 1 ? 'song' : 'songs'}',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12.sp,
-                    ),
-                  ),
-                  trailing: IconButton(
-                    icon: Icon(
-                      CupertinoIcons.ellipsis_vertical,
-                      color: AppColors.textMuted,
-                      size: 16.sp,
-                    ),
-                    onPressed: () {
-                      final ctx = Get.overlayContext ?? Get.context;
-                      if (ctx != null) _showPlaylistOptions(ctx, pl);
-                    },
-                  ),
-                  onTap: () => controller.openCustomPlaylist(pl),
-                ),
-              SizedBox(height: 8.h),
-            ],
-          );
-        }),
-        // Featured Artist Playlists
-        for (final artist in controller.featuredArtists.take(4))
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            splashColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            focusColor: Colors.transparent,
-            leading: ClipRRect(
+      if (playerCtrl != null) {
+        final likedCount = playerCtrl.likedTracks.length;
+        items['liked'] = ListTile(
+          contentPadding: EdgeInsets.zero,
+          splashColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          leading: Container(
+            width: 52.w,
+            height: 52.w,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF450AF5), Color(0xFFC4EFD9)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
               borderRadius: BorderRadius.circular(4.r),
-              child: SizedBox(
-                width: 52.w,
-                height: 52.w,
-                child: artist.imageUrl != null
-                    ? Image.network(
-                        artist.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          color: AppColors.surfaceLight,
-                          child: const Icon(CupertinoIcons.person_fill, color: AppColors.textMuted),
-                        ),
-                      )
-                    : Container(color: AppColors.surfaceLight),
-              ),
             ),
-            title: Text(
-              '${artist.name} Hits',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 14.5.sp,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Icon(
+              CupertinoIcons.heart_fill,
+              color: Colors.white,
+              size: 24.sp,
             ),
-            subtitle: Text(
-              'Artist • Official Mix',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12.sp,
-              ),
+          ),
+          title: Text(
+            'Liked Songs',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14.5.sp,
+              fontWeight: FontWeight.w600,
             ),
-            onTap: () {
-              Get.toNamed(AppRoutes.artist, arguments: artist);
+          ),
+          subtitle: Text(
+            'Playlist • $likedCount ${likedCount == 1 ? 'song' : 'songs'}',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.sp,
+            ),
+          ),
+          trailing: Icon(
+            CupertinoIcons.chevron_right,
+            color: AppColors.textMuted,
+            size: 16.sp,
+          ),
+          onTap: () => Get.to(
+            () => const LikedSongsScreen(),
+            transition: Transition.cupertino,
+          ),
+        );
+
+        final dlCount = playerCtrl.downloadedTracks.length;
+        items['downloaded'] = ListTile(
+          contentPadding: EdgeInsets.zero,
+          splashColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          leading: Container(
+            width: 52.w,
+            height: 52.w,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF009688), Color(0xFF1DB954)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(4.r),
+            ),
+            child: Icon(
+              CupertinoIcons.arrow_down_circle_fill,
+              color: Colors.white,
+              size: 24.sp,
+            ),
+          ),
+          title: Text(
+            'Downloaded Songs',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14.5.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: Text(
+            'Playlist • $dlCount ${dlCount == 1 ? 'song' : 'songs'}',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.sp,
+            ),
+          ),
+          trailing: Icon(
+            CupertinoIcons.chevron_right,
+            color: AppColors.textMuted,
+            size: 16.sp,
+          ),
+          onTap: () => controller.selectLibraryFilter('Downloaded'),
+        );
+      }
+
+      final historyCount = controller.listeningHistory.length;
+      items['history'] = ListTile(
+        contentPadding: EdgeInsets.zero,
+        splashColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        leading: Container(
+          width: 52.w,
+          height: 52.w,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF1E88E5), Color(0xFF42A5F5)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(4.r),
+          ),
+          child: Icon(
+            CupertinoIcons.clock_fill,
+            color: Colors.white,
+            size: 24.sp,
+          ),
+        ),
+        title: Text(
+          'Listening History',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 14.5.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(
+          'History • $historyCount ${historyCount == 1 ? 'song played' : 'songs played'}',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 12.sp,
+          ),
+        ),
+        trailing: Icon(
+          CupertinoIcons.chevron_right,
+          color: AppColors.textMuted,
+          size: 16.sp,
+        ),
+        onTap: () => controller.selectLibraryFilter('History'),
+      );
+
+      for (final pl in controller.customPlaylists) {
+        items['custom:${pl.id}'] = ListTile(
+          contentPadding: EdgeInsets.zero,
+          splashColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          leading: Container(
+            width: 52.w,
+            height: 52.w,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: PlaylistIconHelper.getGradient(pl.iconKey),
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(4.r),
+            ),
+            child: Icon(
+              PlaylistIconHelper.getIcon(pl.iconKey),
+              color: Colors.white,
+              size: 24.sp,
+            ),
+          ),
+          title: Text(
+            pl.name,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14.5.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: Text(
+            'Playlist • ${pl.songCount} ${pl.songCount == 1 ? 'song' : 'songs'}',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.sp,
+            ),
+          ),
+          trailing: IconButton(
+            icon: Icon(
+              Icons.more_vert_rounded,
+              color: AppColors.textMuted,
+              size: 18.sp,
+            ),
+            onPressed: () {
+              final ctx = Get.overlayContext ?? Get.context;
+              if (ctx != null) _showPlaylistOptions(ctx, pl);
             },
           ),
-      ],
+          onTap: () => controller.openCustomPlaylist(pl),
+        );
+      }
+
+      for (final artist in controller.followedArtists) {
+        items['artist:${artist.id}'] = ListTile(
+          contentPadding: EdgeInsets.zero,
+          splashColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          leading: ClipRRect(
+            borderRadius: BorderRadius.circular(26.r),
+            child: SizedBox(
+              width: 52.w,
+              height: 52.w,
+              child: artist.imageUrl != null && artist.imageUrl!.isNotEmpty
+                  ? Image.network(
+                      artist.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: AppColors.surfaceLight,
+                        child: const Icon(
+                          CupertinoIcons.person_fill,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    )
+                  : Container(
+                      color: AppColors.surfaceLight,
+                      child: const Icon(
+                        CupertinoIcons.person_fill,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+            ),
+          ),
+          title: Text(
+            artist.name,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14.5.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: Text(
+            'Artist • Following',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.sp,
+            ),
+          ),
+          trailing: Icon(
+            CupertinoIcons.chevron_right,
+            color: AppColors.textMuted,
+            size: 16.sp,
+          ),
+          onTap: () {
+            Get.toNamed(AppRoutes.artist, arguments: artist);
+          },
+        );
+      }
+
+      for (final artist in controller.featuredArtists.take(4)) {
+        items['featured:${artist.id}'] = ListTile(
+          contentPadding: EdgeInsets.zero,
+          splashColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          leading: ClipRRect(
+            borderRadius: BorderRadius.circular(4.r),
+            child: SizedBox(
+              width: 52.w,
+              height: 52.w,
+              child: artist.imageUrl != null
+                  ? Image.network(
+                      artist.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: AppColors.surfaceLight,
+                        child: const Icon(
+                          CupertinoIcons.person_fill,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    )
+                  : Container(color: AppColors.surfaceLight),
+            ),
+          ),
+          title: Text(
+            '${artist.name} Hits',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14.5.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: Text(
+            'Artist • Official Mix',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.sp,
+            ),
+          ),
+          onTap: () {
+            Get.toNamed(AppRoutes.artist, arguments: artist);
+          },
+        );
+      }
+
+      // Apply user's saved order while keeping pinned items locked at the top
+      // and any newly added items at the end.
+      final defaultKeys = items.keys.toList();
+      final savedOrder = controller.libraryItemOrder;
+      final pinnedSet = controller.pinnedLibraryItems.toSet();
+      final combinedKeys = <String>[
+        for (final key in savedOrder)
+          if (items.containsKey(key)) key,
+        for (final key in defaultKeys)
+          if (!savedOrder.contains(key)) key,
+      ];
+      final orderedKeys = <String>[
+        for (final key in combinedKeys)
+          if (pinnedSet.contains(key)) key,
+        for (final key in combinedKeys)
+          if (!pinnedSet.contains(key)) key,
+      ];
+
+      return ReorderableListView.builder(
+        buildDefaultDragHandles: false,
+        padding: EdgeInsets.only(bottom: 12.h),
+        itemCount: orderedKeys.length,
+        onReorderStart: (_) => HapticFeedback.lightImpact(),
+        onReorder: (oldIndex, newIndex) {
+          HapticFeedback.selectionClick();
+          controller.reorderLibraryItems(oldIndex, newIndex, orderedKeys);
+        },
+        proxyDecorator: (child, index, animation) {
+          return Material(
+            color: const Color(0xFF1E1E1E),
+            elevation: 8,
+            shadowColor: Colors.black.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(10.r),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10.r),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.45),
+                  width: 1,
+                ),
+              ),
+              child: child,
+            ),
+          );
+        },
+        itemBuilder: (context, index) {
+          final key = orderedKeys[index];
+          final isPinned = pinnedSet.contains(key);
+
+          return GestureDetector(
+            key: ValueKey('lib_item_$key'),
+            onLongPress: () {
+              HapticFeedback.mediumImpact();
+              _showLibraryItemPinSheet(context, key, isPinned);
+            },
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 6.h),
+              child: Row(
+                children: [
+                  if (isPinned)
+                    Padding(
+                      padding: EdgeInsets.only(right: 6.w),
+                      child: Icon(
+                        CupertinoIcons.pin_fill,
+                        color: AppColors.primary,
+                        size: 16.sp,
+                      ),
+                    )
+                  else
+                    ReorderableDragStartListener(
+                      index: index,
+                      child: Padding(
+                        padding: EdgeInsets.only(right: 6.w),
+                        child: Icon(
+                          Icons.drag_indicator_rounded,
+                          color: AppColors.textMuted.withValues(alpha: 0.55),
+                          size: 18.sp,
+                        ),
+                      ),
+                    ),
+                  Expanded(child: items[key]!),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    });
+  }
+
+  void _showLibraryItemPinSheet(
+    BuildContext context,
+    String itemKey,
+    bool isPinned,
+  ) {
+    Get.bottomSheet<void>(
+      GlassSurface(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        topOpacity: 0.72,
+        bottomOpacity: 0.88,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 40.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.28),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                  ListTile(
+                    contentPadding: EdgeInsets.symmetric(horizontal: 6.w),
+                    leading: Container(
+                      width: 40.w,
+                      height: 40.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isPinned
+                            ? CupertinoIcons.pin_slash_fill
+                            : CupertinoIcons.pin_fill,
+                        color: AppColors.primary,
+                        size: 19.sp,
+                      ),
+                    ),
+                    title: Text(
+                      isPinned ? 'Unpin from top' : 'Pin to top',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15.5.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      isPinned
+                          ? 'Allow dragging to reorder this item'
+                          : 'Lock this item at the top of Your Library',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.sp,
+                      ),
+                    ),
+                    onTap: () {
+                      Get.back();
+                      HapticFeedback.selectionClick();
+                      controller.togglePinLibraryItem(itemKey);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      isScrollControlled: true,
     );
   }
 
