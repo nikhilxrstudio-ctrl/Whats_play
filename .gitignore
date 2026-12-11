@@ -76,3 +76,5 @@ lib/config/secrets/*.local.dart
 
 # FVM Version Cache (pin file .fvmrc is committed)
 .fvm/
+.vercel
+.env*

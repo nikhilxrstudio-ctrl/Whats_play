@@ -499,10 +499,10 @@ class ProfileView extends StatelessWidget {
                 width: 36.w,
                 height: 36.w,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.14),
+                  color: AppColors.surfaceLight,
                   borderRadius: BorderRadius.circular(6.r),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 18.sp),
+                child: Icon(icon, color: AppColors.textPrimary, size: 18.sp),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -822,18 +822,18 @@ class ProfileView extends StatelessWidget {
                         vertical: 6.h,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.16),
+                        color: AppColors.surfaceLight,
                         borderRadius: BorderRadius.circular(20.r),
                         border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.4),
+                          color: AppColors.cardBorder,
                         ),
                       ),
                       child: Text(
                         genre,
                         style: TextStyle(
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontSize: 12.sp,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     );
@@ -1085,14 +1085,14 @@ class ProfileView extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: activeMode == option.mode
-                                ? AppColors.primary.withValues(alpha: 0.14)
-                                : AppColors.surfaceLight.withValues(alpha: 0.6),
+                                ? AppColors.surfaceHighlight
+                                : AppColors.surface,
                             borderRadius: BorderRadius.circular(14.r),
                             border: Border.all(
                               color: activeMode == option.mode
                                   ? AppColors.primary
                                   : AppColors.cardBorder,
-                              width: activeMode == option.mode ? 1.4 : 1,
+                              width: activeMode == option.mode ? 1.2 : 1,
                             ),
                           ),
                           child: Row(
@@ -1101,14 +1101,13 @@ class ProfileView extends StatelessWidget {
                                 width: 38.w,
                                 height: 38.w,
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary
-                                      .withValues(alpha: 0.16),
+                                  color: AppColors.surfaceLight,
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
                                   option.icon,
-                                  color: AppColors.primary,
-                                  size: 20.sp,
+                                  color: AppColors.textPrimary,
+                                  size: 19.sp,
                                 ),
                               ),
                               SizedBox(width: 12.w),
@@ -1265,14 +1264,14 @@ class ProfileView extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? AppColors.primary.withValues(alpha: 0.16)
+                                      ? AppColors.surfaceHighlight
                                       : AppColors.surface,
                                   borderRadius: BorderRadius.circular(12.r),
                                   border: Border.all(
                                     color: isSelected
                                         ? AppColors.primary
                                         : AppColors.cardBorder,
-                                    width: isSelected ? 1.4 : 1,
+                                    width: isSelected ? 1.2 : 1,
                                   ),
                                 ),
                                 child: Row(
@@ -1300,11 +1299,7 @@ class ProfileView extends StatelessWidget {
                                                   vertical: 2.h,
                                                 ),
                                                 decoration: BoxDecoration(
-                                                  color: isSelected
-                                                      ? AppColors.primary
-                                                      : Colors.white.withValues(
-                                                          alpha: 0.08,
-                                                        ),
+                                                  color: AppColors.surfaceLight,
                                                   borderRadius:
                                                       BorderRadius.circular(
                                                     100.r,
@@ -1313,9 +1308,7 @@ class ProfileView extends StatelessWidget {
                                                 child: Text(
                                                   font.badge,
                                                   style: TextStyle(
-                                                    color: isSelected
-                                                        ? Colors.black
-                                                        : AppColors.textSecondary,
+                                                    color: AppColors.textSecondary,
                                                     fontSize: 10.sp,
                                                     fontWeight: FontWeight.w700,
                                                   ),
@@ -1421,10 +1414,10 @@ class ProfileView extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.14),
+              color: AppColors.surfaceLight,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.primary, size: 20.sp),
+            child: Icon(icon, color: AppColors.textPrimary, size: 19.sp),
           ),
           SizedBox(width: 14.w),
           Expanded(

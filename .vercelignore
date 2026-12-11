@@ -1,0 +1,4 @@
+# Ignore Flutter app & local build artifacts so Vercel CLI only uploads the static website
+/*
+!/docs
+!/vercel.json
