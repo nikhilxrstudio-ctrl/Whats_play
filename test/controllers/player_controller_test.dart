@@ -128,6 +128,56 @@ void main() {
       expect(controller.isRepeat.value, true);
     });
 
+    testWidgets('shuffle plays every track once before repeating and avoids back-to-back repeat across cycles', (tester) async {
+      final mockHandler = MockAudioPlayerHandler();
+      final controller = PlayerController(mockHandler);
+
+      final queue = List<TrackModel>.generate(
+        6,
+        (i) => TrackModel(
+          trackId: 't_$i',
+          title: 'Track $i',
+          artistName: 'Artist $i',
+          albumName: 'Album $i',
+          genre: 'Pop',
+          durationSeconds: 180,
+          audioUrl: 'https://example.com/$i.mp3',
+          musicSource: 'Source',
+          licenseInfo: 'License',
+          isStreamable: true,
+          isDownloadable: false,
+        ),
+      );
+
+      await controller.playTrack(queue[4], queue: queue);
+      controller.toggleShuffle();
+
+      // Cycle 1: starting song + remaining 5 should cover all 6 unique tracks
+      final cycle1 = <String>[controller.currentTrack.value!.trackId];
+      for (int i = 0; i < queue.length - 1; i++) {
+        await controller.playNext();
+        cycle1.add(controller.currentTrack.value!.trackId);
+      }
+      expect(cycle1.toSet().length, queue.length);
+      expect(cycle1.first, 't_4');
+
+      // playPrevious walks back along the shuffled cycle order
+      await controller.playPrevious();
+      expect(controller.currentTrack.value!.trackId, cycle1[cycle1.length - 2]);
+      await controller.playNext();
+      expect(controller.currentTrack.value!.trackId, cycle1.last);
+
+      // Cycle 2: starts with a different song than the last song of cycle 1
+      // and plays all 6 unique tracks again before any repeat.
+      final cycle2 = <String>[];
+      for (int i = 0; i < queue.length; i++) {
+        await controller.playNext();
+        cycle2.add(controller.currentTrack.value!.trackId);
+      }
+      expect(cycle2.first, isNot(cycle1.last));
+      expect(cycle2.toSet().length, queue.length);
+    });
+
     test('toggleLike adds, removes and persists track across restarts', () async {
       final mockHandler = MockAudioPlayerHandler();
       final databaseService = MemoryLocalDatabaseService();

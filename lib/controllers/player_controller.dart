@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' as io;
+import 'dart:math' as math;
 import 'package:audio_service/audio_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -37,6 +38,11 @@ class PlayerController extends GetxController {
   final Rx<Duration> duration = Duration.zero.obs;
   final RxBool isShuffle = false.obs;
   final RxBool isRepeat = false.obs;
+
+  // Shuffle-without-repeat cycle state (Fisher-Yates permutation of playlist indices)
+  final math.Random _random = math.Random();
+  final List<int> _shuffleOrder = <int>[];
+  int _shuffleCursor = 0;
 
   // Liked tracks collection
   final RxSet<String> likedTrackIds = <String>{}.obs;
@@ -413,10 +419,19 @@ class PlayerController extends GetxController {
       playlist.assignAll(queue);
       final idx = playlist.indexWhere((t) => t.trackId == track.trackId);
       currentIndex.value = idx >= 0 ? idx : 0;
+      if (isShuffle.value) {
+        _rebuildShuffleOrder(startWithIndex: currentIndex.value);
+      } else {
+        _shuffleOrder.clear();
+        _shuffleCursor = 0;
+      }
     } else if (playlist.isNotEmpty) {
       final idx = playlist.indexWhere((t) => t.trackId == track.trackId);
       if (idx >= 0) {
         currentIndex.value = idx;
+      }
+      if (isShuffle.value) {
+        _syncShuffleCursorToCurrentIndex();
       }
     }
 
@@ -475,9 +490,7 @@ class PlayerController extends GetxController {
   void _triggerNextTrackPrebuffering() {
     if (playlist.length <= 1) return;
 
-    final nextIdx = isShuffle.value && playlist.length > 1
-        ? (currentIndex.value + 1 + (playlist.length ~/ 2)) % playlist.length
-        : (currentIndex.value + 1) % playlist.length;
+    final nextIdx = _peekNextIndex();
 
     if (nextIdx >= 0 && nextIdx < playlist.length) {
       final nextTrack = playlist[nextIdx];
@@ -552,14 +565,85 @@ class PlayerController extends GetxController {
     await seek(target > Duration.zero ? target : Duration.zero);
   }
 
+  /// Builds a random permutation of all playlist indices so every track plays
+  /// once before any track repeats.
+  void _rebuildShuffleOrder({int? startWithIndex, int? avoidFirstIndex}) {
+    _shuffleOrder.clear();
+    _shuffleCursor = 0;
+    if (playlist.isEmpty) return;
+
+    final indices = List<int>.generate(playlist.length, (i) => i);
+
+    if (startWithIndex != null &&
+        startWithIndex >= 0 &&
+        startWithIndex < playlist.length) {
+      indices.remove(startWithIndex);
+      indices.shuffle(_random);
+      _shuffleOrder
+        ..add(startWithIndex)
+        ..addAll(indices);
+      return;
+    }
+
+    indices.shuffle(_random);
+    if (avoidFirstIndex != null &&
+        indices.length > 1 &&
+        indices.first == avoidFirstIndex) {
+      final swapIdx = 1 + _random.nextInt(indices.length - 1);
+      final tmp = indices[0];
+      indices[0] = indices[swapIdx];
+      indices[swapIdx] = tmp;
+    }
+    _shuffleOrder.addAll(indices);
+  }
+
+  void _syncShuffleCursorToCurrentIndex() {
+    if (_shuffleOrder.length != playlist.length) {
+      _rebuildShuffleOrder(startWithIndex: currentIndex.value);
+      return;
+    }
+    final pos = _shuffleOrder.indexOf(currentIndex.value);
+    if (pos >= 0) {
+      _shuffleCursor = pos;
+    } else {
+      _rebuildShuffleOrder(startWithIndex: currentIndex.value);
+    }
+  }
+
+  int _peekNextIndex() {
+    if (playlist.length <= 1) return 0;
+    if (isShuffle.value) {
+      if (_shuffleOrder.length != playlist.length) {
+        return (currentIndex.value + 1) % playlist.length;
+      }
+      if (_shuffleCursor + 1 < _shuffleOrder.length) {
+        return _shuffleOrder[_shuffleCursor + 1];
+      }
+      // Cycle finished; next track will be chosen from a fresh shuffle.
+      return _shuffleOrder.first;
+    }
+    return (currentIndex.value + 1) % playlist.length;
+  }
+
   /// Plays the next track in the playlist
   Future<void> playNext() async {
     if (playlist.isEmpty) return;
 
     try {
       if (isShuffle.value && playlist.length > 1) {
-        final nextIdx = (currentIndex.value + 1 + (playlist.length ~/ 2)) % playlist.length;
-        currentIndex.value = nextIdx;
+        if (_shuffleOrder.length != playlist.length) {
+          _rebuildShuffleOrder(startWithIndex: currentIndex.value);
+        }
+        if (_shuffleCursor + 1 < _shuffleOrder.length) {
+          _shuffleCursor++;
+        } else {
+          // All songs have been played once — start a new shuffled cycle
+          // without immediately repeating the song that just finished.
+          final lastIndex = currentIndex.value;
+          _rebuildShuffleOrder(avoidFirstIndex: lastIndex);
+          _shuffleCursor = 0;
+        }
+        currentIndex.value = _shuffleOrder[_shuffleCursor];
       } else {
         currentIndex.value = (currentIndex.value + 1) % playlist.length;
       }
@@ -585,7 +669,16 @@ class PlayerController extends GetxController {
         return;
       }
 
-      currentIndex.value = (currentIndex.value - 1 + playlist.length) % playlist.length;
+      if (isShuffle.value &&
+          playlist.length > 1 &&
+          _shuffleOrder.length == playlist.length) {
+        _shuffleCursor =
+            (_shuffleCursor - 1 + _shuffleOrder.length) % _shuffleOrder.length;
+        currentIndex.value = _shuffleOrder[_shuffleCursor];
+      } else {
+        currentIndex.value =
+            (currentIndex.value - 1 + playlist.length) % playlist.length;
+      }
       final prevTrack = playlist[currentIndex.value];
       await playTrack(prevTrack);
     } catch (e) {
@@ -598,6 +691,12 @@ class PlayerController extends GetxController {
 
   void toggleShuffle() {
     isShuffle.toggle();
+    if (isShuffle.value) {
+      _rebuildShuffleOrder(startWithIndex: currentIndex.value);
+    } else {
+      _shuffleOrder.clear();
+      _shuffleCursor = 0;
+    }
   }
 
   void toggleRepeat() {

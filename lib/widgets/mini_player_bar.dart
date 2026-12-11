@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -134,48 +135,71 @@ class _MiniPlayerBarState extends State<MiniPlayerBar>
       final contentOpacity =
           (1.0 - (_dragOffset.abs() / 180.0)).clamp(0.4, 1.0);
 
-      // Smooth, fully opaque color gradient from artwork color into deep dark Spotify surface
-      // Eliminates muddy transparency artifacts and banding
-      const baseDark = Color(0xFF1E1E1E);
-      final c0 = Color.lerp(baseDark, _artworkColor, 0.72)!;
-      final c1 = Color.lerp(baseDark, _artworkColor, 0.44)!;
-      final c2 = Color.lerp(baseDark, _artworkColor, 0.22)!;
-      final c3 = Color.lerp(baseDark, _artworkColor, 0.08)!;
-      final c4 = baseDark;
+      // Translucent frosted-glass artwork gradient that fills left-to-right
+      // dynamically with the song's playback progress.
+      const baseDark = Color(0xFF141414);
+      final c0 = Color.lerp(baseDark, _artworkColor, 0.78)!.withValues(alpha: 0.68);
+      final c1 = Color.lerp(baseDark, _artworkColor, 0.52)!.withValues(alpha: 0.56);
+      final c2 = Color.lerp(baseDark, _artworkColor, 0.30)!.withValues(alpha: 0.40);
+      final c3 = Color.lerp(baseDark, _artworkColor, 0.14)!.withValues(alpha: 0.18);
 
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOut,
-        margin: EdgeInsets.zero,
-        decoration: BoxDecoration(
-          color: baseDark,
-          // Internal color gradient: rich artwork color on the left, smoothly diffusing into dark on the right
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [c0, c1, c2, c3, c4],
-            stops: const [0.0, 0.25, 0.50, 0.78, 1.0],
-          ),
-          boxShadow: [
-            // Upward drop shadow over scrolling content
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 8.r,
-              offset: Offset(0, -2.h),
+      return ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+          child: Container(
+            margin: EdgeInsets.zero,
+            decoration: BoxDecoration(
+              color: AppColors.bottomBar.withValues(alpha: 0.42),
+              border: Border(
+                top: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  width: 0.8,
+                ),
+              ),
+              boxShadow: [
+                // Subtle upward drop shadow over scrolling content
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  blurRadius: 8.r,
+                  offset: Offset(0, -2.h),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: ClipRect(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => Get.toNamed(AppRoutes.player),
-            onHorizontalDragStart: _onHorizontalDragStart,
-            onHorizontalDragUpdate: _onHorizontalDragUpdate,
-            onHorizontalDragEnd: (details) =>
-                _onHorizontalDragEnd(details, controller),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            child: Stack(
               children: [
+                // Progress-driven artwork gradient fill (0% -> 100%)
+                if (progress > 0.0)
+                  Positioned.fill(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: progress,
+                        heightFactor: 1.0,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 350),
+                          curve: Curves.easeOut,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [c0, c1, c2, c3],
+                              stops: const [0.0, 0.35, 0.72, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Get.toNamed(AppRoutes.player),
+                  onHorizontalDragStart: _onHorizontalDragStart,
+                  onHorizontalDragUpdate: _onHorizontalDragUpdate,
+                  onHorizontalDragEnd: (details) =>
+                      _onHorizontalDragEnd(details, controller),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                 Padding(
                   padding:
                       EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
@@ -350,8 +374,11 @@ class _MiniPlayerBarState extends State<MiniPlayerBar>
                   minHeight: 2.h,
                   valueColor:
                       const AlwaysStoppedAnimation<Color>(AppColors.primary),
-                  backgroundColor: const Color(0xFF383838),
+                  backgroundColor: Colors.white.withValues(alpha: 0.12),
                 ),
+              ],
+            ),
+          ),
               ],
             ),
           ),

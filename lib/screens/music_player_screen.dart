@@ -11,6 +11,7 @@ import '../models/track_model.dart';
 import '../services/lyrics_service.dart';
 import '../utils/artwork_color_extractor.dart';
 import '../widgets/add_to_collection_sheet.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/spotify_back_button.dart';
 
 class MusicPlayerScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
 
   late PageController _artworkPageController;
   late final ScrollController _scrollController;
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
   final LyricsService _lyricsService = LyricsService();
   String? _currentLyrics;
   bool _isLoadingLyrics = false;
@@ -40,7 +42,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController();
+    _scrollController = ScrollController()..addListener(_handleScroll);
     if (Get.isRegistered<PlayerController>()) {
       final playerCtrl = Get.find<PlayerController>();
       if (Get.arguments is TrackModel) {
@@ -213,12 +215,22 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
     _syncPageToCurrentTrack();
   }
 
+  void _handleScroll() {
+    if (!_scrollController.hasClients) return;
+    final t = (_scrollController.offset / 48.0).clamp(0.0, 1.0);
+    if ((_scrollProgress.value - t).abs() > 0.01) {
+      _scrollProgress.value = t;
+    }
+  }
+
   @override
   void dispose() {
     _swipeTimer?.cancel();
     _trackWorker?.dispose();
     _artworkPageController.dispose();
+    _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
+    _scrollProgress.dispose();
     super.dispose();
   }
 
@@ -269,9 +281,26 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
         ),
         child: Scaffold(
           backgroundColor: Colors.transparent,
+          extendBodyBehindAppBar: true,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
             elevation: 0,
+            flexibleSpace: ValueListenableBuilder<double>(
+              valueListenable: _scrollProgress,
+              builder: (context, t, _) {
+                if (t <= 0.0) return const SizedBox.shrink();
+                return GlassSurface(
+                  isTopBar: true,
+                  blurSigma: 16.0 * t,
+                  topOpacity: 0.34 * t,
+                  bottomOpacity: 0.54 * t,
+                  tintColor: Color.lerp(AppColors.bottomBar, _artworkColor, 0.22)!,
+                  child: const SizedBox.expand(),
+                );
+              },
+            ),
             leading: const SpotifyBackButton(),
             centerTitle: true,
             title: Column(
@@ -279,7 +308,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 Text(
                   'PLAYING FROM CATALOGUE',
                   style: TextStyle(
-                    color: AppColors.textMuted,
+                    color: Colors.white.withValues(alpha: 0.72),
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.2,
@@ -325,13 +354,15 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               );
             }
 
+            final topInset = MediaQuery.paddingOf(context).top + kToolbarHeight;
             return SafeArea(
+              top: false,
               child: SingleChildScrollView(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(
                   parent: ClampingScrollPhysics(),
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                padding: EdgeInsets.fromLTRB(24.w, topInset, 24.w, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
