@@ -553,6 +553,217 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
     );
   }
 
+  List<Widget> _buildPinnedHomeTiles(List<String> pinnedKeys) {
+    final tiles = <Widget>[];
+    for (final key in pinnedKeys) {
+      if (key == 'liked') {
+        tiles.add(
+          _buildCompactPinnedTile(
+            label: 'Liked Songs',
+            leading: Container(
+              width: 48.w,
+              height: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF450AF5), Color(0xFFC4EFD9)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Icon(
+                CupertinoIcons.heart_fill,
+                color: Colors.white,
+                size: 20.sp,
+              ),
+            ),
+            onTap: () => Get.to(
+              () => const LikedSongsScreen(),
+              transition: Transition.cupertino,
+            ),
+          ),
+        );
+      } else if (key == 'downloaded') {
+        tiles.add(
+          _buildCompactPinnedTile(
+            label: 'Downloads',
+            leading: Container(
+              width: 48.w,
+              height: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF009688), Color(0xFF1DB954)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Icon(
+                CupertinoIcons.arrow_down_circle_fill,
+                color: Colors.white,
+                size: 20.sp,
+              ),
+            ),
+            onTap: () => controller.openDownloadedLibrary(),
+          ),
+        );
+      } else if (key == 'history') {
+        tiles.add(
+          _buildCompactPinnedTile(
+            label: 'History',
+            leading: Container(
+              width: 48.w,
+              height: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF1E88E5), Color(0xFF42A5F5)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Icon(
+                CupertinoIcons.clock_fill,
+                color: Colors.white,
+                size: 20.sp,
+              ),
+            ),
+            onTap: () {
+              controller.selectLibraryFilter('History');
+              controller.changeTab(2);
+            },
+          ),
+        );
+      } else if (key.startsWith('custom:')) {
+        final plId = key.substring('custom:'.length);
+        final pl = controller.customPlaylists.firstWhereOrNull((p) => p.id == plId);
+        if (pl != null) {
+          tiles.add(
+            _buildCompactPinnedTile(
+              label: pl.name,
+              leading: Container(
+                width: 48.w,
+                height: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: PlaylistIconHelper.getGradient(pl.iconKey),
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Icon(
+                  PlaylistIconHelper.getIcon(pl.iconKey),
+                  color: Colors.white,
+                  size: 20.sp,
+                ),
+              ),
+              onTap: () {
+                controller.openCustomPlaylist(pl);
+                controller.changeTab(2);
+              },
+            ),
+          );
+        }
+      } else if (key.startsWith('artist:') || key.startsWith('featured:')) {
+        final isFeatured = key.startsWith('featured:');
+        final artistId = key.substring(isFeatured ? 'featured:'.length : 'artist:'.length);
+        final artist = (isFeatured
+                ? controller.featuredArtists
+                : controller.followedArtists)
+            .firstWhereOrNull((a) => a.id == artistId);
+        if (artist != null) {
+          tiles.add(
+            _buildCompactPinnedTile(
+              label: isFeatured ? '${artist.name} Hits' : artist.name,
+              leading: SizedBox(
+                width: 48.w,
+                height: double.infinity,
+                child: artist.imageUrl != null && artist.imageUrl!.isNotEmpty
+                    ? Image.network(
+                        artist.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          color: AppColors.surfaceLight,
+                          child: Icon(
+                            CupertinoIcons.person_fill,
+                            color: AppColors.textMuted,
+                            size: 20.sp,
+                          ),
+                        ),
+                      )
+                    : Container(
+                        color: AppColors.surfaceLight,
+                        child: Icon(
+                          CupertinoIcons.person_fill,
+                          color: AppColors.textMuted,
+                          size: 20.sp,
+                        ),
+                      ),
+              ),
+              onTap: () => Get.toNamed(AppRoutes.artist, arguments: artist),
+            ),
+          );
+        }
+      }
+    }
+    return tiles;
+  }
+
+  Widget _buildCompactPinnedTile({
+    required String label,
+    required Widget leading,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6.r),
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(6.r),
+            border: Border.all(
+              color: AppColors.cardBorder,
+              width: 0.8,
+            ),
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.horizontal(
+                  left: Radius.circular(5.r),
+                ),
+                child: leading,
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(right: 6.w),
+                child: Icon(
+                  CupertinoIcons.pin_fill,
+                  color: AppColors.primary,
+                  size: 11.sp,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Tab 0: Home Music Catalogue View
   /// Tab 0: Home Music Catalogue View (Full Page Scrolling with Sticky Category Bar)
   Widget _buildHomeView(BuildContext context) {
@@ -577,22 +788,28 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
               if (controller.selectedCategory.value != 'All') {
                 return const SliverToBoxAdapter(child: SizedBox.shrink());
               }
+              final pinnedKeys = controller.pinnedLibraryItems.toList();
+              final pinnedTiles = _buildPinnedHomeTiles(pinnedKeys);
+              final likedIsPinned = pinnedKeys.contains('liked');
               return SliverToBoxAdapter(
                 child: SpotifyArtistSelector(
                   artists: controller.featuredArtists,
                   selectedArtist: controller.selectedArtist.value,
                   favoriteCategories: controller.userOnboardingGenres,
                   selectedCategory: controller.selectedCategory.value,
+                  pinnedTiles: pinnedTiles,
                   onArtistSelected: (artist) {
                     Get.toNamed(AppRoutes.artist, arguments: artist);
                   },
                   onCategorySelected: (category) {
                     controller.selectCategory(category);
                   },
-                  onLikedSongsSelected: () => Get.to(
-                    () => const LikedSongsScreen(),
-                    transition: Transition.cupertino,
-                  ),
+                  onLikedSongsSelected: likedIsPinned
+                      ? null
+                      : () => Get.to(
+                            () => const LikedSongsScreen(),
+                            transition: Transition.cupertino,
+                          ),
                 ),
               );
             }),

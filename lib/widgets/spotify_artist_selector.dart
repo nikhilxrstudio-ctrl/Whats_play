@@ -12,6 +12,7 @@ class SpotifyArtistSelector extends StatelessWidget {
   final List<String> favoriteCategories;
   final ValueChanged<String>? onCategorySelected;
   final String? selectedCategory;
+  final List<Widget> pinnedTiles;
 
   const SpotifyArtistSelector({
     super.key,
@@ -22,6 +23,7 @@ class SpotifyArtistSelector extends StatelessWidget {
     this.favoriteCategories = const [],
     this.onCategorySelected,
     this.selectedCategory,
+    this.pinnedTiles = const [],
   });
 
   @override
@@ -86,15 +88,23 @@ class SpotifyArtistSelector extends StatelessWidget {
                 crossAxisSpacing: 6.h,
                 mainAxisExtent: 168.w,
               ),
-              itemCount: (onLikedSongsSelected != null ? 1 : 0) +
+              itemCount: pinnedTiles.length +
+                  (onLikedSongsSelected != null ? 1 : 0) +
                   favoriteCategories.length +
                   artists.length,
               itemBuilder: (context, index) {
-                if (index == 0 && onLikedSongsSelected != null) {
+                if (index < pinnedTiles.length) {
+                  return pinnedTiles[index];
+                }
+
+                final offsetAfterPins = index - pinnedTiles.length;
+                if (offsetAfterPins == 0 && onLikedSongsSelected != null) {
                   return _buildLikedSongsTile();
                 }
 
-                final catIndex = onLikedSongsSelected != null ? index - 1 : index;
+                final catIndex = onLikedSongsSelected != null
+                    ? offsetAfterPins - 1
+                    : offsetAfterPins;
                 if (catIndex < favoriteCategories.length) {
                   return _buildCategoryTile(favoriteCategories[catIndex]);
                 }
