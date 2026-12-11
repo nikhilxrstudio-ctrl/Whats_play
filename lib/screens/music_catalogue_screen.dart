@@ -19,6 +19,7 @@ import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/blend_service.dart';
 import '../services/notification_service.dart';
+import '../services/song_recognition_service.dart';
 import '../widgets/category_selector_bar.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
@@ -79,10 +80,34 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
       }
     });
 
-    // Check notification permission and in-app updates when landing in Dashboard
+    // Check notification permission, Quick Settings tile intent, and in-app updates when landing in Dashboard
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
+      const deviceChannel = MethodChannel('com.whatsplay.music.app/device_actions');
+      deviceChannel.setMethodCallHandler((call) async {
+        if (call.method == 'onIdentifySongIntent' && mounted) {
+          SongRecognitionSheet.show(context);
+        } else if (call.method == 'onSpeechPartial') {
+          final text = (call.arguments as String?)?.trim() ?? '';
+          if (text.isNotEmpty) {
+            SongRecognitionService.onPartialText?.call(text);
+          }
+        } else if (call.method == 'onSpeechRms') {
+          final level = (call.arguments as num?)?.toDouble() ?? 0.0;
+          SongRecognitionService.onRmsLevel?.call(level);
+        }
+      });
+
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _notifPromptTimer = Timer(const Duration(milliseconds: 1000), () async {
+          if (!mounted) return;
+          try {
+            final pendingIdentify =
+                await deviceChannel.invokeMethod<bool>('consumePendingIdentifyIntent');
+            if ((pendingIdentify ?? false) && mounted) {
+              await SongRecognitionSheet.show(context);
+              return;
+            }
+          } catch (_) {}
           if (!mounted) return;
           if (Get.isRegistered<NotificationService>()) {
             await NotificationService.to.checkAndPromptInDashboard(context);

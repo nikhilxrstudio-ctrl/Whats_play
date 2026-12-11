@@ -85,6 +85,18 @@
             </intent-filter>
         </receiver>
 
+        <!-- Android Quick Settings Tile: Identify Playing Song ("Find Song") -->
+        <service
+            android:name=".IdentifySongTileService"
+            android:label="Find Song"
+            android:icon="@drawable/ic_notification"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- Notification icon references to guarantee inclusion in resources.arsc -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

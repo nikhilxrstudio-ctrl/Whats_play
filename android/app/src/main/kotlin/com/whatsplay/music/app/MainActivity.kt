@@ -5,12 +5,19 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.media.AudioRecord
 import android.media.MediaRecorder
+import java.io.ByteArrayOutputStream
+import kotlin.math.sqrt
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -24,6 +31,7 @@ class MainActivity : AudioServiceActivity() {
         private const val DEVICE_ACTIONS_CHANNEL = "com.whatsplay.music.app/device_actions"
         private const val DOWNLOAD_PERMISSION_REQUEST_CODE = 4201
         private const val MIC_PERMISSION_REQUEST_CODE = 4202
+        private const val SYSTEM_SPEECH_REQUEST_CODE = 4203
         private const val PREFS_NAME = "whatsplay_permissions"
         private const val KEY_DOWNLOAD_PERMISSION_ASKED = "download_permission_asked"
         private const val KEY_MIC_PERMISSION_ASKED = "mic_permission_asked"
@@ -33,15 +41,54 @@ class MainActivity : AudioServiceActivity() {
     private var pendingMicPermissionResult: MethodChannel.Result? = null
     private var activeRecorder: MediaRecorder? = null
     private var stopRecorderRunnable: Runnable? = null
+    @Volatile
+    private var isPcmRecordingCancelled: Boolean = false
+    private var activeAudioRecord: AudioRecord? = null
+    private var activeSpeechRecognizer: SpeechRecognizer? = null
+    private var pendingSpeechResult: MethodChannel.Result? = null
+    private var pendingSystemSpeechResult: MethodChannel.Result? = null
+    private var pendingIdentifySongIntent: Boolean = false
+    private var deviceActionsChannel: MethodChannel? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (isIdentifySongIntent(intent)) {
+            pendingIdentifySongIntent = true
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (isIdentifySongIntent(intent)) {
+            val channel = deviceActionsChannel
+            if (channel != null) {
+                mainHandler.post {
+                    channel.invokeMethod("onIdentifySongIntent", null)
+                }
+            } else {
+                pendingIdentifySongIntent = true
+            }
+        }
+    }
+
+    private fun isIdentifySongIntent(intent: Intent?): Boolean {
+        if (intent == null) return false
+        return intent.action == IdentifySongTileService.ACTION_IDENTIFY_SONG ||
+            intent.getStringExtra(IdentifySongTileService.EXTRA_ACTION) ==
+            IdentifySongTileService.EXTRA_VALUE_IDENTIFY_SONG
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        MethodChannel(
+        val channel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             DEVICE_ACTIONS_CHANNEL,
-        ).setMethodCallHandler { call, result ->
+        )
+        deviceActionsChannel = channel
+        channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "getAppInfo" -> {
                     result.success(readInstalledAppInfo())
@@ -122,6 +169,43 @@ class MainActivity : AudioServiceActivity() {
                 "cancelAudioRecording" -> {
                     stopAndReleaseRecorder()
                     result.success(true)
+                }
+
+                "recordPcmSnippet" -> {
+                    val durationMs = (call.argument<Int>("durationMs") ?: 6000).coerceIn(3000, 10000)
+                    recordPcmSnippet(durationMs, result)
+                }
+
+                "cancelPcmRecording" -> {
+                    isPcmRecordingCancelled = true
+                    try {
+                        activeAudioRecord?.stop()
+                    } catch (_: Exception) {
+                    }
+                    result.success(true)
+                }
+
+                "listenSpeechText" -> {
+                    val lang = call.argument<String>("languageCode")?.trim().orEmpty()
+                        .ifEmpty { "en-IN" }
+                    startSpeechRecognition(lang, result)
+                }
+
+                "listenViaSystemDialog" -> {
+                    val lang = call.argument<String>("languageCode")?.trim().orEmpty()
+                        .ifEmpty { "en-IN" }
+                    launchSystemSpeechDialog(lang, result)
+                }
+
+                "cancelSpeechListening" -> {
+                    stopAndReleaseSpeechRecognizer()
+                    result.success(true)
+                }
+
+                "consumePendingIdentifyIntent" -> {
+                    val value = pendingIdentifySongIntent
+                    pendingIdentifySongIntent = false
+                    result.success(value)
                 }
 
                 else -> result.notImplemented()
@@ -337,9 +421,301 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
+    private fun recordPcmSnippet(durationMs: Int, result: MethodChannel.Result) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            result.error("PERMISSION_DENIED", "Microphone permission not granted", null)
+            return
+        }
+        isPcmRecordingCancelled = false
+        Thread {
+            val sampleRate = 16000
+            val channelConfig = AudioFormat.CHANNEL_IN_MONO
+            val audioFormat = AudioFormat.ENCODING_PCM_16BIT
+            val minBuf = AudioRecord.getMinBufferSize(sampleRate, channelConfig, audioFormat)
+            if (minBuf <= 0) {
+                mainHandler.post {
+                    result.error("AUDIO_INIT_FAILED", "Invalid AudioRecord buffer size", null)
+                }
+                return@Thread
+            }
+            val bufferSize = maxOf(minBuf * 2, sampleRate)
+            var recorder: AudioRecord? = null
+            try {
+                recorder = AudioRecord(
+                    MediaRecorder.AudioSource.MIC,
+                    sampleRate,
+                    channelConfig,
+                    audioFormat,
+                    bufferSize,
+                )
+                if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+                    recorder.release()
+                    mainHandler.post {
+                        result.error("AUDIO_INIT_FAILED", "Microphone could not initialize", null)
+                    }
+                    return@Thread
+                }
+                activeAudioRecord = recorder
+                recorder.startRecording()
+
+                val output = ByteArrayOutputStream()
+                val readBuf = ByteArray(2048)
+                val targetBytes = (sampleRate * 2L * durationMs) / 1000L
+                val startTime = System.currentTimeMillis()
+                var lastRmsTime = 0L
+
+                while (!isPcmRecordingCancelled &&
+                    output.size() < targetBytes &&
+                    (System.currentTimeMillis() - startTime) < (durationMs + 2000L)
+                ) {
+                    val read = recorder.read(readBuf, 0, readBuf.size)
+                    if (read > 0) {
+                        output.write(readBuf, 0, read)
+                        val now = System.currentTimeMillis()
+                        if (now - lastRmsTime >= 90L) {
+                            lastRmsTime = now
+                            var sumSq = 0.0
+                            val sampleCount = read / 2
+                            var i = 0
+                            while (i + 1 < read) {
+                                val lo = readBuf[i].toInt() and 0xFF
+                                val hi = readBuf[i + 1].toInt()
+                                val sample = (hi shl 8) or lo
+                                sumSq += (sample * sample).toDouble()
+                                i += 2
+                            }
+                            if (sampleCount > 0) {
+                                val rms = sqrt(sumSq / sampleCount) / 32768.0
+                                val normalized = (rms * 5.0).coerceIn(0.0, 1.0)
+                                mainHandler.post {
+                                    deviceActionsChannel?.invokeMethod("onSpeechRms", normalized)
+                                }
+                            }
+                        }
+                    } else if (read < 0) {
+                        break
+                    }
+                }
+
+                try {
+                    recorder.stop()
+                } catch (_: Exception) {
+                }
+                recorder.release()
+                activeAudioRecord = null
+
+                val bytes = output.toByteArray()
+                val cancelled = isPcmRecordingCancelled
+                mainHandler.post {
+                    if (cancelled) {
+                        result.error("CANCELLED", "Listening cancelled", null)
+                    } else if (bytes.size >= sampleRate * 2) {
+                        result.success(bytes)
+                    } else {
+                        result.error("EMPTY_RECORDING", "Not enough audio captured. Please try again.", null)
+                    }
+                }
+            } catch (e: Exception) {
+                try {
+                    recorder?.stop()
+                } catch (_: Exception) {
+                }
+                try {
+                    recorder?.release()
+                } catch (_: Exception) {
+                }
+                activeAudioRecord = null
+                mainHandler.post {
+                    result.error("RECORD_FAILED", e.message ?: "Failed to capture audio", null)
+                }
+            }
+        }.start()
+    }
+
     override fun onDestroy() {
+        isPcmRecordingCancelled = true
+        try {
+            activeAudioRecord?.stop()
+        } catch (_: Exception) {
+        }
         stopAndReleaseRecorder()
+        stopAndReleaseSpeechRecognizer()
         super.onDestroy()
+    }
+
+    private fun launchSystemSpeechDialog(languageCode: String, result: MethodChannel.Result) {
+        if (pendingSystemSpeechResult != null) {
+            result.error("ALREADY_LISTENING", "Voice dialog already open", null)
+            return
+        }
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageCode)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageCode)
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Sing, play vocals, or say song name...")
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+        }
+        try {
+            pendingSystemSpeechResult = result
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, SYSTEM_SPEECH_REQUEST_CODE)
+        } catch (e: ActivityNotFoundException) {
+            pendingSystemSpeechResult = null
+            result.error("UNAVAILABLE", "Google Voice Search is not available on this device", null)
+        } catch (e: Exception) {
+            pendingSystemSpeechResult = null
+            result.error("START_FAILED", e.message ?: "Unable to open voice search", null)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == SYSTEM_SPEECH_REQUEST_CODE) {
+            val cb = pendingSystemSpeechResult
+            pendingSystemSpeechResult = null
+            if (cb != null) {
+                if (resultCode == android.app.Activity.RESULT_OK && data != null) {
+                    val matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                        ?.map { it.trim() }
+                        ?.filter { it.isNotEmpty() }
+                        ?.distinct()
+                        .orEmpty()
+                    if (matches.isNotEmpty()) {
+                        cb.success(matches.joinToString("|||"))
+                    } else {
+                        cb.error("NO_MATCH", "No lyrics or song name heard. Please try again.", null)
+                    }
+                } else {
+                    cb.error("CANCELLED", "Listening cancelled.", null)
+                }
+            }
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    private fun startSpeechRecognition(languageCode: String, result: MethodChannel.Result) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            result.error("PERMISSION_DENIED", "Microphone permission not granted", null)
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            result.error("UNAVAILABLE", "Speech recognition is not available on this device", null)
+            return
+        }
+        mainHandler.post {
+            stopAndReleaseSpeechRecognizer(cancelFirst = true)
+            pendingSpeechResult = result
+            var lastPartialText = ""
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+            activeSpeechRecognizer = recognizer
+            recognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: android.os.Bundle?) {}
+                override fun onBeginningOfSpeech() {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
+
+                override fun onRmsChanged(rmsdB: Float) {
+                    val normalized = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
+                    deviceActionsChannel?.invokeMethod("onSpeechRms", normalized.toDouble())
+                }
+
+                override fun onPartialResults(partialResults: android.os.Bundle?) {
+                    val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    val partial = matches?.firstOrNull()?.trim().orEmpty()
+                    if (partial.isNotEmpty()) {
+                        lastPartialText = partial
+                        deviceActionsChannel?.invokeMethod("onSpeechPartial", partial)
+                    }
+                }
+
+                override fun onError(error: Int) {
+                    val cb = pendingSpeechResult
+                    pendingSpeechResult = null
+                    stopAndReleaseSpeechRecognizer(cancelFirst = false)
+                    if (lastPartialText.isNotEmpty() &&
+                        (error == SpeechRecognizer.ERROR_NO_MATCH ||
+                            error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+                    ) {
+                        cb?.success(lastPartialText)
+                        return
+                    }
+                    cb?.error("SPEECH_ERROR_$error", speechErrorMessage(error), null)
+                }
+
+                override fun onResults(results: android.os.Bundle?) {
+                    val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.map { it.trim() }
+                        ?.filter { it.isNotEmpty() }
+                        ?.distinct()
+                        .orEmpty()
+                    val cb = pendingSpeechResult
+                    pendingSpeechResult = null
+                    stopAndReleaseSpeechRecognizer(cancelFirst = false)
+                    if (matches.isNotEmpty()) {
+                        cb?.success(matches.joinToString("|||"))
+                    } else if (lastPartialText.isNotEmpty()) {
+                        cb?.success(lastPartialText)
+                    } else {
+                        cb?.error("NO_MATCH", "No speech or lyrics heard", null)
+                    }
+                }
+            })
+
+            val speechIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+                )
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageCode)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageCode)
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 5000L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3500L)
+            }
+            try {
+                recognizer.startListening(speechIntent)
+            } catch (e: Exception) {
+                val cb = pendingSpeechResult
+                pendingSpeechResult = null
+                stopAndReleaseSpeechRecognizer()
+                cb?.error("START_FAILED", e.message ?: "Could not start listening", null)
+            }
+        }
+    }
+
+    private fun speechErrorMessage(code: Int): String = when (code) {
+        SpeechRecognizer.ERROR_AUDIO -> "Audio recording error"
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+            "Network error. Please check your internet connection."
+        SpeechRecognizer.ERROR_NO_MATCH ->
+            "No lyrics or song name heard. Try singing or speaking closer to the mic."
+        SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+            "No speech detected. Try again closer to the music."
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
+            "Microphone permission denied."
+        else -> "Could not hear clearly. Please try again."
+    }
+
+    private fun stopAndReleaseSpeechRecognizer(cancelFirst: Boolean = true) {
+        val rec = activeSpeechRecognizer
+        activeSpeechRecognizer = null
+        if (rec != null) {
+            if (cancelFirst) {
+                try {
+                    rec.cancel()
+                } catch (_: Exception) {
+                }
+            }
+            try {
+                rec.destroy()
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun tryStartActivity(intent: Intent): Boolean {
