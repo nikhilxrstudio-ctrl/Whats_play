@@ -260,25 +260,75 @@ extension _SearchTabView on _MusicCatalogueScreenState {
                   key: const ValueKey('search_browse_all'),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Browse all',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          'Browse all',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (Get.isRegistered<MusicLanguageService>())
+                          Obx(() {
+                            final summary =
+                                MusicLanguageService.to.displaySummary;
+                            return GestureDetector(
+                              onTap: () => controller.changeTab(3),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 4.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceLight,
+                                  borderRadius: BorderRadius.circular(16.r),
+                                  border: Border.all(
+                                    color: AppColors.cardBorder,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.language_rounded,
+                                      size: 13.sp,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    Text(
+                                      summary,
+                                      style: TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 11.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                      ],
                     ),
                     SizedBox(height: 10.h),
                     Expanded(
-                      child: GridView.count(
-                        controller: _searchBrowseScrollController,
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 10.w,
-                        mainAxisSpacing: 10.h,
-                        childAspectRatio: 1.75,
-                        children: [
+                      child: Builder(
+                        builder: (innerContext) => GridView.count(
+                          controller: _searchBrowseScrollController,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: EdgeInsets.only(
+                            bottom: 16.h +
+                                MediaQuery.paddingOf(innerContext).bottom,
+                          ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 10.w,
+                          mainAxisSpacing: 10.h,
+                          childAspectRatio: 1.75,
+                          children: [
                           _buildBrowseCard(
                             title: 'Punjabi',
                             color: const Color(0xFFBA5D07),
@@ -335,7 +385,92 @@ extension _SearchTabView on _MusicCatalogueScreenState {
                             imageUrl:
                                 'https://c.saavncdn.com/artists/Sidhu_Moose_Wala_004_20250617183705_500x500.jpg',
                           ),
-                        ],
+                          _buildBrowseCard(
+                            title: 'Lo-Fi & Chill',
+                            color: const Color(0xFF477D95),
+                            query: 'Lofi Hindi',
+                            imageUrl:
+                                'https://c.saavncdn.com/484/Lofi-Lovee-Hindi-2024-20240416123103-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Party',
+                            color: const Color(0xFFDC148C),
+                            query: 'Party Hindi',
+                            imageUrl:
+                                'https://c.saavncdn.com/562/Nach-Party-Hindi-2026-20261116192528-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Devotional',
+                            color: const Color(0xFFD86C00),
+                            query: 'Bhajan Hindi',
+                            imageUrl:
+                                'https://c.saavncdn.com/602/Bholenath-Sahara-Shiv-Bhajan-Hindi-2026-20260606182320-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Sad Songs',
+                            color: const Color(0xFF503750),
+                            query: 'Sad Hindi',
+                            imageUrl:
+                                'https://c.saavncdn.com/056/Sathi-Ghar-Jakar-Mat-Kahana-Desh-Bhakti-Dard-Bhara-Geet-Hindi-2023-20230929101011-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Workout',
+                            color: const Color(0xFF777777),
+                            query: 'Workout Punjabi',
+                            imageUrl:
+                                'https://c.saavncdn.com/407/Hanuman-Chalisa-Gym-Workout-Hindi-2026-20260127105003-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: '90s Retro',
+                            color: const Color(0xFF8C1932),
+                            query: '90s Bollywood',
+                            imageUrl:
+                                'https://c.saavncdn.com/629/Raja-Hindustani-Hindi-1996-20240408213804-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Ghazals',
+                            color: const Color(0xFF4B6B3C),
+                            query: 'Ghazal',
+                            imageUrl:
+                                'https://c.saavncdn.com/845/Geet-Ghazal-Collection-Hindi-2020-20250820204803-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Sufi',
+                            color: const Color(0xFF1E3264),
+                            query: 'Sufi Hindi',
+                            imageUrl:
+                                'https://c.saavncdn.com/875/World-Sufi-Spirit-Festival-Kavita-Seth-Hindi-2015-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Tamil',
+                            color: const Color(0xFF006450),
+                            query: 'Tamil Hits',
+                            imageUrl:
+                                'https://c.saavncdn.com/823/Jailer-2-Tamil-2026-20261114125806-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Telugu',
+                            color: const Color(0xFFAF2896),
+                            query: 'Telugu Hits',
+                            imageUrl:
+                                'https://c.saavncdn.com/514/Idharammayilatho-2013-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Haryanvi',
+                            color: const Color(0xFFB02897),
+                            query: 'Haryanvi Hits',
+                            imageUrl:
+                                'https://c.saavncdn.com/522/Teri-Lat-Lag-Ja-Gi-Haryanvi-2022-20221109120208-500x500.jpg',
+                          ),
+                          _buildBrowseCard(
+                            title: 'Indie',
+                            color: const Color(0xFF056952),
+                            query: 'Indian Indie',
+                            imageUrl:
+                                'https://c.saavncdn.com/492/Trending-Indie-Hits-Hindi-2023-20260513212948-500x500.jpg',
+                          ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

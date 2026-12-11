@@ -18,6 +18,7 @@ import '../routes/app_routes.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/blend_service.dart';
+import '../services/music_language_service.dart';
 import '../services/notification_service.dart';
 import '../services/song_recognition_service.dart';
 import '../widgets/category_selector_bar.dart';

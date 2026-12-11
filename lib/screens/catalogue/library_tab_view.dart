@@ -461,6 +461,39 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
                           ],
                         ),
                       ),
+                      if (Get.isRegistered<MusicLanguageService>())
+                        Obx(() {
+                          final langs = MusicLanguageService.to.selectedLanguages;
+                          if (langs.isEmpty) return const SizedBox.shrink();
+                          return Padding(
+                            padding: EdgeInsets.only(top: 10.h),
+                            child: GestureDetector(
+                              onTap: () => controller.changeTab(3),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.language_rounded,
+                                    size: 14.sp,
+                                    color: AppColors.textMuted,
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Expanded(
+                                    child: Text(
+                                      'Languages: ${MusicLanguageService.to.displaySummary}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 11.5.sp,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
                       SizedBox(height: 16.h),
                     ],
                   ),

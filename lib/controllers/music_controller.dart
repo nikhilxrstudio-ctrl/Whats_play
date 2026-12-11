@@ -12,6 +12,7 @@ import '../models/track_model.dart';
 import '../repositories/music_repository.dart';
 import '../services/analytics_service.dart';
 import '../services/local_database_service.dart';
+import '../services/music_language_service.dart';
 import '../services/onboarding_service.dart';
 
 enum ViewState {
@@ -892,12 +893,26 @@ class MusicController extends GetxController {
         }
       }
 
-      // 3. Determine target categories (e.g. ['Punjabi', 'Hindi'])
+      // 3. Determine target categories (prioritize user's preferred music languages)
       final List<String> targetCategories = [];
+      final preferredLangs = Get.isRegistered<MusicLanguageService>()
+          ? MusicLanguageService.to.selectedLanguages.toList()
+          : const <String>[];
       if (categoryWeights.isNotEmpty) {
         final sorted = categoryWeights.keys.toList()
           ..sort((a, b) => categoryWeights[b]!.compareTo(categoryWeights[a]!));
-        targetCategories.addAll(sorted.take(3));
+        for (final lang in preferredLangs) {
+          if (!targetCategories.contains(lang) && targetCategories.length < 3) {
+            targetCategories.add(lang);
+          }
+        }
+        for (final cat in sorted) {
+          if (!targetCategories.contains(cat) && targetCategories.length < 3) {
+            targetCategories.add(cat);
+          }
+        }
+      } else if (preferredLangs.isNotEmpty) {
+        targetCategories.addAll(preferredLangs.take(3));
       } else {
         // Fallback default: Punjabi and Hindi popular hits
         targetCategories.addAll(['Punjabi', 'Hindi']);

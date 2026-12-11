@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v1.0.21_(1.0.21+22)-blue.svg?style=for-the-badge&logo=git" alt="Release Version" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v1.0.22_(1.0.22+23)-blue.svg?style=for-the-badge&logo=git" alt="Release Version" /></a>
   <a href="https://nikhilxrstudio-ctrl.github.io/Whats_play/?source=GitHub+README&download=1"><img src="https://img.shields.io/badge/Download_APK-WhatsPlay.apk_(31.6_MB)-1DB954?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
   <a href="https://nikhilxrstudio-ctrl.github.io/Whats_play/"><img src="https://img.shields.io/badge/Official_Website-Live-00E5FF?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Live Website" /></a>
 </p>
@@ -38,7 +38,7 @@ Get the latest optimized release APK directly on your Android device:
 
 | Package | Architecture | Size | Download Link |
 | :--- | :--- | :--- | :--- |
-| **WhatsPlay.apk (Latest v1.0.21)** | `arm64-v8a` (99% Modern Android Phones) | **31.6 MB** | [⬇️ **Download WhatsPlay.apk**](https://nikhilxrstudio-ctrl.github.io/Whats_play/?source=GitHub+README&download=1) <br><sub>[Direct Link](https://github.com/nikhilxrstudio-ctrl/Whats_play/raw/main/downloads/WhatsPlay.apk)</sub> |
+| **WhatsPlay.apk (Latest v1.0.22)** | `arm64-v8a` (99% Modern Android Phones) | **35.5 MB** | [⬇️ **Download WhatsPlay.apk**](https://whats-play-web.vercel.app/downloads/WhatsPlay.apk) <br><sub>[Official Website](https://whats-play-web.vercel.app/download/)</sub> |
 | **Official Web Landing Page** | Live Site | N/A | [🌐 **Visit Website**](https://nikhilxrstudio-ctrl.github.io/Whats_play/) |
 | **Changelog & Version History** | All Releases | N/A | [📋 **View CHANGELOG.md**](CHANGELOG.md) |
 

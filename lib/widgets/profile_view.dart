@@ -13,6 +13,7 @@ import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/download_permission_service.dart';
 import '../services/font_service.dart';
+import '../services/music_language_service.dart';
 import '../services/notification_service.dart';
 import '../services/onboarding_service.dart';
 import '../services/theme_service.dart';
@@ -610,6 +611,24 @@ class ProfileView extends StatelessWidget {
               }),
               Divider(height: 1, color: AppColors.cardBorder),
               Obx(() {
+                final langService = Get.isRegistered<MusicLanguageService>()
+                    ? MusicLanguageService.to
+                    : null;
+                final summary = langService?.displaySummary ?? 'Hindi, Punjabi +1';
+                return _buildSettingTile(
+                  icon: Icons.language_rounded,
+                  title: 'Music Languages',
+                  subtitle: '$summary • Shown in Home, Search & Library',
+                  trailing: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: AppColors.textMuted,
+                    size: 13.sp,
+                  ),
+                  onTap: () => _showLanguagePickerSheet(context),
+                );
+              }),
+              Divider(height: 1, color: AppColors.cardBorder),
+              Obx(() {
                 final notifService = Get.isRegistered<NotificationService>()
                     ? NotificationService.to
                     : null;
@@ -1013,6 +1032,160 @@ class ProfileView extends StatelessWidget {
             ),
           ),
         ),
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      isScrollControlled: true,
+    );
+  }
+
+  void _showLanguagePickerSheet(BuildContext context) {
+    final langService = Get.isRegistered<MusicLanguageService>()
+        ? MusicLanguageService.to
+        : Get.put(MusicLanguageService(), permanent: true);
+    final selected = langService.selectedLanguages.toSet();
+
+    Get.bottomSheet<void>(
+      StatefulBuilder(
+        builder: (ctx, setModalState) => GlassSurface(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+          topOpacity: AppColors.isDark ? 0.72 : 0.86,
+          bottomOpacity: AppColors.isDark ? 0.88 : 0.96,
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40.w,
+                        height: 4.h,
+                        decoration: BoxDecoration(
+                          color: AppColors.textMuted.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(2.r),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'Music Languages',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      'Select languages to prioritize in Home, Search & Library.',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5.sp,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Wrap(
+                      spacing: 8.w,
+                      runSpacing: 10.h,
+                      children: MusicLanguageService.availableLanguages.map((opt) {
+                        final isOn = selected.contains(opt.name);
+                        return GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setModalState(() {
+                              if (isOn) {
+                                selected.remove(opt.name);
+                              } else {
+                                selected.add(opt.name);
+                              }
+                            });
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 9.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isOn
+                                  ? AppColors.surfaceHighlight
+                                  : AppColors.surface,
+                              borderRadius: BorderRadius.circular(22.r),
+                              border: Border.all(
+                                color: isOn
+                                    ? AppColors.primary
+                                    : AppColors.cardBorder,
+                                width: isOn ? 1.3 : 1,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '${opt.name} · ${opt.nativeLabel}',
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 12.5.sp,
+                                    fontWeight:
+                                        isOn ? FontWeight.w700 : FontWeight.w500,
+                                  ),
+                                ),
+                                if (isOn) ...[
+                                  SizedBox(width: 6.w),
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AppColors.primary,
+                                    size: 15.sp,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    SizedBox(height: 20.h),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46.h,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          HapticFeedback.mediumImpact();
+                          await langService.saveLanguages(selected.toList());
+                          if (Get.isRegistered<MusicController>()) {
+                            Get.find<MusicController>().loadSuggestions();
+                          }
+                          Get.back();
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.black,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24.r),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          'Save Languages',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       isScrollControlled: true,

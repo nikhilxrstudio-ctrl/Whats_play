@@ -23,6 +23,7 @@ import 'services/auth_service.dart';
 import 'services/blend_service.dart';
 import 'services/deep_link_service.dart';
 import 'services/font_service.dart';
+import 'services/music_language_service.dart';
 import 'services/theme_service.dart';
 import 'services/local_database_service.dart';
 import 'services/notification_service.dart';
@@ -174,6 +175,8 @@ Future<void> main() async {
   Get.put<FontService>(fontService, permanent: true);
   final themeService = await ThemeService().init();
   Get.put<ThemeService>(themeService, permanent: true);
+  final languageService = await MusicLanguageService().init();
+  Get.put<MusicLanguageService>(languageService, permanent: true);
   Get.put<PlayerController>(
     PlayerController(audioHandler, databaseService: databaseService),
     permanent: true,

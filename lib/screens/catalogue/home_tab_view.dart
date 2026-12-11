@@ -525,15 +525,22 @@ extension _HomeTabView on _MusicCatalogueScreenState {
                       ),
                     ),
                     SizedBox(height: 2.h),
-                    Obx(() => Text(
-                          controller.suggestionSubtitle.value,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 11.5.sp,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        )),
+                    Obx(() {
+                      final langSummary =
+                          Get.isRegistered<MusicLanguageService>()
+                              ? MusicLanguageService.to.displaySummary
+                              : '';
+                      final sub = controller.suggestionSubtitle.value;
+                      return Text(
+                        langSummary.isNotEmpty ? '$sub • $langSummary' : sub,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5.sp,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      );
+                    }),
                   ],
                 ),
               ),
