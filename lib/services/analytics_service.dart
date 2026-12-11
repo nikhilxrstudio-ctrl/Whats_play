@@ -12,7 +12,7 @@ class AnalyticsService {
   static final AnalyticsService instance = AnalyticsService._();
 
   FirebaseAnalytics? get _analytics {
-    if (Firebase.apps.isEmpty) return null;
+    if (!kReleaseMode || Firebase.apps.isEmpty) return null;
     return FirebaseAnalytics.instance;
   }
 
@@ -20,6 +20,7 @@ class AnalyticsService {
     String name, {
     Map<String, Object>? parameters,
   }) async {
+    if (!kReleaseMode) return;
     try {
       final analytics = _analytics;
       if (analytics == null) return;

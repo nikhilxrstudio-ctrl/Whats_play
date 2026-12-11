@@ -5,8 +5,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -20,11 +23,17 @@ class MainActivity : AudioServiceActivity() {
     companion object {
         private const val DEVICE_ACTIONS_CHANNEL = "com.whatsplay.music.app/device_actions"
         private const val DOWNLOAD_PERMISSION_REQUEST_CODE = 4201
+        private const val MIC_PERMISSION_REQUEST_CODE = 4202
         private const val PREFS_NAME = "whatsplay_permissions"
         private const val KEY_DOWNLOAD_PERMISSION_ASKED = "download_permission_asked"
+        private const val KEY_MIC_PERMISSION_ASKED = "mic_permission_asked"
     }
 
     private var pendingPermissionResult: MethodChannel.Result? = null
+    private var pendingMicPermissionResult: MethodChannel.Result? = null
+    private var activeRecorder: MediaRecorder? = null
+    private var stopRecorderRunnable: Runnable? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -80,6 +89,39 @@ class MainActivity : AudioServiceActivity() {
                         Uri.parse("package:$packageName"),
                     )
                     result.success(tryStartActivity(settingsIntent))
+                }
+
+                "checkMicPermission" -> {
+                    result.success(checkMicPermissionStatus())
+                }
+
+                "requestMicPermission" -> {
+                    if (pendingMicPermissionResult != null) {
+                        result.error("ALREADY_REQUESTING", "Mic permission request already in progress", null)
+                    } else if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        result.success("granted")
+                    } else {
+                        pendingMicPermissionResult = result
+                        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                            .edit()
+                            .putBoolean(KEY_MIC_PERMISSION_ASKED, true)
+                            .apply()
+                        ActivityCompat.requestPermissions(
+                            this,
+                            arrayOf(Manifest.permission.RECORD_AUDIO),
+                            MIC_PERMISSION_REQUEST_CODE,
+                        )
+                    }
+                }
+
+                "recordAudioSnippet" -> {
+                    val durationMs = (call.argument<Int>("durationMs") ?: 6000).coerceIn(2000, 12000)
+                    recordAudioSnippet(durationMs, result)
+                }
+
+                "cancelAudioRecording" -> {
+                    stopAndReleaseRecorder()
+                    result.success(true)
                 }
 
                 else -> result.notImplemented()
@@ -197,7 +239,107 @@ class MainActivity : AudioServiceActivity() {
             }
             return
         }
+        if (requestCode == MIC_PERMISSION_REQUEST_CODE) {
+            val pending = pendingMicPermissionResult
+            pendingMicPermissionResult = null
+            if (pending != null) {
+                val granted = grantResults.isNotEmpty() &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED
+                if (granted) {
+                    pending.success("granted")
+                } else {
+                    val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(
+                        this,
+                        Manifest.permission.RECORD_AUDIO,
+                    )
+                    pending.success(if (showRationale) "denied" else "permanentlyDenied")
+                }
+            }
+            return
+        }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    private fun checkMicPermissionStatus(): String {
+        val permission = Manifest.permission.RECORD_AUDIO
+        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
+            return "granted"
+        }
+        val askedBefore = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_MIC_PERMISSION_ASKED, false)
+        val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(this, permission)
+        return if (askedBefore && !showRationale) "permanentlyDenied" else "denied"
+    }
+
+    private fun recordAudioSnippet(durationMs: Int, result: MethodChannel.Result) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            result.error("PERMISSION_DENIED", "Microphone permission not granted", null)
+            return
+        }
+        stopAndReleaseRecorder()
+        val outputFile = File(cacheDir, "song_recognize.m4a")
+        if (outputFile.exists()) {
+            outputFile.delete()
+        }
+        try {
+            val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                MediaRecorder(this)
+            } else {
+                @Suppress("DEPRECATION")
+                MediaRecorder()
+            }
+            recorder.apply {
+                setAudioSource(MediaRecorder.AudioSource.MIC)
+                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                setAudioEncodingBitRate(96000)
+                setAudioSamplingRate(44100)
+                setOutputFile(outputFile.absolutePath)
+                prepare()
+                start()
+            }
+            activeRecorder = recorder
+            val runnable = Runnable {
+                try {
+                    stopAndReleaseRecorder()
+                    if (outputFile.exists() && outputFile.length() > 0L) {
+                        result.success(outputFile.absolutePath)
+                    } else {
+                        result.error("EMPTY_RECORDING", "No audio captured", null)
+                    }
+                } catch (e: Exception) {
+                    result.error("STOP_FAILED", e.message ?: "Failed to stop recording", null)
+                }
+            }
+            stopRecorderRunnable = runnable
+            mainHandler.postDelayed(runnable, durationMs.toLong())
+        } catch (e: Exception) {
+            stopAndReleaseRecorder()
+            result.error("RECORD_FAILED", e.message ?: "Unable to start microphone recording", null)
+        }
+    }
+
+    private fun stopAndReleaseRecorder() {
+        stopRecorderRunnable?.let { mainHandler.removeCallbacks(it) }
+        stopRecorderRunnable = null
+        val rec = activeRecorder
+        activeRecorder = null
+        if (rec != null) {
+            try {
+                rec.stop()
+            } catch (_: Exception) {
+            }
+            try {
+                rec.reset()
+                rec.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        stopAndReleaseRecorder()
+        super.onDestroy()
     }
 
     private fun tryStartActivity(intent: Intent): Boolean {

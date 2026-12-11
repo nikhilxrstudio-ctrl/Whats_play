@@ -178,19 +178,25 @@ Future<void> main() async {
 
   final onboardingDone = await OnboardingService().isOnboardingDone();
 
-  final clarityConfig = ClarityConfig(
-    projectId: 'zqv9rn44lx',
-    logLevel: LogLevel.None,
+  final app = WhatsPlayApp(
+    initialRoute: onboardingDone ? AppRoutes.catalogue : AppRoutes.onboarding,
   );
 
-  runApp(
-    ClarityWidget(
-      app: WhatsPlayApp(
-        initialRoute: onboardingDone ? AppRoutes.catalogue : AppRoutes.onboarding,
+  if (kReleaseMode) {
+    final clarityConfig = ClarityConfig(
+      projectId: 'zqv9rn44lx',
+      logLevel: LogLevel.None,
+    );
+
+    runApp(
+      ClarityWidget(
+        app: app,
+        clarityConfig: clarityConfig,
       ),
-      clarityConfig: clarityConfig,
-    ),
-  );
+    );
+  } else {
+    runApp(app);
+  }
 }
 
 class WhatsPlayApp extends StatelessWidget {
