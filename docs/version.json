@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.0.22",
-  "build_number": 23,
-  "version_tag": "v1.0.22+23",
-  "version_name": "WhatsPlay Music 1.0.22(23)",
+  "latest_version": "1.0.23",
+  "build_number": 24,
+  "version_tag": "v1.0.23+24",
+  "version_name": "WhatsPlay Music 1.0.23(24)",
   "apk_url": "https://whats-play-web.vercel.app/downloads/WhatsPlay.apk",
   "apk_size_bytes": 37210071,
-  "sha256": "b0e617344f1ea739827954e078c7207ea677737d088ee6f2c834018d35cf62ef",
+  "sha256": "f47c344b922056f831188b0ab67a85732382db9b841721cdfa13ed55fb3317a9",
   "released_at": "Dec 11, 2026",
   "release_notes": [
-    "AI Mood Playlists (Gemini), Light/Dark/System themes, Music Languages preference, Fisher-Yates shuffle without repeats, frosted glass MiniPlayerBar with progress gradient, reorder & pin Your Library synced to Home, 20 unique Browse categories, and Vercel auto-updates"
+    "Secure Cloudflare Worker proxy for Gemini AI Mood Playlists (zero API keys inside APK), plus Music Languages, Light/Dark/System themes, Fisher-Yates shuffle, frosted glass MiniPlayerBar, and reorderable/pinnable Your Library"
   ]
 }

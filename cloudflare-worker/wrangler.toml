@@ -1,0 +1,8 @@
+name = "whatsplay-mood-ai"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Do NOT put GEMINI_API_KEY in this file!
+# Add it safely as a Cloudflare Secret via:
+#   npx wrangler secret put GEMINI_API_KEY
+# OR in Cloudflare Dashboard -> Workers & Pages -> whatsplay-mood-ai -> Settings -> Variables and Secrets -> Add Secret.
