@@ -258,7 +258,7 @@ class _SongRecognitionSheetState extends State<SongRecognitionSheet>
                     children: [
                       Expanded(
                         child: Text(
-                          'Find Song on JioSaavn',
+                          'Identify Playing Song',
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 18.sp,
@@ -391,7 +391,7 @@ class _SongRecognitionSheetState extends State<SongRecognitionSheet>
         Text(
           isPermDenied
               ? 'Microphone access was permanently denied. Open Android Settings to allow WhatsPlay to listen to lyrics or song names.'
-              : 'Sing a line, speak the song name, or hold your phone near playing vocals — WhatsPlay will search JioSaavn instantly for free.',
+              : 'Sing a line, speak the song name, or hold your phone near playing music — WhatsPlay will find it instantly for free.',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.textSecondary,
@@ -523,7 +523,7 @@ class _SongRecognitionSheetState extends State<SongRecognitionSheet>
           ),
           SizedBox(height: 18.h),
           Text(
-            'Searching JioSaavn...',
+            'Finding song...',
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 16.sp,
@@ -587,7 +587,7 @@ class _SongRecognitionSheetState extends State<SongRecognitionSheet>
                           borderRadius: BorderRadius.circular(100.r),
                         ),
                         child: Text(
-                          'FOUND ON JIOSAAVN',
+                          'MATCHED IN WHATSPLAY',
                           style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 10.sp,

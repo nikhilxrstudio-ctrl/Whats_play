@@ -300,7 +300,7 @@ class SongRecognitionService {
     final fallback = candidates.isNotEmpty ? candidates.first : '';
     return SongRecognitionResult.error(
       fallback.isNotEmpty
-          ? 'No song found on JioSaavn for "$fallback".'
+          ? 'No song found for "$fallback".'
           : 'Could not hear any song name or lyrics.',
     );
   }
@@ -316,7 +316,7 @@ class SongRecognitionService {
       final tracks = await _saavnService.searchTracks(query: clean, limit: 5);
       if (tracks.isEmpty) {
         return SongRecognitionResult.error(
-          'No song found on JioSaavn for "$clean".',
+          'No song found for "$clean".',
         );
       }
       final top = tracks.first;
@@ -336,12 +336,12 @@ class SongRecognitionService {
       );
     } on SocketException {
       return const SongRecognitionResult.error(
-        'No internet connection. Please connect to search JioSaavn.',
+        'No internet connection. Please connect and try again.',
       );
     } catch (e) {
       debugPrint('[SongRecognitionService] JioSaavn search error: $e');
       return const SongRecognitionResult.error(
-        'Could not search JioSaavn right now. Please try again.',
+        'Could not search songs right now. Please try again.',
       );
     }
   }
