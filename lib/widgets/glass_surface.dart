@@ -47,7 +47,7 @@ class GlassSurface extends StatelessWidget {
             tintColor.withValues(alpha: endOpacity),
           ],
         ),
-        border: isTopBar
+        border: (isTopBar || borderRadius != null)
             ? null
             : Border(
                 top: BorderSide(
@@ -59,12 +59,23 @@ class GlassSurface extends StatelessWidget {
       child: child,
     );
 
-    final Widget blurred = blurSigma > 0.1
-        ? BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+    final Widget bordered = (!isTopBar && borderRadius != null)
+        ? CustomPaint(
+            foregroundPainter: _TopRoundedBorderPainter(
+              borderRadius: borderRadius!,
+              color: resolvedBorderColor,
+              strokeWidth: borderWidth,
+            ),
             child: inner,
           )
         : inner;
+
+    final Widget blurred = blurSigma > 0.1
+        ? BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+            child: bordered,
+          )
+        : bordered;
 
     if (borderRadius != null) {
       return ClipRRect(
@@ -74,6 +85,55 @@ class GlassSurface extends StatelessWidget {
     }
 
     return ClipRect(child: blurred);
+  }
+}
+
+class _TopRoundedBorderPainter extends CustomPainter {
+  final BorderRadius borderRadius;
+  final Color color;
+  final double strokeWidth;
+
+  const _TopRoundedBorderPainter({
+    required this.borderRadius,
+    required this.color,
+    required this.strokeWidth,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final half = strokeWidth / 2;
+    final tl = borderRadius.topLeft.x.clamp(0.0, size.width / 2);
+    final tr = borderRadius.topRight.x.clamp(0.0, size.width / 2);
+
+    final path = Path()
+      ..moveTo(half, tl)
+      ..arcToPoint(
+        Offset(tl, half),
+        radius: Radius.circular(tl > half ? tl - half : 0),
+        clockwise: true,
+      )
+      ..lineTo(size.width - tr, half)
+      ..arcToPoint(
+        Offset(size.width - half, tr),
+        radius: Radius.circular(tr > half ? tr - half : 0),
+        clockwise: true,
+      );
+
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TopRoundedBorderPainter oldDelegate) {
+    return oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.color != color ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }
 

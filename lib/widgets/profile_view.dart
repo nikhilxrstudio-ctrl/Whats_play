@@ -844,12 +844,11 @@ class ProfileView extends StatelessWidget {
 
     Get.bottomSheet<void>(
       StatefulBuilder(
-        builder: (ctx, setModalState) => ClipRRect(
+        builder: (ctx, setModalState) => GlassSurface(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-          child: GlassSurface(
-            topOpacity: 0.72,
-            bottomOpacity: 0.88,
-            child: SafeArea(
+          topOpacity: 0.72,
+          bottomOpacity: 0.88,
+          child: SafeArea(
               top: false,
               child: SizedBox(
                 width: double.infinity,
@@ -987,7 +986,6 @@ class ProfileView extends StatelessWidget {
             ),
           ),
         ),
-      ),
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       isScrollControlled: true,
@@ -998,12 +996,11 @@ class ProfileView extends StatelessWidget {
     final fontService = Get.isRegistered<FontService>() ? FontService.to : null;
 
     Get.bottomSheet<void>(
-      ClipRRect(
+      GlassSurface(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        child: GlassSurface(
-          topOpacity: 0.72,
-          bottomOpacity: 0.88,
-          child: SafeArea(
+        topOpacity: 0.72,
+        bottomOpacity: 0.88,
+        child: SafeArea(
             top: false,
             child: SizedBox(
               width: double.infinity,
@@ -1194,7 +1191,6 @@ class ProfileView extends StatelessWidget {
             ),
           ),
         ),
-      ),
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       isScrollControlled: true,

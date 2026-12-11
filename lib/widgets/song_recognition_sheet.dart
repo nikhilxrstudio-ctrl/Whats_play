@@ -230,12 +230,11 @@ class _SongRecognitionSheetState extends State<SongRecognitionSheet>
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    return GlassSurface(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      child: GlassSurface(
-        topOpacity: 0.72,
-        bottomOpacity: 0.88,
-        child: SafeArea(
+      topOpacity: 0.72,
+      bottomOpacity: 0.88,
+      child: SafeArea(
           top: false,
           child: SizedBox(
             width: double.infinity,
@@ -336,7 +335,6 @@ class _SongRecognitionSheetState extends State<SongRecognitionSheet>
             ),
           ),
         ),
-      ),
     );
   }
 

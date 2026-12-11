@@ -29,6 +29,7 @@ import '../widgets/loading_view.dart';
 import 'liked_songs_screen.dart';
 import '../widgets/mini_player_bar.dart';
 import '../widgets/music_track_card.dart';
+import '../widgets/mood_playlist_sheet.dart';
 import '../widgets/song_recognition_sheet.dart';
 import '../widgets/playlist_icon_helper.dart';
 import '../widgets/profile_view.dart';
@@ -368,42 +369,78 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
               ),
             ],
           ),
-          floatingActionButton: GestureDetector(
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              SongRecognitionSheet.show(context);
-            },
-            child: Container(
-              width: 54.w,
-              height: 54.w,
-              padding: EdgeInsets.all(2.5.w),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFF141414),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.85),
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.32),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
+          floatingActionButton: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  MoodPlaylistSheet.show(context);
+                },
+                child: Container(
+                  width: 46.w,
+                  height: 46.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF141414),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.78),
+                      width: 1.6,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.25),
+                        blurRadius: 12,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: ClipOval(
-                child: Image.asset(
-                  'assets/icons/app_logo.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Icon(
-                    CupertinoIcons.waveform,
+                  child: Icon(
+                    Icons.auto_awesome_rounded,
                     color: AppColors.primary,
-                    size: 26.sp,
+                    size: 22.sp,
                   ),
                 ),
               ),
-            ),
+              SizedBox(height: 12.h),
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  SongRecognitionSheet.show(context);
+                },
+                child: Container(
+                  width: 54.w,
+                  height: 54.w,
+                  padding: EdgeInsets.all(2.5.w),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF141414),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.85),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.32),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/icons/app_logo.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Icon(
+                        CupertinoIcons.waveform,
+                        color: AppColors.primary,
+                        size: 26.sp,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           bottomNavigationBar: Column(
             mainAxisSize: MainAxisSize.min,

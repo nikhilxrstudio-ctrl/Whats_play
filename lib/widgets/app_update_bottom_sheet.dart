@@ -45,15 +45,13 @@ class AppUpdateBottomSheet extends StatelessWidget {
       return Future<void>.value();
     }
     return Get.bottomSheet<void>(
-      ClipRRect(
+      GlassSurface(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        child: GlassSurface(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
-              child: builder(),
-            ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+            child: builder(),
           ),
         ),
       ),
