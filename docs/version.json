@@ -3,7 +3,7 @@
   "build_number": 22,
   "version_tag": "v1.0.21+22",
   "version_name": "WhatsPlay Music 1.0.21(22)",
-  "apk_url": "https://nikhilxrstudio-ctrl.github.io/Whats_play/downloads/WhatsPlay.apk",
+  "apk_url": "https://whats-play-web.vercel.app/downloads/WhatsPlay.apk",
   "apk_size_bytes": 33184154,
   "sha256": "f16789df0f6310949456038ad67bfbab10a752de4c3a8f7d0d9325c82db32358",
   "released_at": "Dec 10, 2026",

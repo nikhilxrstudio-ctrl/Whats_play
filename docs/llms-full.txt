@@ -3,7 +3,7 @@
 > WhatsPlay is an open-source mobile music streaming application built in Flutter with clean MVVM architecture, dual-engine streaming services (JioSaavn and Audius), background audio playback, and offline local caching.
 
 - **Repository**: https://github.com/nikhilxrstudio-ctrl/Whats_play
-- **Documentation Web**: https://nikhilxrstudio-ctrl.github.io/Whats_play/
+- **Documentation Web**: https://whats-play-web.vercel.app/
 - **License**: MIT License
 - **Framework**: Flutter (v3.41.8 / Dart v3.11.5)
 - **Author**: Nikhil

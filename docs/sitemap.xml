@@ -1,79 +1,91 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/</loc>
+    <loc>https://whats-play-web.vercel.app/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/download/</loc>
+    <loc>https://whats-play-web.vercel.app/download/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/features/</loc>
+    <loc>https://whats-play-web.vercel.app/features/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/music-discovery/</loc>
+    <loc>https://whats-play-web.vercel.app/music-discovery/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/regional-indian-music/</loc>
+    <loc>https://whats-play-web.vercel.app/regional-indian-music/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/offline-music-player/</loc>
+    <loc>https://whats-play-web.vercel.app/offline-music-player/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/blend.html</loc>
+    <loc>https://whats-play-web.vercel.app/music-player-without-ads/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://whats-play-web.vercel.app/music-player-alternatives/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://whats-play-web.vercel.app/blend.html</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/about/</loc>
+    <loc>https://whats-play-web.vercel.app/about/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/faq/</loc>
+    <loc>https://whats-play-web.vercel.app/faq/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/</loc>
+    <loc>https://whats-play-web.vercel.app/guides/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/discovering-regional-indian-music/</loc>
+    <loc>https://whats-play-web.vercel.app/guides/discovering-regional-indian-music/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/guides/how-offline-music-libraries-work-android/</loc>
+    <loc>https://whats-play-web.vercel.app/guides/how-offline-music-libraries-work-android/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nikhilxrstudio-ctrl.github.io/Whats_play/privacy-policy/</loc>
+    <loc>https://whats-play-web.vercel.app/privacy-policy/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>

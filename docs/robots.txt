@@ -1,5 +1,5 @@
 # Robots.txt for WhatsPlay
-# https://nikhilxrstudio-ctrl.github.io/Whats_play/
+# https://whats-play-web.vercel.app/
 
 User-agent: *
 Allow: /
@@ -27,4 +27,4 @@ User-agent: CCBot
 Allow: /
 
 # Sitemap
-Sitemap: https://nikhilxrstudio-ctrl.github.io/Whats_play/sitemap.xml
+Sitemap: https://whats-play-web.vercel.app/sitemap.xml

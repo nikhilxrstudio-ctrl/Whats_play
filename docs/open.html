@@ -99,12 +99,12 @@
     <h1 id="status-title">Opening Whats Play Music Player...</h1>
     <p id="status-desc">Launching Whats Play Music Player on your device. If it isn't installed, we'll take you to the website automatically.</p>
     <a id="open-app-btn" href="whatsplay://open" class="btn btn-primary">Open Whats Play Music Player</a>
-    <a id="website-btn" href="https://nikhilxrstudio-ctrl.github.io/Whats_play/" class="btn btn-secondary">Continue to Website</a>
+    <a id="website-btn" href="https://whats-play-web.vercel.app/" class="btn btn-secondary">Continue to Website</a>
   </div>
 
   <script>
     (function () {
-      var WEBSITE_URL = "https://nikhilxrstudio-ctrl.github.io/Whats_play/";
+      var WEBSITE_URL = "https://whats-play-web.vercel.app/";
       var params = new URLSearchParams(window.location.search);
       var code = (params.get("code") || "").trim().toUpperCase();
       var name = (params.get("name") || "").trim();
