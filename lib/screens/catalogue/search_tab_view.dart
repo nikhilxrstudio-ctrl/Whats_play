@@ -155,13 +155,17 @@ extension _SearchTabView on _MusicCatalogueScreenState {
                           ),
                         );
                 } else {
+                  final results = controller.searchResults.toList(growable: false);
                   content = ListView.builder(
                     key: const ValueKey('search_results'),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    itemCount: controller.searchResults.length,
+                    itemCount: results.length,
                     itemBuilder: (context, index) {
-                      final track = controller.searchResults[index];
+                      if (index >= results.length) {
+                        return const SizedBox.shrink();
+                      }
+                      final track = results[index];
                       return MusicTrackCard(
                         track: track,
                         onTap: () {
@@ -170,7 +174,7 @@ extension _SearchTabView on _MusicCatalogueScreenState {
                             final playerCtrl = Get.find<PlayerController>();
                             playerCtrl.playTrack(
                               track,
-                              queue: controller.searchResults,
+                              queue: results,
                             );
                           }
                           Get.toNamed(AppRoutes.player, arguments: track);

@@ -814,18 +814,21 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
           if (!pinnedSet.contains(key)) key,
       ];
 
-      return ReorderableListView.builder(
-        buildDefaultDragHandles: false,
-        padding: EdgeInsets.only(bottom: 12.h),
-        itemCount: orderedKeys.length,
-        onReorderStart: (_) => HapticFeedback.lightImpact(),
-        onReorder: (oldIndex, newIndex) {
-          HapticFeedback.selectionClick();
-          controller.reorderLibraryItems(oldIndex, newIndex, orderedKeys);
-        },
-        proxyDecorator: (child, index, animation) {
-          return Material(
-            color: const Color(0xFF1E1E1E),
+      return Builder(
+        builder: (innerContext) => ReorderableListView.builder(
+          buildDefaultDragHandles: false,
+          padding: EdgeInsets.only(
+            bottom: 16.h + MediaQuery.paddingOf(innerContext).bottom,
+          ),
+          itemCount: orderedKeys.length,
+          onReorderStart: (_) => HapticFeedback.lightImpact(),
+          onReorder: (oldIndex, newIndex) {
+            HapticFeedback.selectionClick();
+            controller.reorderLibraryItems(oldIndex, newIndex, orderedKeys);
+          },
+          proxyDecorator: (child, index, animation) {
+            return Material(
+              color: AppColors.surfaceHighlight,
             elevation: 8,
             shadowColor: Colors.black.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(10.r),
@@ -882,6 +885,7 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
             ),
           );
         },
+      ),
       );
     });
   }
@@ -927,8 +931,12 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
         );
       }
 
-      return ListView(
-        children: [
+      return Builder(
+        builder: (innerContext) => ListView(
+          padding: EdgeInsets.only(
+            bottom: 16.h + MediaQuery.paddingOf(innerContext).bottom,
+          ),
+          children: [
           for (final artist in followed)
             ListTile(
               contentPadding: EdgeInsets.symmetric(vertical: 4.h),
@@ -980,6 +988,7 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
               },
             ),
         ],
+      ),
       );
     });
   }
@@ -1025,8 +1034,12 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
         );
       }
 
-      return ListView(
-        children: [
+      return Builder(
+        builder: (innerContext) => ListView(
+          padding: EdgeInsets.only(
+            bottom: 16.h + MediaQuery.paddingOf(innerContext).bottom,
+          ),
+          children: [
           for (final entry in grouped.entries) ...[
             Padding(
               padding: EdgeInsets.only(top: 14.h, bottom: 6.h, left: 4.w, right: 4.w),
@@ -1075,6 +1088,7 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
           ],
           SizedBox(height: 20.h),
         ],
+      ),
       );
     });
   }
@@ -1182,8 +1196,12 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
         );
       }
 
-      return ListView(
-        children: [
+      return Builder(
+        builder: (innerContext) => ListView(
+          padding: EdgeInsets.only(
+            bottom: 16.h + MediaQuery.paddingOf(innerContext).bottom,
+          ),
+          children: [
           if (controller.isOffline.value)
             Container(
               margin: EdgeInsets.only(bottom: 10.h),
@@ -1277,6 +1295,7 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
             ),
           SizedBox(height: 20.h),
         ],
+      ),
       );
     });
   }
