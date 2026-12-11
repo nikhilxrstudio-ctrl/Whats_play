@@ -114,8 +114,8 @@ class SpotifyArtistSelector extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF2C2C2C)
-                            : const Color(0xFF1E1E1E),
+                            ? AppColors.surfaceHighlight
+                            : AppColors.surface,
                         borderRadius: BorderRadius.circular(6.r),
                         border: Border.all(
                           color: isSelected
@@ -232,7 +232,7 @@ class SpotifyArtistSelector extends StatelessWidget {
         highlightColor: Colors.transparent,
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(6.r),
           ),
           child: Row(
@@ -307,8 +307,8 @@ class SpotifyArtistSelector extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: isSelected
-                ? const Color(0xFF2C2C2C)
-                : const Color(0xFF1E1E1E),
+                ? AppColors.surfaceHighlight
+                : AppColors.surface,
             borderRadius: BorderRadius.circular(6.r),
             border: Border.all(
               color: isSelected ? AppColors.primary : Colors.transparent,

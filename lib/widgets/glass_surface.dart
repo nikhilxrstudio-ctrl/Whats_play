@@ -7,7 +7,7 @@ import '../constants/app_colors.dart';
 class GlassSurface extends StatelessWidget {
   final Widget child;
   final double blurSigma;
-  final Color tintColor;
+  final Color? tintColor;
   final double topOpacity;
   final double bottomOpacity;
   final Color? borderColor;
@@ -19,7 +19,7 @@ class GlassSurface extends StatelessWidget {
     super.key,
     required this.child,
     this.blurSigma = 14.0,
-    this.tintColor = AppColors.bottomBar,
+    this.tintColor,
     this.topOpacity = 0.32,
     this.bottomOpacity = 0.48,
     this.borderColor,
@@ -30,8 +30,14 @@ class GlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedBorderColor =
-        borderColor ?? Colors.white.withValues(alpha: 0.14);
+    final resolvedTint = tintColor ??
+        (isTopBar && !AppColors.isDark
+            ? AppColors.background
+            : AppColors.bottomBar);
+    final resolvedBorderColor = borderColor ??
+        (AppColors.isDark
+            ? Colors.white.withValues(alpha: 0.14)
+            : Colors.black.withValues(alpha: 0.08));
 
     final startOpacity = isTopBar ? bottomOpacity : topOpacity;
     final endOpacity = isTopBar ? topOpacity : bottomOpacity;
@@ -43,8 +49,8 @@ class GlassSurface extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            tintColor.withValues(alpha: startOpacity),
-            tintColor.withValues(alpha: endOpacity),
+            resolvedTint.withValues(alpha: startOpacity),
+            resolvedTint.withValues(alpha: endOpacity),
           ],
         ),
         border: (isTopBar || borderRadius != null)

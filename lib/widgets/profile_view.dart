@@ -15,6 +15,7 @@ import '../services/download_permission_service.dart';
 import '../services/font_service.dart';
 import '../services/notification_service.dart';
 import '../services/onboarding_service.dart';
+import '../services/theme_service.dart';
 import '../widgets/download_permission_sheet.dart';
 import 'glass_surface.dart';
 import 'notification_permission_sheet.dart';
@@ -111,8 +112,8 @@ class ProfileView extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             const Color(0xFF1DB954).withValues(alpha: 0.32),
-            const Color(0xFF262626),
-            const Color(0xFF181818),
+            AppColors.surface,
+            AppColors.surfaceLight,
           ],
         ),
         borderRadius: BorderRadius.circular(20.r),
@@ -150,7 +151,7 @@ class ProfileView extends StatelessWidget {
             ),
             child: CircleAvatar(
               radius: 34.r,
-              backgroundColor: const Color(0xFF242424),
+              backgroundColor: AppColors.surfaceLight,
               backgroundImage: photo.isNotEmpty ? NetworkImage(photo) : null,
               onBackgroundImageError: photo.isNotEmpty
                   ? (exception, stackTrace) {
@@ -255,10 +256,10 @@ class ProfileView extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.cardBorder,
           width: 1,
         ),
       ),
@@ -274,7 +275,7 @@ class ProfileView extends StatelessWidget {
               errorBuilder: (context, error, stackTrace) => Container(
                 width: 42.w,
                 height: 42.w,
-                color: const Color(0xFF242424),
+                color: AppColors.surfaceLight,
                 child: const Icon(Icons.music_note_rounded, color: AppColors.primary),
               ),
             ),
@@ -325,7 +326,7 @@ class ProfileView extends StatelessWidget {
                           'Welcome!',
                           'Signed in successfully as ${auth.userName.value}',
                           snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: const Color(0xFF1E1E1E),
+                          backgroundColor: AppColors.surface,
                           colorText: Colors.white,
                           duration: const Duration(seconds: 3),
                         );
@@ -388,7 +389,7 @@ class ProfileView extends StatelessWidget {
                 accentColor: const Color(0xFFE040FB),
                 gradientColors: [
                   const Color(0xFF8E24AA).withValues(alpha: 0.28),
-                  const Color(0xFF222222),
+                  AppColors.surface,
                 ],
                 title: 'Liked Songs',
                 value: '${playerCtrl?.likedTracks.length ?? 0}',
@@ -409,7 +410,7 @@ class ProfileView extends StatelessWidget {
                 accentColor: const Color(0xFF00E5FF),
                 gradientColors: [
                   const Color(0xFF0288D1).withValues(alpha: 0.28),
-                  const Color(0xFF222222),
+                  AppColors.surface,
                 ],
                 title: 'Downloads',
                 value: '${playerCtrl?.downloadedTracks.length ?? 0}',
@@ -431,7 +432,7 @@ class ProfileView extends StatelessWidget {
                 accentColor: AppColors.primary,
                 gradientColors: [
                   const Color(0xFF1DB954).withValues(alpha: 0.28),
-                  const Color(0xFF222222),
+                  AppColors.surface,
                 ],
                 title: 'Playlists',
                 value: '${musicCtrl?.customPlaylists.length ?? 0}',
@@ -450,7 +451,7 @@ class ProfileView extends StatelessWidget {
                 accentColor: const Color(0xFFFFAB00),
                 gradientColors: [
                   const Color(0xFFFF6F00).withValues(alpha: 0.28),
-                  const Color(0xFF222222),
+                  AppColors.surface,
                 ],
                 title: 'History',
                 value: '${musicCtrl?.listeningHistory.length ?? 0}',
@@ -485,10 +486,10 @@ class ProfileView extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(8.r),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.cardBorder,
               width: 1,
             ),
           ),
@@ -561,10 +562,10 @@ class ProfileView extends StatelessWidget {
         SizedBox(height: 12.h),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF202020),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.cardBorder,
               width: 1,
             ),
           ),
@@ -587,7 +588,27 @@ class ProfileView extends StatelessWidget {
                   onTap: () => _showFontPickerSheet(context),
                 );
               }),
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              Divider(height: 1, color: AppColors.cardBorder),
+              Obx(() {
+                final themeService = Get.isRegistered<ThemeService>()
+                    ? ThemeService.to
+                    : null;
+                final currentTheme = themeService?.currentOption.label ?? 'Dark';
+                final currentIcon =
+                    themeService?.currentOption.icon ?? Icons.dark_mode_rounded;
+                return _buildSettingTile(
+                  icon: currentIcon,
+                  title: 'App Theme',
+                  subtitle: 'Current: $currentTheme • Tap to change',
+                  trailing: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: AppColors.textMuted,
+                    size: 13.sp,
+                  ),
+                  onTap: () => _showThemePickerSheet(context),
+                );
+              }),
+              Divider(height: 1, color: AppColors.cardBorder),
               Obx(() {
                 final notifService = Get.isRegistered<NotificationService>()
                     ? NotificationService.to
@@ -614,7 +635,7 @@ class ProfileView extends StatelessWidget {
                   },
                 );
               }),
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              Divider(height: 1, color: AppColors.cardBorder),
               Obx(() {
                 final updateService = Get.isRegistered<AppUpdateService>()
                     ? AppUpdateService.to
@@ -674,7 +695,7 @@ class ProfileView extends StatelessWidget {
                         'Update Check Failed',
                         updateService.updateErrorMessage.value!,
                         snackPosition: SnackPosition.TOP,
-                        backgroundColor: const Color(0xFF1E1E1E),
+                        backgroundColor: AppColors.surface,
                         colorText: Colors.white,
                         duration: const Duration(seconds: 3),
                       );
@@ -682,7 +703,7 @@ class ProfileView extends StatelessWidget {
                   },
                 );
               }),
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              Divider(height: 1, color: AppColors.cardBorder),
               FutureBuilder<DownloadPermissionStatus>(
                 future: DownloadPermissionService.checkStatus(),
                 builder: (ctx, snapshot) {
@@ -704,13 +725,13 @@ class ProfileView extends StatelessWidget {
                   );
                 },
               ),
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              Divider(height: 1, color: AppColors.cardBorder),
               _buildSettingTile(
                 icon: Icons.high_quality_rounded,
                 title: 'Streaming Quality',
                 subtitle: 'High (320 kbps AAC & MP3)',
               ),
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+              Divider(height: 1, color: AppColors.cardBorder),
               _buildSettingTile(
                 icon: Icons.offline_pin_rounded,
                 title: 'Offline Storage',
@@ -764,10 +785,10 @@ class ProfileView extends StatelessWidget {
           width: double.infinity,
           padding: EdgeInsets.all(16.w),
           decoration: BoxDecoration(
-            color: const Color(0xFF202020),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.cardBorder,
               width: 1,
             ),
           ),
@@ -998,6 +1019,150 @@ class ProfileView extends StatelessWidget {
     );
   }
 
+  void _showThemePickerSheet(BuildContext context) {
+    final themeService = Get.isRegistered<ThemeService>()
+        ? ThemeService.to
+        : Get.put(ThemeService(), permanent: true);
+
+    Get.bottomSheet<void>(
+      GlassSurface(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        topOpacity: AppColors.isDark ? 0.72 : 0.86,
+        bottomOpacity: AppColors.isDark ? 0.88 : 0.96,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+              child: Obx(() {
+                final activeMode = themeService.selectedThemeMode.value;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40.w,
+                        height: 4.h,
+                        decoration: BoxDecoration(
+                          color: AppColors.textMuted.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(2.r),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'App Theme',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      'Choose Dark, Light, or follow your device setting.',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5.sp,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    for (final option in ThemeService.availableThemes) ...[
+                      InkWell(
+                        onTap: () async {
+                          HapticFeedback.selectionClick();
+                          Get.back();
+                          await themeService.setThemeMode(option.mode);
+                        },
+                        borderRadius: BorderRadius.circular(14.r),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w,
+                            vertical: 12.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: activeMode == option.mode
+                                ? AppColors.primary.withValues(alpha: 0.14)
+                                : AppColors.surfaceLight.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(14.r),
+                            border: Border.all(
+                              color: activeMode == option.mode
+                                  ? AppColors.primary
+                                  : AppColors.cardBorder,
+                              width: activeMode == option.mode ? 1.4 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38.w,
+                                height: 38.w,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary
+                                      .withValues(alpha: 0.16),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  option.icon,
+                                  color: AppColors.primary,
+                                  size: 20.sp,
+                                ),
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      option.label,
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 15.sp,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2.h),
+                                    Text(
+                                      option.subtitle,
+                                      style: TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 12.sp,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                activeMode == option.mode
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                color: activeMode == option.mode
+                                    ? AppColors.primary
+                                    : AppColors.textMuted,
+                                size: 20.sp,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 10.h),
+                    ],
+                  ],
+                );
+              }),
+            ),
+          ),
+        ),
+      ),
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      isScrollControlled: true,
+    );
+  }
+
   void _showFontPickerSheet(BuildContext context) {
     final fontService = Get.isRegistered<FontService>() ? FontService.to : null;
 
@@ -1101,12 +1266,12 @@ class ProfileView extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? AppColors.primary.withValues(alpha: 0.16)
-                                      : const Color(0xFF1E1E1E),
+                                      : AppColors.surface,
                                   borderRadius: BorderRadius.circular(12.r),
                                   border: Border.all(
                                     color: isSelected
                                         ? AppColors.primary
-                                        : Colors.white.withValues(alpha: 0.08),
+                                        : AppColors.cardBorder,
                                     width: isSelected ? 1.4 : 1,
                                   ),
                                 ),
@@ -1219,10 +1384,10 @@ class ProfileView extends StatelessWidget {
         SizedBox(height: 12.h),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF202020),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.cardBorder,
               width: 1,
             ),
           ),
@@ -1314,7 +1479,7 @@ class ProfileView extends StatelessWidget {
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
-          backgroundColor: const Color(0xFF242424),
+          backgroundColor: AppColors.surfaceLight,
           radius: 14.r,
           content: Padding(
             padding: EdgeInsets.symmetric(horizontal: 8.w),

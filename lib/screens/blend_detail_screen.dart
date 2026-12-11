@@ -510,7 +510,7 @@ class _BlendDetailScreenState extends State<BlendDetailScreen> {
     final currentUid = auth?.currentUser.value?.uid ?? '';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,

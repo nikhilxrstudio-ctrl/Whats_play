@@ -24,14 +24,15 @@ class AddToCollectionSheet {
       isScrollControlled: true,
       builder: (bottomSheetContext) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: const SystemUiOverlayStyle(
-            systemNavigationBarColor: Color(0xFF191919),
-            systemNavigationBarIconBrightness: Brightness.light,
+          value: SystemUiOverlayStyle(
+            systemNavigationBarColor: AppColors.surface,
+            systemNavigationBarIconBrightness:
+                AppColors.isDark ? Brightness.light : Brightness.dark,
             systemNavigationBarDividerColor: Colors.transparent,
           ),
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFF191919),
+              color: AppColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
             ),
             child: SafeArea(

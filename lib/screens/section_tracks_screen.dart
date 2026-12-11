@@ -29,7 +29,7 @@ class SectionTracksScreen extends GetView<SectionTracksController> {
         : null;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
@@ -421,7 +421,7 @@ class _SectionFlexibleHeader extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
                   color: AppColors.surfaceLight,
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       CupertinoIcons.music_note_list,
                       size: 54,
@@ -433,7 +433,7 @@ class _SectionFlexibleHeader extends StatelessWidget {
             else
               Container(
                 color: AppColors.surfaceLight,
-                child: const Center(
+                child: Center(
                   child: Icon(
                     CupertinoIcons.music_note_list,
                     size: 54,

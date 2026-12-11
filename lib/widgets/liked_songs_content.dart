@@ -32,7 +32,7 @@ class LikedSongsContent extends StatelessWidget {
               // Large Spotify Liked Songs Playlist Header
               Padding(
                 padding: EdgeInsets.only(
-                  top: topPadding + 10.h,
+                  top: topPadding + 14.h,
                   left: 16.w,
                   right: 16.w,
                   bottom: 10.h,
@@ -52,8 +52,8 @@ class LikedSongsContent extends StatelessWidget {
                         boxShadow: [
                           BoxShadow(
                             color:
-                                const Color(0xFF450AF5).withValues(alpha: 0.35),
-                            blurRadius: 12.r,
+                                const Color(0xFF450AF5).withValues(alpha: 0.22),
+                            blurRadius: 8.r,
                             offset: Offset(0, 4.h),
                           ),
                         ],

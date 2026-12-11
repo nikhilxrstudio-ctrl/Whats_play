@@ -223,13 +223,16 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
         SystemNavigator.pop();
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
+        value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
+          statusBarIconBrightness:
+              AppColors.isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness:
+              AppColors.isDark ? Brightness.dark : Brightness.light,
           systemNavigationBarColor: Colors.transparent,
           systemNavigationBarDividerColor: Colors.transparent,
-          systemNavigationBarIconBrightness: Brightness.light,
+          systemNavigationBarIconBrightness:
+              AppColors.isDark ? Brightness.light : Brightness.dark,
           systemNavigationBarContrastEnforced: false,
         ),
         child: Scaffold(
@@ -3122,7 +3125,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
 
       return Builder(
         builder: (innerContext) {
-          final topInset = MediaQuery.paddingOf(innerContext).top + 10.h;
+          final topInset = MediaQuery.paddingOf(innerContext).top + 14.h;
           return NestedScrollView(
             controller: _libraryScrollController,
             physics: const AlwaysScrollableScrollPhysics(
@@ -3432,7 +3435,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: AppColors.surfaceLight,
-                        child: const Icon(
+                        child: Icon(
                           CupertinoIcons.person_fill,
                           color: AppColors.textMuted,
                         ),
@@ -3440,7 +3443,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                     )
                   : Container(
                       color: AppColors.surfaceLight,
-                      child: const Icon(
+                      child: Icon(
                         CupertinoIcons.person_fill,
                         color: AppColors.textMuted,
                       ),
@@ -3490,7 +3493,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: AppColors.surfaceLight,
-                        child: const Icon(
+                        child: Icon(
                           CupertinoIcons.person_fill,
                           color: AppColors.textMuted,
                         ),
@@ -3749,12 +3752,12 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Container(
                             color: AppColors.surfaceLight,
-                            child: const Icon(CupertinoIcons.person_fill, color: AppColors.textMuted),
+                            child: Icon(CupertinoIcons.person_fill, color: AppColors.textMuted),
                           ),
                         )
                       : Container(
                           color: AppColors.surfaceLight,
-                          child: const Icon(CupertinoIcons.person_fill, color: AppColors.textMuted),
+                          child: Icon(CupertinoIcons.person_fill, color: AppColors.textMuted),
                         ),
                 ),
               ),
@@ -4111,178 +4114,174 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
   }
 
   void _showCreateOptionsBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (bottomSheetContext) {
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: const SystemUiOverlayStyle(
-            systemNavigationBarColor: Color(0xFF1F1F1F),
-            systemNavigationBarIconBrightness: Brightness.light,
-            systemNavigationBarDividerColor: Colors.transparent,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF1F1F1F),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
-            ),
-            child: SafeArea(
-              top: false,
-              bottom: true,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Pull Handle
-                    Container(
-                      width: 38.w,
-                      height: 4.h,
+    Get.bottomSheet<void>(
+      GlassSurface(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        topOpacity: AppColors.isDark ? 0.72 : 0.86,
+        bottomOpacity: AppColors.isDark ? 0.88 : 0.96,
+        child: SafeArea(
+          top: false,
+          bottom: true,
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Pull Handle
+                  Container(
+                    width: 38.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: AppColors.textMuted.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Create',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                  // Option 1: Playlist
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 48.w,
+                      height: 48.w,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
-                        borderRadius: BorderRadius.circular(2.r),
+                        color: AppColors.surfaceLight,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        CupertinoIcons.music_note_list,
+                        color: AppColors.textPrimary,
+                        size: 24.sp,
                       ),
                     ),
-                    SizedBox(height: 16.h),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Create',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    title: Text(
+                      'Playlist',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    SizedBox(height: 16.h),
-                    // Option 1: Playlist
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Container(
-                        width: 48.w,
-                        height: 48.w,
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          CupertinoIcons.music_note_list,
-                          color: Colors.white,
-                          size: 24.sp,
-                        ),
+                    subtitle: Text(
+                      'Build a playlist with custom songs & icon',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.sp,
                       ),
-                      title: Text(
-                        'Playlist',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Build a playlist with custom songs & icon',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.pop(bottomSheetContext);
-                        _showCreatePlaylistSheet(context);
-                      },
                     ),
-                    SizedBox(height: 8.h),
-                    // Option 2: Create Blend
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Container(
-                        width: 48.w,
-                        height: 48.w,
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.auto_awesome_rounded,
-                          color: AppColors.primary,
-                          size: 22.sp,
-                        ),
+                    onTap: () {
+                      Get.back();
+                      _showCreatePlaylistSheet(context);
+                    },
+                  ),
+                  SizedBox(height: 8.h),
+                  // Option 2: Create Blend
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 48.w,
+                      height: 48.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceLight,
+                        shape: BoxShape.circle,
                       ),
-                      title: Text(
-                        'Create Blend',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        color: AppColors.primary,
+                        size: 22.sp,
                       ),
-                      subtitle: Text(
-                        'Generate unique code & blend music with friends',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.pop(bottomSheetContext);
-                        final auth = Get.isRegistered<AuthService>() ? AuthService.to : null;
-                        if (auth != null && !auth.isLoggedIn.value) {
-                          _showGoogleSignInBottomSheet(
-                            context,
-                            subtitle: 'Sign in with Google to create and host a Blend playlist with friends.',
-                            onSuccess: () => _showCreateBlendSheet(context),
-                          );
-                          return;
-                        }
-                        _showCreateBlendSheet(context);
-                      },
                     ),
-                    SizedBox(height: 8.h),
-                    // Option 3: Join Blend with Code
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Container(
-                        width: 48.w,
-                        height: 48.w,
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.tag_rounded,
-                          color: const Color(0xFF00E5FF),
-                          size: 22.sp,
-                        ),
+                    title: Text(
+                      'Create Blend',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
                       ),
-                      title: Text(
-                        'Join with Code',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Enter a friend\'s 6-character code to join their Blend',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.pop(bottomSheetContext);
-                        _showJoinBlendSheet(context);
-                      },
                     ),
-                  ],
-                ),
+                    subtitle: Text(
+                      'Generate unique code & blend music with friends',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.sp,
+                      ),
+                    ),
+                    onTap: () {
+                      Get.back();
+                      final auth = Get.isRegistered<AuthService>()
+                          ? AuthService.to
+                          : null;
+                      if (auth != null && !auth.isLoggedIn.value) {
+                        _showGoogleSignInBottomSheet(
+                          context,
+                          subtitle:
+                              'Sign in with Google to create and host a Blend playlist with friends.',
+                          onSuccess: () => _showCreateBlendSheet(context),
+                        );
+                        return;
+                      }
+                      _showCreateBlendSheet(context);
+                    },
+                  ),
+                  SizedBox(height: 8.h),
+                  // Option 3: Join Blend with Code
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 48.w,
+                      height: 48.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceLight,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.tag_rounded,
+                        color: const Color(0xFF00E5FF),
+                        size: 22.sp,
+                      ),
+                    ),
+                    title: Text(
+                      'Join with Code',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Enter a friend\'s 6-character code to join their Blend',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.sp,
+                      ),
+                    ),
+                    onTap: () {
+                      Get.back();
+                      _showJoinBlendSheet(context);
+                    },
+                  ),
+                ],
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      isScrollControlled: true,
     );
   }
 
@@ -5082,7 +5081,7 @@ class _MusicCatalogueScreenState extends State<MusicCatalogueScreen>
                               borderSide: BorderSide.none,
                             ),
                             suffixIcon: IconButton(
-                              icon: const Icon(
+                              icon: Icon(
                                 CupertinoIcons.clear_circled_solid,
                                 color: AppColors.textMuted,
                               ),

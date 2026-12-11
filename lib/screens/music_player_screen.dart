@@ -263,7 +263,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: AppColors.background,
+        systemNavigationBarColor: Color(0xFF080808),
         systemNavigationBarDividerColor: Colors.transparent,
         systemNavigationBarIconBrightness: Brightness.light,
       ),
@@ -318,7 +318,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 Obx(() => Text(
                       controller.currentTrack.value?.albumName ?? 'Now Playing',
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: Colors.white,
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w600,
                       ),
@@ -332,7 +332,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 icon: Icon(
                   Icons.more_vert_rounded,
                   size: 22.sp,
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                 ),
                 onPressed: () {
                   final track = controller.currentTrack.value;
@@ -346,10 +346,10 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
           body: Obx(() {
             final track = controller.currentTrack.value;
             if (track == null) {
-              return const Center(
+              return Center(
                 child: Text(
                   'No track selected',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: const Color(0xFFB3B3B3)),
                 ),
               );
             }
@@ -466,7 +466,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 loadingBuilder: (context, child, progress) {
                   if (progress == null) return child;
                   return Container(
-                    color: AppColors.surfaceLight,
+                    color: const Color(0xFF1E1E1E),
                     child: const Center(
                       child: CircularProgressIndicator(
                         valueColor:
@@ -483,7 +483,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
 
   Widget _buildArtworkFallback() {
     return Container(
-      color: AppColors.surfaceLight,
+      color: const Color(0xFF1E1E1E),
       child: Icon(
         Icons.music_note_rounded,
         size: 80.sp,
@@ -504,7 +504,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 track.title,
                 key: const Key('player_current_title'),
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                   fontSize: 20.sp,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
@@ -517,7 +517,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 track.artistName,
                 key: const Key('player_current_artist'),
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: const Color(0xFFB3B3B3),
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
                 ),
@@ -545,7 +545,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               child: Icon(
                 isLiked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
                 size: 26.sp,
-                color: isLiked ? AppColors.primary : AppColors.textSecondary,
+                color: isLiked ? AppColors.primary : const Color(0xFFB3B3B3),
               ),
             ),
           );
@@ -579,7 +579,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                       size: 26.sp,
                       color: isDownloaded
                           ? AppColors.primary
-                          : AppColors.textSecondary,
+                          : const Color(0xFFB3B3B3),
                     ),
             ),
           );
@@ -594,7 +594,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
         decoration: BoxDecoration(
-          color: AppColors.surfaceLight,
+          color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(16.r),
         ),
         child: Row(
@@ -657,7 +657,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 Text(
                   controller.formatDuration(pos),
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFFB3B3B3),
                     fontSize: 11.5.sp,
                     fontFamily: 'monospace',
                   ),
@@ -665,7 +665,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 Text(
                   controller.formatDuration(dur),
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFFB3B3B3),
                     fontSize: 11.5.sp,
                     fontFamily: 'monospace',
                   ),
@@ -689,7 +689,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
             size: 22.sp,
             color: controller.isShuffle.value
                 ? AppColors.primary
-                : AppColors.textMuted,
+                : const Color(0xFF8E8E8E),
           ),
           onPressed: () => controller.toggleShuffle(),
         ),
@@ -698,7 +698,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
           icon: Icon(
             Icons.skip_previous_rounded,
             size: 38.sp,
-            color: AppColors.textPrimary,
+            color: Colors.white,
           ),
           onPressed: _handlePrevious,
         ),
@@ -738,7 +738,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
           icon: Icon(
             Icons.skip_next_rounded,
             size: 38.sp,
-            color: AppColors.textPrimary,
+            color: Colors.white,
           ),
           onPressed: _handleNext,
         ),
@@ -752,7 +752,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
             size: 22.sp,
             color: controller.isRepeat.value
                 ? AppColors.primary
-                : AppColors.textMuted,
+                : const Color(0xFF8E8E8E),
           ),
           onPressed: () => controller.toggleRepeat(),
         ),
@@ -768,7 +768,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
           icon: Icon(
             Icons.lyrics_rounded,
             size: 22.sp,
-            color: _currentLyrics != null ? AppColors.primary : AppColors.textSecondary,
+            color: _currentLyrics != null ? AppColors.primary : const Color(0xFFB3B3B3),
           ),
           tooltip: 'Lyrics',
           onPressed: _scrollToLyrics,
@@ -780,12 +780,12 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               icon: Icon(
                 Icons.replay_10_rounded,
                 size: 16.sp,
-                color: AppColors.textSecondary,
+                color: const Color(0xFFB3B3B3),
               ),
               label: Text(
                 '-10s',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: const Color(0xFFB3B3B3),
                   fontSize: 11.sp,
                 ),
               ),
@@ -795,12 +795,12 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               icon: Icon(
                 Icons.forward_10_rounded,
                 size: 16.sp,
-                color: AppColors.textSecondary,
+                color: const Color(0xFFB3B3B3),
               ),
               label: Text(
                 '+10s',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: const Color(0xFFB3B3B3),
                   fontSize: 11.sp,
                 ),
               ),
@@ -811,7 +811,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
           icon: Icon(
             Icons.queue_music_rounded,
             size: 22.sp,
-            color: AppColors.textSecondary,
+            color: const Color(0xFFB3B3B3),
           ),
           tooltip: 'Similar songs in category',
           onPressed: _scrollToSimilarSongs,
@@ -837,13 +837,13 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.keyboard_arrow_up_rounded, size: 16.sp, color: AppColors.textSecondary),
+              Icon(Icons.keyboard_arrow_up_rounded, size: 16.sp, color: const Color(0xFFB3B3B3)),
               SizedBox(width: 4.w),
               Flexible(
                 child: Text(
                   'Swipe up for lyrics & similar tracks',
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFFB3B3B3),
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1059,7 +1059,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                       child: Text(
                         'More in this Category',
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: Colors.white,
                           fontSize: 17.sp,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
@@ -1085,7 +1085,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 child: Text(
                   '${displayList.length} Tracks',
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFFB3B3B3),
                     fontSize: 11.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1172,7 +1172,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                       style: TextStyle(
                         color: isCurrentlyPlaying
                             ? AppColors.primary
-                            : AppColors.textPrimary,
+                            : Colors.white,
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1186,7 +1186,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                           child: Text(
                             item.artistName,
                             style: TextStyle(
-                              color: AppColors.textSecondary,
+                              color: const Color(0xFFB3B3B3),
                               fontSize: 12.sp,
                             ),
                             maxLines: 1,
@@ -1199,7 +1199,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                             child: Text(
                               '•',
                               style: TextStyle(
-                                color: AppColors.textMuted,
+                                color: const Color(0xFF8E8E8E),
                                 fontSize: 10.sp,
                               ),
                             ),
@@ -1208,7 +1208,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                             child: Text(
                               item.albumName,
                               style: TextStyle(
-                                color: AppColors.textMuted,
+                                color: const Color(0xFF8E8E8E),
                                 fontSize: 11.sp,
                               ),
                               maxLines: 1,

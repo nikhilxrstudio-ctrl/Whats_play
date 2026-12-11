@@ -23,6 +23,7 @@ import 'services/auth_service.dart';
 import 'services/blend_service.dart';
 import 'services/deep_link_service.dart';
 import 'services/font_service.dart';
+import 'services/theme_service.dart';
 import 'services/local_database_service.dart';
 import 'services/notification_service.dart';
 import 'services/onboarding_service.dart';
@@ -171,6 +172,8 @@ Future<void> main() async {
   Get.put<DeepLinkService>(DeepLinkService(), permanent: true);
   final fontService = await FontService().init();
   Get.put<FontService>(fontService, permanent: true);
+  final themeService = await ThemeService().init();
+  Get.put<ThemeService>(themeService, permanent: true);
   Get.put<PlayerController>(
     PlayerController(audioHandler, databaseService: databaseService),
     permanent: true,
@@ -226,17 +229,58 @@ class WhatsPlayApp extends StatelessWidget {
             final fontFamily = Get.isRegistered<FontService>()
                 ? FontService.to.selectedFontFamily.value
                 : 'Roboto';
+            final themeMode = Get.isRegistered<ThemeService>()
+                ? ThemeService.to.selectedThemeMode.value
+                : ThemeMode.dark;
             return GetMaterialApp(
               title: AppConstants.appTitle,
               debugShowCheckedModeBanner: false,
-              themeMode: ThemeMode.dark,
+              themeMode: themeMode,
+              theme: ThemeData(
+                brightness: Brightness.light,
+                scaffoldBackgroundColor: const Color(0xFFF5F6F8),
+                primaryColor: AppColors.primary,
+                colorScheme: const ColorScheme.light(
+                  primary: AppColors.primary,
+                  surface: Color(0xFFFFFFFF),
+                ),
+                appBarTheme: const AppBarTheme(
+                  systemOverlayStyle: SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.dark,
+                    statusBarBrightness: Brightness.light,
+                    systemNavigationBarColor: Colors.transparent,
+                    systemNavigationBarIconBrightness: Brightness.dark,
+                  ),
+                ),
+                splashColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+                hoverColor: Colors.transparent,
+                focusColor: Colors.transparent,
+                splashFactory: NoSplash.splashFactory,
+                listTileTheme: const ListTileThemeData(
+                  tileColor: Colors.transparent,
+                  selectedTileColor: Colors.transparent,
+                ),
+                useMaterial3: true,
+                fontFamily: fontFamily,
+              ),
               darkTheme: ThemeData(
                 brightness: Brightness.dark,
-                scaffoldBackgroundColor: AppColors.background,
+                scaffoldBackgroundColor: const Color(0xFF0A0A0A),
                 primaryColor: AppColors.primary,
                 colorScheme: const ColorScheme.dark(
                   primary: AppColors.primary,
-                  surface: AppColors.surface,
+                  surface: Color(0xFF121212),
+                ),
+                appBarTheme: const AppBarTheme(
+                  systemOverlayStyle: SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.light,
+                    statusBarBrightness: Brightness.dark,
+                    systemNavigationBarColor: Colors.transparent,
+                    systemNavigationBarIconBrightness: Brightness.light,
+                  ),
                 ),
                 splashColor: Colors.transparent,
                 highlightColor: Colors.transparent,

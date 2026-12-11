@@ -19,7 +19,7 @@ class ArtistDetailScreen extends GetView<ArtistDetailController> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
@@ -360,14 +360,14 @@ class _ArtistFlexibleHeader extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
                   color: AppColors.surfaceLight,
-                  child: const Icon(CupertinoIcons.music_mic,
+                  child: Icon(CupertinoIcons.music_mic,
                       size: 64, color: AppColors.textMuted),
                 ),
               )
             else
               Container(
                 color: AppColors.surfaceLight,
-                child: const Icon(CupertinoIcons.music_mic,
+                child: Icon(CupertinoIcons.music_mic,
                     size: 64, color: AppColors.textMuted),
               ),
 
