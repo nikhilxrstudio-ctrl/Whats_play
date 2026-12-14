@@ -32,6 +32,8 @@ class EqualizerService extends GetxService {
   static const String _prefLoudness = 'eq_loudness';
   static const String _prefSpeed = 'eq_speed';
   static const String _prefPitch = 'eq_pitch';
+  static const String _prefCrossfade = 'eq_crossfade_sec';
+  static const String _prefSmoothFade = 'eq_smooth_fade';
 
   static const List<EqualizerPreset> presets = [
     EqualizerPreset(
@@ -98,6 +100,8 @@ class EqualizerService extends GetxService {
   final RxDouble loudnessGain = 0.0.obs;
   final RxDouble speed = 1.0.obs;
   final RxDouble pitch = 1.0.obs;
+  final RxInt crossfadeSeconds = 4.obs;
+  final RxBool smoothFadeEnabled = true.obs;
 
   AndroidEqualizerParameters? _eqParams;
   bool _isInitializingEq = false;
@@ -116,6 +120,8 @@ class EqualizerService extends GetxService {
       loudnessGain.value = (prefs.getDouble(_prefLoudness) ?? 0.0).clamp(0.0, 10.0);
       speed.value = (prefs.getDouble(_prefSpeed) ?? 1.0).clamp(0.5, 1.5);
       pitch.value = (prefs.getDouble(_prefPitch) ?? 1.0).clamp(0.7, 1.3);
+      crossfadeSeconds.value = (prefs.getInt(_prefCrossfade) ?? 4).clamp(0, 10);
+      smoothFadeEnabled.value = prefs.getBool(_prefSmoothFade) ?? true;
 
       final savedBands = prefs.getStringList(_prefBands);
       if (savedBands != null && savedBands.isNotEmpty) {
@@ -226,6 +232,16 @@ class EqualizerService extends GetxService {
     await _savePrefs();
   }
 
+  Future<void> setCrossfadeSeconds(int seconds) async {
+    crossfadeSeconds.value = seconds.clamp(0, 10);
+    await _savePrefs();
+  }
+
+  Future<void> setSmoothFadeEnabled(bool enabled) async {
+    smoothFadeEnabled.value = enabled;
+    await _savePrefs();
+  }
+
   Future<void> resetAll() async {
     await applyPreset(presets.first);
   }
@@ -281,6 +297,8 @@ class EqualizerService extends GetxService {
       await prefs.setDouble(_prefLoudness, loudnessGain.value);
       await prefs.setDouble(_prefSpeed, speed.value);
       await prefs.setDouble(_prefPitch, pitch.value);
+      await prefs.setInt(_prefCrossfade, crossfadeSeconds.value);
+      await prefs.setBool(_prefSmoothFade, smoothFadeEnabled.value);
     } catch (e) {
       debugPrint('[EqualizerService] Failed saving prefs: $e');
     }

@@ -14,6 +14,7 @@ import '../services/analytics_service.dart';
 import '../services/audio_player_handler.dart';
 import '../services/auth_service.dart';
 import '../services/download_permission_service.dart';
+import '../services/equalizer_service.dart';
 import '../services/local_database_service.dart';
 import '../widgets/download_permission_sheet.dart';
 import 'music_controller.dart';
@@ -301,8 +302,48 @@ class PlayerController extends GetxController {
   }
 
   int _playSequenceToken = 0;
+  int _fadeSequenceToken = 0;
   bool _hasRecordedCurrentTrackForHistory = false;
   bool _isAutoAdvancing = false;
+
+  bool get _smoothFadeEnabled =>
+      Get.isRegistered<EqualizerService>() &&
+      Get.find<EqualizerService>().smoothFadeEnabled.value;
+
+  int get _crossfadeSeconds => Get.isRegistered<EqualizerService>()
+      ? Get.find<EqualizerService>().crossfadeSeconds.value
+      : 0;
+
+  Future<void> _rampVolume(
+    double from,
+    double to,
+    Duration duration, {
+    int steps = 12,
+  }) async {
+    final token = ++_fadeSequenceToken;
+    if (duration <= Duration.zero || steps <= 1) {
+      try {
+        unawaited(_audioHandler.player.setVolume(to.clamp(0.0, 1.0)));
+      } catch (_) {}
+      return;
+    }
+    final stepDelay = Duration(
+      milliseconds: (duration.inMilliseconds / steps).round().clamp(15, 200),
+    );
+    for (int i = 0; i <= steps; i++) {
+      if (_fadeSequenceToken != token) return;
+      final t = i / steps;
+      final vol = (from + (to - from) * t).clamp(0.0, 1.0);
+      try {
+        unawaited(_audioHandler.player.setVolume(vol));
+      } catch (_) {
+        return;
+      }
+      if (i < steps) {
+        await Future<void>.delayed(stepDelay);
+      }
+    }
+  }
 
   void _listenToPlayerStreams() {
     _audioHandler.onSkipToNext = playNext;
@@ -369,6 +410,35 @@ class PlayerController extends GetxController {
             pos.inSeconds >= 10 &&
             currentTrack.value != null) {
           _recordListeningHistory(currentTrack.value!);
+        }
+
+        // Crossfade & Gapless end-of-track fade-out + pre-advance
+        final cfSec = _crossfadeSeconds;
+        final totalDur = duration.value;
+        if (cfSec > 0 &&
+            !isRepeat.value &&
+            isPlaying.value &&
+            !_isAutoAdvancing &&
+            totalDur.inSeconds > cfSec + 3) {
+          final remainingMs = totalDur.inMilliseconds - pos.inMilliseconds;
+          final fadeWindowMs = cfSec * 1000;
+          if (remainingMs <= fadeWindowMs && remainingMs > 250) {
+            final ratio = (remainingMs / fadeWindowMs).clamp(0.06, 1.0);
+            _audioHandler.player.setVolume(ratio).catchError((_) {});
+          } else if (remainingMs <= 250 && remainingMs >= 0) {
+            _isAutoAdvancing = true;
+            Future.microtask(() async {
+              try {
+                await playNext();
+              } catch (e) {
+                debugPrint('[PlayerController] Crossfade advance error: $e');
+              } finally {
+                Future.delayed(const Duration(milliseconds: 1500), () {
+                  _isAutoAdvancing = false;
+                });
+              }
+            });
+          }
         }
       },
       onError: (Object e) {},
@@ -461,6 +531,12 @@ class PlayerController extends GetxController {
     );
 
     try {
+      final fadeIn = _smoothFadeEnabled || _crossfadeSeconds > 0;
+      if (fadeIn) {
+        unawaited(_audioHandler.player.setVolume(0.08));
+      } else {
+        unawaited(_audioHandler.player.setVolume(1.0));
+      }
       await _audioHandler.playTrack(
         trackId: track.trackId,
         title: track.title,
@@ -470,6 +546,14 @@ class PlayerController extends GetxController {
         artworkUrl: track.artworkUrl,
         duration: Duration(seconds: track.durationSeconds),
       );
+      if (fadeIn && token == _playSequenceToken) {
+        final fadeMs = (_crossfadeSeconds > 0)
+            ? (_crossfadeSeconds * 450).clamp(600, 2000)
+            : 650;
+        unawaited(
+          _rampVolume(0.08, 1.0, Duration(milliseconds: fadeMs), steps: 14),
+        );
+      }
 
       // Pre-buffer next track in advance so next skip is instantaneous
       if (token == _playSequenceToken) {
@@ -528,7 +612,16 @@ class PlayerController extends GetxController {
 
   Future<void> play() async {
     try {
-      await _audioHandler.play();
+      if (_smoothFadeEnabled) {
+        unawaited(_audioHandler.player.setVolume(0.08));
+        await _audioHandler.play();
+        unawaited(
+          _rampVolume(0.08, 1.0, const Duration(milliseconds: 550)),
+        );
+      } else {
+        unawaited(_audioHandler.player.setVolume(1.0));
+        await _audioHandler.play();
+      }
     } catch (e) {
       final msg = e.toString().toLowerCase();
       if (!msg.contains('interrupted') && !msg.contains('abort')) {
@@ -539,7 +632,16 @@ class PlayerController extends GetxController {
 
   Future<void> pause() async {
     try {
+      if (_smoothFadeEnabled && isPlaying.value) {
+        await _rampVolume(
+          _audioHandler.player.volume,
+          0.0,
+          const Duration(milliseconds: 360),
+          steps: 10,
+        );
+      }
       await _audioHandler.pause();
+      unawaited(_audioHandler.player.setVolume(1.0));
     } catch (e) {
       final msg = e.toString().toLowerCase();
       if (!msg.contains('interrupted') && !msg.contains('abort')) {

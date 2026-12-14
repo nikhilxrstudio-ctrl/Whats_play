@@ -334,34 +334,6 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
             actions: [
               IconButton(
                 icon: Icon(
-                  CupertinoIcons.bell,
-                  size: 20.sp,
-                  color: Colors.white,
-                ),
-                tooltip: 'Set as Ringtone',
-                onPressed: () {
-                  final track = controller.currentTrack.value;
-                  if (track != null) {
-                    RingtoneCutterSheet.show(context, track);
-                  }
-                },
-              ),
-              IconButton(
-                icon: Icon(
-                  CupertinoIcons.share,
-                  size: 20.sp,
-                  color: Colors.white,
-                ),
-                tooltip: 'Share Story Card',
-                onPressed: () {
-                  final track = controller.currentTrack.value;
-                  if (track != null) {
-                    ShareStoryCardSheet.show(context, track);
-                  }
-                },
-              ),
-              IconButton(
-                icon: Icon(
                   Icons.more_vert_rounded,
                   size: 22.sp,
                   color: Colors.white,
@@ -902,40 +874,97 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
   }
 
   Widget _buildScrollHint() {
-    return GestureDetector(
-      onTap: _scrollToLyrics,
-      child: Center(
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
-              width: 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.keyboard_arrow_up_rounded, size: 16.sp, color: const Color(0xFFB3B3B3)),
-              SizedBox(width: 4.w),
-              Flexible(
-                child: Text(
-                  'Swipe up for lyrics & similar tracks',
-                  style: TextStyle(
-                    color: const Color(0xFFB3B3B3),
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    Widget pillIcon({
+      required IconData icon,
+      required String tooltip,
+      required VoidCallback onTap,
+    }) {
+      return Tooltip(
+        message: tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20.r),
+          child: Container(
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.12),
+                width: 1,
               ),
-            ],
+            ),
+            child: Icon(icon, size: 17.sp, color: const Color(0xFFE0E0E0)),
           ),
         ),
-      ),
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        pillIcon(
+          icon: CupertinoIcons.bell,
+          tooltip: 'Set as Ringtone',
+          onTap: () {
+            final track = controller.currentTrack.value;
+            if (track != null) {
+              RingtoneCutterSheet.show(context, track);
+            }
+          },
+        ),
+        SizedBox(width: 8.w),
+        Flexible(
+          child: GestureDetector(
+            onTap: _scrollToLyrics,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    size: 16.sp,
+                    color: const Color(0xFFB3B3B3),
+                  ),
+                  SizedBox(width: 4.w),
+                  Flexible(
+                    child: Text(
+                      'Swipe up for lyrics',
+                      style: TextStyle(
+                        color: const Color(0xFFB3B3B3),
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 8.w),
+        pillIcon(
+          icon: CupertinoIcons.share,
+          tooltip: 'Share Story Card',
+          onTap: () {
+            final track = controller.currentTrack.value;
+            if (track != null) {
+              ShareStoryCardSheet.show(context, track);
+            }
+          },
+        ),
+      ],
     );
   }
 

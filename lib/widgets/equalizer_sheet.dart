@@ -470,6 +470,74 @@ class EqualizerSheet extends StatelessWidget {
                           ],
                         ),
                       ),
+                      SizedBox(height: 12.h),
+                      Container(
+                        padding: EdgeInsets.all(12.w),
+                        decoration: BoxDecoration(
+                          color: cardBg,
+                          borderRadius: BorderRadius.circular(16.r),
+                          border: Border.all(color: borderCol),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.waves_rounded,
+                                  color: AppColors.primary,
+                                  size: 18.sp,
+                                ),
+                                SizedBox(width: 6.w),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Crossfade & Gapless Flow',
+                                        style: TextStyle(
+                                          color: textPrimary,
+                                          fontSize: 13.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Smooth fade-in start, fade-out stop & transitions',
+                                        style: TextStyle(
+                                          color: textSecondary,
+                                          fontSize: 10.5.sp,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Switch.adaptive(
+                                  value: eqService.smoothFadeEnabled.value,
+                                  activeTrackColor: AppColors.primary,
+                                  onChanged: eqService.setSmoothFadeEnabled,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8.h),
+                            Wrap(
+                              spacing: 8.w,
+                              runSpacing: 6.h,
+                              children: [0, 2, 4, 6, 8, 10].map((sec) {
+                                final active =
+                                    eqService.crossfadeSeconds.value == sec;
+                                return _quickChip(
+                                  label: sec == 0 ? 'Off' : '${sec}s',
+                                  active: active,
+                                  onTap: () => eqService.setCrossfadeSeconds(sec),
+                                  cardBg: cardBg,
+                                  borderCol: borderCol,
+                                  textPrimary: textPrimary,
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
