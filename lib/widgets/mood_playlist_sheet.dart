@@ -212,14 +212,11 @@ class _MoodPlaylistSheetState extends State<MoodPlaylistSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.of(context).size.height * 0.85;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: GlassSurface(
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: GlassSurface(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
           topOpacity: 0.72,
           bottomOpacity: 0.88,
@@ -309,8 +306,7 @@ class _MoodPlaylistSheetState extends State<MoodPlaylistSheet> {
               ),
             ),
           ),
-        ),
-    );
+        );
   }
 
   Widget _buildBody() {

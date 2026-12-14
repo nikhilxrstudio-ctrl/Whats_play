@@ -72,6 +72,17 @@ android {
             }
         }
     }
+
+    packaging {
+        resources {
+            excludes += listOf(
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "**/*.proto",
+                "DebugProbesKt.bin"
+            )
+        }
+    }
 }
 
 flutter {

@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.0.24",
-  "build_number": 25,
-  "version_tag": "v1.0.24+25",
-  "version_name": "WhatsPlay Music 1.0.24(25)",
+  "latest_version": "1.0.25",
+  "build_number": 26,
+  "version_tag": "v1.0.25+26",
+  "version_name": "WhatsPlay Music 1.0.25(26)",
   "apk_url": "https://whats-play-web.vercel.app/downloads/WhatsPlay.apk",
-  "apk_size_bytes": 27985094,
-  "sha256": "03db049be20c079af9d5873f0922db7e3ef1091f66f46c7b80118356323ecc1c",
+  "apk_size_bytes": 27616883,
+  "sha256": "178767162d65e79fc7496ad0f0f9e8de5cd4352004b3db180b3e58f39bc18f87",
   "released_at": "Dec 14, 2026",
   "release_notes": [
-    "Reduced APK size by ~25% (35.5 MB -> 26.7 MB) with R8 shrinking, unused native lib removal & asset optimization, plus fixed direct APK download on Android browsers"
+    "Added 8 unique custom Android launcher icons (applied cleanly on app close), 6 new Google Fonts (14 total), 90s Alka Yagnik & 90s Old Hits on Home, Mood Playlist AI keyboard inset fix, and Search suggestions RxList crash fix"
   ]
 }

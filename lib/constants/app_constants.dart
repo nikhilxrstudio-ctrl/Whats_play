@@ -151,5 +151,21 @@ class AppConstants {
       imageUrl:
           'https://c.saavncdn.com/editorial/BestOf90sHindi_20251125041813_500x500.jpg',
     ),
+    ArtistCategoryModel(
+      id: 'alka_yagnik_90s',
+      name: '90s Alka Yagnik',
+      query: 'Alka Yagnik 90s hits',
+      categoryLabel: 'Artist',
+      imageUrl:
+          'https://c.saavncdn.com/artists/Alka_Yagnik_002_20220314192930_500x500.jpg',
+    ),
+    ArtistCategoryModel(
+      id: 'playlist_90s_old_hits',
+      name: '90s Old Hits',
+      query: '90s Hindi old songs',
+      categoryLabel: 'Playlist',
+      imageUrl:
+          'https://c.saavncdn.com/editorial/90sRomanceHindi_20260302042658_500x500.jpg',
+    ),
   ];
 }

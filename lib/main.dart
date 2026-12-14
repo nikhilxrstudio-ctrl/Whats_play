@@ -17,6 +17,7 @@ import 'controllers/player_controller.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'services/app_icon_service.dart';
 import 'services/app_update_service.dart';
 import 'services/audio_player_handler.dart';
 import 'services/auth_service.dart';
@@ -175,6 +176,8 @@ Future<void> main() async {
   Get.put<FontService>(fontService, permanent: true);
   final themeService = await ThemeService().init();
   Get.put<ThemeService>(themeService, permanent: true);
+  final appIconService = await AppIconService().init();
+  Get.put<AppIconService>(appIconService, permanent: true);
   final languageService = await MusicLanguageService().init();
   Get.put<MusicLanguageService>(languageService, permanent: true);
   Get.put<PlayerController>(

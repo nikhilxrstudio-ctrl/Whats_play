@@ -9,6 +9,7 @@ import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
 import '../routes/app_routes.dart';
 import '../screens/liked_songs_screen.dart';
+import '../services/app_icon_service.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/download_permission_service.dart';
@@ -611,6 +612,25 @@ class ProfileView extends StatelessWidget {
               }),
               Divider(height: 1, color: AppColors.cardBorder),
               Obx(() {
+                final iconService = Get.isRegistered<AppIconService>()
+                    ? AppIconService.to
+                    : null;
+                final currentName =
+                    iconService?.currentOption.displayName ?? 'Classic Emerald';
+                return _buildSettingTile(
+                  icon: Icons.apps_rounded,
+                  title: 'App Icon',
+                  subtitle: 'Current: $currentName • Tap to change',
+                  trailing: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: AppColors.textMuted,
+                    size: 13.sp,
+                  ),
+                  onTap: () => _showAppIconPickerSheet(context),
+                );
+              }),
+              Divider(height: 1, color: AppColors.cardBorder),
+              Obx(() {
                 final langService = Get.isRegistered<MusicLanguageService>()
                     ? MusicLanguageService.to
                     : null;
@@ -1187,6 +1207,197 @@ class ProfileView extends StatelessWidget {
         ),
       ),
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      isScrollControlled: true,
+    );
+  }
+
+  void _showAppIconPickerSheet(BuildContext context) {
+    final iconService = Get.isRegistered<AppIconService>()
+        ? AppIconService.to
+        : Get.put(AppIconService(), permanent: true);
+
+    Get.bottomSheet<void>(
+      GlassSurface(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        topOpacity: AppColors.isDark ? 0.72 : 0.86,
+        bottomOpacity: AppColors.isDark ? 0.88 : 0.96,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+              child: Obx(() {
+                final activeId = iconService.selectedIconId.value;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40.w,
+                        height: 4.h,
+                        decoration: BoxDecoration(
+                          color: AppColors.textMuted.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(2.r),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'Choose App Icon',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      'Pick your favorite WhatsPlay launcher icon style. Your home screen updates in a few seconds.',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5.sp,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.5,
+                      ),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: AppIconService.availableIcons.length,
+                        separatorBuilder: (_, _) => SizedBox(height: 10.h),
+                        itemBuilder: (context, index) {
+                          final option = AppIconService.availableIcons[index];
+                          final isSelected = option.id == activeId;
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(16.r),
+                            onTap: () async {
+                              HapticFeedback.selectionClick();
+                              final switched =
+                                  await iconService.setAppIcon(option.id);
+                              if (Get.isBottomSheetOpen == true) {
+                                Get.back<void>();
+                              }
+                              if (switched) {
+                                Get.snackbar(
+                                  'App Icon Saved',
+                                  '${option.displayName} will update after you close or restart the app.',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                  backgroundColor: AppColors.surfaceLight,
+                                  colorText: AppColors.textPrimary,
+                                  duration: const Duration(seconds: 3),
+                                );
+                              }
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              padding: EdgeInsets.all(12.w),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.surfaceHighlight
+                                    : AppColors.surface,
+                                borderRadius: BorderRadius.circular(14.r),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : AppColors.cardBorder,
+                                  width: isSelected ? 1.2 : 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    child: Image.asset(
+                                      option.assetPath,
+                                      width: 46.w,
+                                      height: 46.w,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                option.displayName,
+                                                style: TextStyle(
+                                                  color: AppColors.textPrimary,
+                                                  fontSize: 14.5.sp,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 7.w,
+                                                vertical: 2.h,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.surfaceLight,
+                                                borderRadius:
+                                                    BorderRadius.circular(6.r),
+                                              ),
+                                              child: Text(
+                                                option.badge,
+                                                style: TextStyle(
+                                                  color: AppColors.textSecondary,
+                                                  fontSize: 10.sp,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        SizedBox(height: 3.h),
+                                        Text(
+                                          option.tagline,
+                                          style: TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 11.5.sp,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Icon(
+                                    isSelected
+                                        ? Icons.check_circle_rounded
+                                        : Icons.radio_button_unchecked_rounded,
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.textMuted,
+                                    size: 20.sp,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ),
+      ),
       barrierColor: Colors.black.withValues(alpha: 0.45),
       isScrollControlled: true,
     );

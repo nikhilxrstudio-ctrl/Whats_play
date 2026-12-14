@@ -70,6 +70,42 @@ class FontService extends GetxService {
       tagline: 'Stylish cursive script for a lyrical vibe',
       badge: 'Cursive',
     ),
+    AppFontOption(
+      fontFamily: 'Montserrat',
+      displayName: 'Montserrat',
+      tagline: 'Bold & iconic urban music-poster sans',
+      badge: 'Popular',
+    ),
+    AppFontOption(
+      fontFamily: 'Nunito',
+      displayName: 'Nunito',
+      tagline: 'Friendly rounded geometric sans, soft & warm',
+      badge: 'Rounded',
+    ),
+    AppFontOption(
+      fontFamily: 'Space Grotesk',
+      displayName: 'Space Grotesk',
+      tagline: 'Futuristic tech-inspired display sans',
+      badge: 'Tech',
+    ),
+    AppFontOption(
+      fontFamily: 'Playfair Display',
+      displayName: 'Playfair Display',
+      tagline: 'Classic high-contrast editorial serif',
+      badge: 'Serif',
+    ),
+    AppFontOption(
+      fontFamily: 'Pacifico',
+      displayName: 'Pacifico',
+      tagline: 'Smooth retro brush script with personality',
+      badge: 'Script',
+    ),
+    AppFontOption(
+      fontFamily: 'JetBrains Mono',
+      displayName: 'JetBrains Mono',
+      tagline: 'Crisp studio monospace for a minimal vibe',
+      badge: 'Mono',
+    ),
   ];
 
   final RxString selectedFontFamily = 'Roboto'.obs;

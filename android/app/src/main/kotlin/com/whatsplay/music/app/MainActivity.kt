@@ -35,6 +35,7 @@ class MainActivity : AudioServiceActivity() {
         private const val PREFS_NAME = "whatsplay_permissions"
         private const val KEY_DOWNLOAD_PERMISSION_ASKED = "download_permission_asked"
         private const val KEY_MIC_PERMISSION_ASKED = "mic_permission_asked"
+        private const val KEY_PENDING_ICON_ALIAS = "pending_app_icon_alias"
     }
 
     private var pendingPermissionResult: MethodChannel.Result? = null
@@ -52,6 +53,7 @@ class MainActivity : AudioServiceActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        applyPendingAppIconIfNeeded()
         super.onCreate(savedInstanceState)
         if (isIdentifySongIntent(intent)) {
             pendingIdentifySongIntent = true
@@ -92,6 +94,11 @@ class MainActivity : AudioServiceActivity() {
             when (call.method) {
                 "getAppInfo" -> {
                     result.success(readInstalledAppInfo())
+                }
+
+                "setAppIcon" -> {
+                    val aliasName = call.argument<String>("alias").orEmpty().trim()
+                    result.success(queueLauncherIconSwitch(aliasName))
                 }
 
                 "getUpdatesDirectory" -> {
@@ -540,6 +547,7 @@ class MainActivity : AudioServiceActivity() {
         }
         stopAndReleaseRecorder()
         stopAndReleaseSpeechRecognizer()
+        applyPendingAppIconIfNeeded()
         super.onDestroy()
     }
 
@@ -715,6 +723,65 @@ class MainActivity : AudioServiceActivity() {
                 rec.destroy()
             } catch (_: Exception) {
             }
+        }
+    }
+
+    private fun queueLauncherIconSwitch(aliasName: String): Boolean {
+        val validAliases = listOf(
+            "com.whatsplay.music.app.MainActivityDefault",
+            "com.whatsplay.music.app.MainActivityVinyl",
+            "com.whatsplay.music.app.MainActivityMinimal",
+            "com.whatsplay.music.app.MainActivityGold",
+            "com.whatsplay.music.app.MainActivityCyber",
+            "com.whatsplay.music.app.MainActivityCrimson",
+            "com.whatsplay.music.app.MainActivityOcean",
+            "com.whatsplay.music.app.MainActivitySunset",
+        )
+        if (!validAliases.contains(aliasName)) return false
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_PENDING_ICON_ALIAS, aliasName)
+            .commit()
+        return true
+    }
+
+    private fun applyPendingAppIconIfNeeded() {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val pendingAlias = prefs.getString(KEY_PENDING_ICON_ALIAS, null)?.trim()
+        if (pendingAlias.isNullOrEmpty()) return
+        prefs.edit().remove(KEY_PENDING_ICON_ALIAS).commit()
+        switchLauncherIcon(pendingAlias)
+    }
+
+    private fun switchLauncherIcon(aliasName: String): Boolean {
+        val aliases = listOf(
+            "com.whatsplay.music.app.MainActivityDefault",
+            "com.whatsplay.music.app.MainActivityVinyl",
+            "com.whatsplay.music.app.MainActivityMinimal",
+            "com.whatsplay.music.app.MainActivityGold",
+            "com.whatsplay.music.app.MainActivityCyber",
+            "com.whatsplay.music.app.MainActivityCrimson",
+            "com.whatsplay.music.app.MainActivityOcean",
+            "com.whatsplay.music.app.MainActivitySunset",
+        )
+        if (!aliases.contains(aliasName)) return false
+        return try {
+            val pm = applicationContext.packageManager
+            for (alias in aliases) {
+                val state = if (alias == aliasName) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                }
+                pm.setComponentEnabledSetting(
+                    android.content.ComponentName(applicationContext, alias),
+                    state,
+                    PackageManager.DONT_KILL_APP,
+                )
+            }
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
