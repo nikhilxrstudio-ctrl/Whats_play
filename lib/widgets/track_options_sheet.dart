@@ -10,6 +10,7 @@ import '../models/artist_category_model.dart';
 import '../models/track_model.dart';
 import '../routes/app_routes.dart';
 import 'add_to_collection_sheet.dart';
+import 'share_story_card_sheet.dart';
 
 class TrackOptionsSheet {
   static void show(
@@ -211,6 +212,28 @@ class TrackOptionsSheet {
                           playerCtrl.toggleDownload(track);
                         },
                       ),
+
+                    // Option: Share Song Story Card
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        CupertinoIcons.share,
+                        color: AppColors.textPrimary,
+                        size: 22.sp,
+                      ),
+                      title: Text(
+                        'Share Story Card',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14.5.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.pop(bottomSheetContext);
+                        ShareStoryCardSheet.show(effectiveContext, track);
+                      },
+                    ),
 
                     // Option 3: Remove from current custom playlist (if in playlist view)
                     if (currentPlaylistId != null && musicCtrl != null)

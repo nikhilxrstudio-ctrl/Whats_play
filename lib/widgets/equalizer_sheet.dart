@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../constants/app_colors.dart';
 import '../services/equalizer_service.dart';
+import 'glass_surface.dart';
 
 class EqualizerSheet extends StatelessWidget {
   const EqualizerSheet({super.key});
@@ -21,7 +22,6 @@ class EqualizerSheet extends StatelessWidget {
     final eqService = Get.find<EqualizerService>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final sheetBg = isDark ? const Color(0xFF16181A) : Colors.white;
     final cardBg = isDark
         ? Colors.white.withValues(alpha: 0.05)
         : Colors.black.withValues(alpha: 0.04);
@@ -34,16 +34,16 @@ class EqualizerSheet extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      child: Container(
+      child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.86,
         ),
-        decoration: BoxDecoration(
-          color: sheetBg,
+        child: GlassSurface(
+          blurSigma: 22.0,
+          topOpacity: 0.72,
+          bottomOpacity: 0.90,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-          border: Border(top: BorderSide(color: borderCol)),
-        ),
-        child: Obx(() {
+          child: Obx(() {
           final enabled = eqService.isEnabled.value;
           final activePreset = eqService.activePreset.value;
 
@@ -477,6 +477,7 @@ class EqualizerSheet extends StatelessWidget {
             ],
           );
         }),
+        ),
       ),
     );
   }

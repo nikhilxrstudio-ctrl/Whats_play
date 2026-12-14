@@ -13,6 +13,7 @@ import '../services/lyrics_service.dart';
 import '../utils/artwork_color_extractor.dart';
 import '../widgets/add_to_collection_sheet.dart';
 import '../widgets/equalizer_sheet.dart';
+import '../widgets/share_story_card_sheet.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/spotify_back_button.dart';
 
@@ -330,6 +331,20 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               ],
             ),
             actions: [
+              IconButton(
+                icon: Icon(
+                  CupertinoIcons.share,
+                  size: 20.sp,
+                  color: Colors.white,
+                ),
+                tooltip: 'Share Story Card',
+                onPressed: () {
+                  final track = controller.currentTrack.value;
+                  if (track != null) {
+                    ShareStoryCardSheet.show(context, track);
+                  }
+                },
+              ),
               IconButton(
                 icon: Icon(
                   Icons.more_vert_rounded,

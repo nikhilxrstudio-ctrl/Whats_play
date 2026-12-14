@@ -7,6 +7,7 @@ import '../constants/app_colors.dart';
 import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
 import '../models/track_model.dart';
+import 'glass_surface.dart';
 import 'playlist_icon_helper.dart';
 
 class AddToCollectionSheet {
@@ -30,11 +31,11 @@ class AddToCollectionSheet {
                 AppColors.isDark ? Brightness.light : Brightness.dark,
             systemNavigationBarDividerColor: Colors.transparent,
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-            ),
+          child: GlassSurface(
+            blurSigma: 22.0,
+            topOpacity: 0.72,
+            bottomOpacity: 0.90,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
             child: SafeArea(
               top: false,
               bottom: true,
