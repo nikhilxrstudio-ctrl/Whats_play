@@ -50,6 +50,12 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             val releaseKeystore = keystoreProperties.getProperty("storeFile")?.let { file(it) }
             if (releaseKeystore != null && releaseKeystore.exists()) {
                 signingConfig = signingConfigs.getByName("release")

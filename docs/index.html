@@ -96,8 +96,8 @@
         "name": "Whats Play Music Player",
         "applicationCategory": "MusicApplication",
         "operatingSystem": "Android",
-        "softwareVersion": "1.0.23",
-        "fileSize": "31.6 MB",
+        "softwareVersion": "1.0.24",
+        "fileSize": "26.7 MB",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "offers": {
@@ -1101,7 +1101,7 @@
         <!-- Download APK Button -->
         <a href="downloads/WhatsPlay.apk" id="main-download-btn" class="btn btn-primary" download="WhatsPlay.apk"
           onclick="onDownloadClick('Website Hero Download', event)">
-          ⬇️ Download APK (31.6 MB)
+          ⬇️ Download APK (26.7 MB)
         </a>
         <!-- Quick Open App Pill (Opens native app if already installed on phone) -->
         <button type="button" id="main-open-btn" onclick="launchAppWithFallback()"
@@ -1136,13 +1136,13 @@
       <div id="install-guide" class="install-guide-card">
         <div class="guide-header">
           <span class="pulse-dot" id="download-pulse-dot"></span>
-          <strong id="download-header-title">Downloading WhatsPlay.apk (31.6 MB)...</strong>
+          <strong id="download-header-title">Downloading WhatsPlay.apk (26.7 MB)...</strong>
         </div>
 
         <!-- Live Progress Bar & Cancel Button -->
         <div id="download-progress-container" style="margin: 12px 0;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; margin-bottom:6px; color:#1DB954; font-weight:700;">
-            <span id="download-status-label">Downloading APK (31.6 MB)...</span>
+            <span id="download-status-label">Downloading APK (26.7 MB)...</span>
             <span id="download-progress-pct">0%</span>
           </div>
           <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
@@ -1250,14 +1250,14 @@
     <div class="changelog-container">
       <div class="changelog-header">
         <div class="version-meta">
-          <span class="version-badge">v1.0.23 • Latest Release</span>
+          <span class="version-badge">v1.0.24 • Latest Release</span>
           <span class="release-date">December 2026</span>
           <span class="arch-badge">Android 7.0+ (arm64-v8a)</span>
         </div>
         <div class="changelog-actions">
           <a href="downloads/WhatsPlay.apk" id="changelog-download-btn" class="btn btn-sm btn-primary"
             download="WhatsPlay.apk" onclick="onDownloadClick('Website Changelog Download', event)">
-            ⬇️ Download APK (31.6 MB)
+            ⬇️ Download APK (26.7 MB)
           </a>
           <button type="button" id="changelog-open-btn" onclick="launchAppWithFallback()"
             class="btn btn-sm btn-secondary btn-open-pill">
@@ -1507,9 +1507,9 @@
     // =========================================================================
     // WhatsPlay Smart App Detection & Deep Link Launcher
     // =========================================================================
-    const LATEST_VERSION = 'v1.0.23';
+    const LATEST_VERSION = 'v1.0.24';
     const APK_URL = 'downloads/WhatsPlay.apk';
-    const APK_SIZE = '31.6 MB';
+    const APK_SIZE = '26.7 MB';
     const APP_SCHEME = 'whatsplay://open';
     const APP_SCHEME_ALT = 'whatsplay://blend';
     const ANDROID_PACKAGE = 'com.whatsplay.music.app';
@@ -1751,70 +1751,10 @@
         console.debug('[WhatsPlay] Telemetry error:', e);
       }
 
-      // Start streaming file with progress tracking
-      if (activeDownloadXhr) {
-        try { activeDownloadXhr.abort(); } catch(e) {}
-      }
-
-      const xhr = new XMLHttpRequest();
-      activeDownloadXhr = xhr;
-      xhr.open('GET', APK_URL, true);
-      xhr.responseType = 'blob';
-
-      xhr.onprogress = function(event) {
-        if (event.lengthComputable && event.total > 0) {
-          const pct = Math.min(99, Math.round((event.loaded / event.total) * 100));
-          currentProgressPercent = pct;
-          updateDownloadProgressUI(pct, 'Downloading WhatsPlay.apk (31.6 MB)...');
-        }
-      };
-
-      xhr.onload = function() {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          currentProgressPercent = 100;
-          updateDownloadProgressUI(100, 'Download complete (100%)!');
-
-          // Trigger save of APK Blob
-          try {
-            const blob = xhr.response;
-            const blobUrl = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = blobUrl;
-            a.download = 'WhatsPlay.apk';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(function() {
-              window.URL.revokeObjectURL(blobUrl);
-              a.remove();
-            }, 1000);
-          } catch(e) {
-            window.location.href = APK_URL;
-          }
-
-          updateDownloadStatus('Success', '100%');
-          onDownloadSuccessUI();
-        } else {
-          updateDownloadStatus('Failed', currentProgressPercent + '%', 'HTTP ' + xhr.status);
-          onDownloadFailedUI();
-        }
-        activeDownloadXhr = null;
-      };
-
-      xhr.onerror = function() {
-        updateDownloadStatus('Failed', currentProgressPercent + '%', 'Network Error');
-        onDownloadFailedUI();
-        window.location.href = APK_URL;
-        activeDownloadXhr = null;
-      };
-
-      xhr.onabort = function() {
-        updateDownloadStatus('Cancelled', currentProgressPercent + '%', 'User Cancelled');
-        onDownloadCancelledUI();
-        activeDownloadXhr = null;
-      };
-
-      xhr.send();
+      // Native browser download handles APK_URL directly (no blob: URL issues on Android)
+      updateDownloadProgressUI(100, 'Download started in browser (' + APK_SIZE + ')');
+      updateDownloadStatus('Success', '100%');
+      onDownloadSuccessUI();
     }
 
     function cancelCurrentDownload() {
@@ -1927,8 +1867,8 @@
       if (statusLabel) statusLabel.textContent = '❌ Download Cancelled';
       if (title) title.textContent = 'Download Cancelled';
       if (cancelNotice) cancelNotice.textContent = 'Cancelled by user. Tap Download to retry anytime.';
-      if (dlBtn) dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (31.6 MB)';
-      if (changelogDlBtn) changelogDlBtn.innerHTML = '⬇️ Download APK (31.6 MB)';
+      if (dlBtn) dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (26.7 MB)';
+      if (changelogDlBtn) changelogDlBtn.innerHTML = '⬇️ Download APK (26.7 MB)';
       if (pulseDot) pulseDot.style.background = '#ff453a';
     }
 
@@ -1947,11 +1887,11 @@
     const autoDownload = pageParams.get('download') === '1' || pageParams.get('dl') === '1';
 
     function onDownloadClick(sourceName, event) {
-      if (event) {
-        try { event.preventDefault(); } catch(e) {}
-      }
       const effectiveSource = querySource || sourceName || 'Website Landing Page';
       startApkDownload(effectiveSource);
+      if (!event) {
+        window.location.assign(APK_URL);
+      }
       const guide = document.getElementById('install-guide');
       if (guide) {
         guide.style.display = 'block';
@@ -2060,7 +2000,7 @@
         // First visit or downloading state
         if (dlBtn) {
           dlBtn.className = 'btn btn-primary';
-          dlBtn.innerHTML = '⬇️ Download APK (31.6 MB)';
+          dlBtn.innerHTML = '⬇️ Download APK (26.7 MB)';
         }
         if (openBtn) {
           openBtn.className = 'btn btn-secondary btn-open-pill';
@@ -2068,7 +2008,7 @@
         }
         if (changelogDlBtn) {
           changelogDlBtn.className = 'btn btn-sm btn-primary';
-          changelogDlBtn.innerHTML = '⬇️ Download APK (31.6 MB)';
+          changelogDlBtn.innerHTML = '⬇️ Download APK (26.7 MB)';
         }
         if (changelogOpenBtn) {
           changelogOpenBtn.className = 'btn btn-sm btn-secondary btn-open-pill';
