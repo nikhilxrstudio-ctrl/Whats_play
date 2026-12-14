@@ -2016,13 +2016,40 @@
       }, 1600);
     }
 
+    function isMobileDevice() {
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+    }
+
     function updateAppButtons() {
+      const isMobile = isMobileDevice();
       const dlBtn = document.getElementById('main-download-btn');
       const openBtn = document.getElementById('main-open-btn');
       const changelogDlBtn = document.getElementById('changelog-download-btn');
       const changelogOpenBtn = document.getElementById('changelog-open-btn');
       const subtext = document.getElementById('hero-subtext');
       const guide = document.getElementById('install-guide');
+
+      if (!isMobile) {
+        if (openBtn) openBtn.style.display = 'none';
+        if (changelogOpenBtn) changelogOpenBtn.style.display = 'none';
+        if (dlBtn) {
+          dlBtn.className = 'btn btn-primary';
+          dlBtn.innerHTML = '⬇️ Download APK (' + APK_SIZE + ')';
+        }
+        if (changelogDlBtn) {
+          changelogDlBtn.className = 'btn btn-sm btn-primary';
+          changelogDlBtn.innerHTML = '⬇️ Download APK (' + APK_SIZE + ')';
+        }
+        if (subtext) {
+          subtext.innerHTML = `
+            <span style="color: #B3B3B3;">Download the Android APK above and install it on your Android device</span>
+          `;
+        }
+        return;
+      }
+
+      if (openBtn) openBtn.style.display = '';
+      if (changelogOpenBtn) changelogOpenBtn.style.display = '';
 
       const installedVersion = localStorage.getItem('whatsplay_installed_version');
       const isInstalled = localStorage.getItem('whatsplay_app_installed') === 'true' && installedVersion === LATEST_VERSION;
