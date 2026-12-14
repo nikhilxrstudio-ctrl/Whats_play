@@ -99,8 +99,8 @@
         "name": "Whats Play Music Player",
         "applicationCategory": "MusicApplication",
         "operatingSystem": "Android",
-        "softwareVersion": "1.0.25",
-        "fileSize": "26.3 MB",
+        "softwareVersion": "1.0.26",
+        "fileSize": "27.9 MB",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "offers": {
@@ -1172,7 +1172,7 @@
         <!-- Download APK Button -->
         <a href="downloads/WhatsPlay.apk" id="main-download-btn" class="btn btn-primary" download="WhatsPlay.apk"
           onclick="onDownloadClick('Website Hero Download', event)">
-          ⬇️ Download APK (26.3 MB)
+          ⬇️ Download APK (27.9 MB)
         </a>
         <!-- Quick Open App Pill (Opens native app if already installed on phone) -->
         <button type="button" id="main-open-btn" onclick="launchAppWithFallback()"
@@ -1198,13 +1198,13 @@
       <div id="install-guide" class="install-guide-card">
         <div class="guide-header">
           <span class="pulse-dot" id="download-pulse-dot"></span>
-          <strong id="download-header-title">Downloading WhatsPlay.apk (26.3 MB)...</strong>
+          <strong id="download-header-title">Downloading WhatsPlay.apk (27.9 MB)...</strong>
         </div>
 
         <!-- Live Progress Bar & Cancel Button -->
         <div id="download-progress-container" style="margin: 12px 0;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; margin-bottom:6px; color:#1DB954; font-weight:700;">
-            <span id="download-status-label">Downloading APK (26.3 MB)...</span>
+            <span id="download-status-label">Downloading APK (27.9 MB)...</span>
             <span id="download-progress-pct">0%</span>
           </div>
           <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
@@ -1319,14 +1319,14 @@
     <div class="changelog-container">
       <div class="changelog-header">
         <div class="version-meta">
-          <span class="version-badge">v1.0.25 • Latest Release</span>
+          <span class="version-badge">v1.0.26 • Latest Release</span>
           <span class="release-date">December 2026</span>
           <span class="arch-badge">Android 7.0+ (arm64-v8a)</span>
         </div>
         <div class="changelog-actions">
           <a href="downloads/WhatsPlay.apk" id="changelog-download-btn" class="btn btn-sm btn-primary"
             download="WhatsPlay.apk" onclick="onDownloadClick('Website Changelog Download', event)">
-            ⬇️ Download APK (26.3 MB)
+            ⬇️ Download APK (27.9 MB)
           </a>
           <button type="button" id="changelog-open-btn" onclick="launchAppWithFallback()"
             class="btn btn-sm btn-secondary btn-open-pill">
@@ -1589,9 +1589,9 @@
     // =========================================================================
     // WhatsPlay Smart App Detection & Deep Link Launcher
     // =========================================================================
-    const LATEST_VERSION = 'v1.0.25';
+    const LATEST_VERSION = 'v1.0.26';
     const APK_URL = 'downloads/WhatsPlay.apk';
-    const APK_SIZE = '26.3 MB';
+    const APK_SIZE = '27.9 MB';
     const APP_SCHEME = 'whatsplay://open';
     const APP_SCHEME_ALT = 'whatsplay://blend';
     const ANDROID_PACKAGE = 'com.whatsplay.music.app';
@@ -1949,8 +1949,8 @@
       if (statusLabel) statusLabel.textContent = '❌ Download Cancelled';
       if (title) title.textContent = 'Download Cancelled';
       if (cancelNotice) cancelNotice.textContent = 'Cancelled by user. Tap Download to retry anytime.';
-      if (dlBtn) dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (26.3 MB)';
-      if (changelogDlBtn) changelogDlBtn.innerHTML = '⬇️ Download APK (26.3 MB)';
+      if (dlBtn) dlBtn.innerHTML = '⬇️ Download WhatsPlay.apk (27.9 MB)';
+      if (changelogDlBtn) changelogDlBtn.innerHTML = '⬇️ Download APK (27.9 MB)';
       if (pulseDot) pulseDot.style.background = '#ff453a';
     }
 
@@ -2082,7 +2082,7 @@
         // First visit or downloading state
         if (dlBtn) {
           dlBtn.className = 'btn btn-primary';
-          dlBtn.innerHTML = '⬇️ Download APK (26.3 MB)';
+          dlBtn.innerHTML = '⬇️ Download APK (27.9 MB)';
         }
         if (openBtn) {
           openBtn.className = 'btn btn-secondary btn-open-pill';
@@ -2090,7 +2090,7 @@
         }
         if (changelogDlBtn) {
           changelogDlBtn.className = 'btn btn-sm btn-primary';
-          changelogDlBtn.innerHTML = '⬇️ Download APK (26.3 MB)';
+          changelogDlBtn.innerHTML = '⬇️ Download APK (27.9 MB)';
         }
         if (changelogOpenBtn) {
           changelogOpenBtn.className = 'btn btn-sm btn-secondary btn-open-pill';
