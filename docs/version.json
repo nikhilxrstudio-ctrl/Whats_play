@@ -1,13 +1,18 @@
 {
-  "latest_version": "1.0.27",
-  "build_number": 28,
-  "version_tag": "v1.0.27+28",
-  "version_name": "WhatsPlay Music 1.0.27(28)",
+  "latest_version": "1.0.28",
+  "build_number": 29,
+  "version_tag": "v1.0.28+29",
+  "version_name": "WhatsPlay Music 1.0.28(29)",
   "apk_url": "https://whats-play-web.vercel.app/downloads/WhatsPlay.apk",
-  "apk_size_bytes": 30235795,
-  "sha256": "5256e1cba0b4b66fcd07f1e9f58297012851247191d36cde2e56c00519475620",
+  "apk_size_bytes": 32099706,
+  "sha256": "e95b886ecb06e981c8e9838bb615cacbc33227a538ec61a21a05a60723554a92",
   "released_at": "Dec 14, 2026",
   "release_notes": [
-    "100% full-bleed custom Android adaptive icon foregrounds matching the main WhatsPlay launcher logo"
+    "Car / Driving Mode with automatic Samsung & Android driving detection",
+    "5-Band Equalizer, Bass Booster, Lo-Fi FX & Smooth Crossfade playback",
+    "4 Android Home Screen Music Widgets (4x1, 2x2 vinyl disc & AI Mood Playlists)",
+    "Ringtone Cutter & Setter with smart hook suggestions",
+    "Instagram & WhatsApp Song Story Cards with deep links",
+    "AI Playlists filter in Your Library & last-played progress cache"
   ]
 }
