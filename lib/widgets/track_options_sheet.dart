@@ -10,6 +10,7 @@ import '../models/artist_category_model.dart';
 import '../models/track_model.dart';
 import '../routes/app_routes.dart';
 import 'add_to_collection_sheet.dart';
+import 'ringtone_cutter_sheet.dart';
 import 'share_story_card_sheet.dart';
 
 class TrackOptionsSheet {
@@ -232,6 +233,28 @@ class TrackOptionsSheet {
                       onTap: () {
                         Navigator.pop(bottomSheetContext);
                         ShareStoryCardSheet.show(effectiveContext, track);
+                      },
+                    ),
+
+                    // Option: Set as Ringtone
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        CupertinoIcons.bell,
+                        color: AppColors.textPrimary,
+                        size: 22.sp,
+                      ),
+                      title: Text(
+                        'Set as Ringtone',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14.5.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.pop(bottomSheetContext);
+                        RingtoneCutterSheet.show(effectiveContext, track);
                       },
                     ),
 

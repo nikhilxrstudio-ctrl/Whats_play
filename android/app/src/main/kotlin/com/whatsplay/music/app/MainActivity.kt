@@ -30,6 +30,7 @@ class MainActivity : AudioServiceActivity() {
     companion object {
         private const val DEVICE_ACTIONS_CHANNEL = "com.whatsplay.music.app/device_actions"
         private const val HOME_WIDGET_CHANNEL = "com.whatsplay.music.app/home_widget"
+        private const val RINGTONE_CHANNEL = "com.whatsplay.music.app/ringtone"
         private const val DOWNLOAD_PERMISSION_REQUEST_CODE = 4201
         private const val MIC_PERMISSION_REQUEST_CODE = 4202
         private const val SYSTEM_SPEECH_REQUEST_CODE = 4203
@@ -286,6 +287,43 @@ class MainActivity : AudioServiceActivity() {
         }
         isEngineActive = true
         registerWidgetActionReceiver()
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            RINGTONE_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "canWriteSettings" -> {
+                    result.success(RingtoneHelper.canWriteSettings(applicationContext))
+                }
+
+                "openWriteSettings" -> {
+                    RingtoneHelper.openWriteSettings(this)
+                    result.success(true)
+                }
+
+                "trimAndSetRingtone" -> {
+                    val sourcePath = call.argument<String>("sourcePath").orEmpty()
+                    val title = call.argument<String>("title").orEmpty()
+                    val startMs = call.argument<Number>("startMs")?.toLong() ?: 0L
+                    val endMs = call.argument<Number>("endMs")?.toLong() ?: 30_000L
+                    Thread {
+                        val status = RingtoneHelper.trimAndSetRingtone(
+                            applicationContext,
+                            sourcePath,
+                            title,
+                            startMs,
+                            endMs,
+                        )
+                        mainHandler.post {
+                            result.success(status)
+                        }
+                    }.start()
+                }
+
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun registerWidgetActionReceiver() {

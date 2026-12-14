@@ -13,6 +13,7 @@ import '../services/lyrics_service.dart';
 import '../utils/artwork_color_extractor.dart';
 import '../widgets/add_to_collection_sheet.dart';
 import '../widgets/equalizer_sheet.dart';
+import '../widgets/ringtone_cutter_sheet.dart';
 import '../widgets/share_story_card_sheet.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/spotify_back_button.dart';
@@ -331,6 +332,20 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               ],
             ),
             actions: [
+              IconButton(
+                icon: Icon(
+                  CupertinoIcons.bell,
+                  size: 20.sp,
+                  color: Colors.white,
+                ),
+                tooltip: 'Set as Ringtone',
+                onPressed: () {
+                  final track = controller.currentTrack.value;
+                  if (track != null) {
+                    RingtoneCutterSheet.show(context, track);
+                  }
+                },
+              ),
               IconButton(
                 icon: Icon(
                   CupertinoIcons.share,
