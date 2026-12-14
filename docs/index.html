@@ -1125,8 +1125,8 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <div class="site-nav-scroll">
           <a href="#top" class="nav-section-link active" aria-current="page">Home</a>
-          <a href="#capabilities" class="nav-section-link">Features</a>
-          <a href="#android-apk" class="nav-section-link">Download APK</a>
+          <a href="#screenshots" class="nav-section-link">Features</a>
+          <a href="#android-apk" class="nav-section-link">Download</a>
           <a href="#changelog" class="nav-section-link">Updates</a>
           <a href="#faq" class="nav-section-link">FAQ</a>
           <a href="#about" class="nav-section-link">About</a>
@@ -1263,12 +1263,6 @@
   </header>
 
   <main class="container">
-    <section aria-labelledby="intro-heading" class="seo-intro-panel">
-      <h2 class="section-title" id="intro-heading">Free Android Music Player Without In-App Ads</h2>
-      <p><strong>Whats Play Music Player</strong> (also searched as <strong>WhatsPlay Music Player</strong>) is a free, open-source Android music player and Indian music discovery app engineered in Flutter. Built with zero in-app banner or interstitial ads and zero forced subscriptions, it pairs <strong>JioSaavn</strong> regional Indian feeds with decentralized <strong>Audius</strong> independent audio streams in one clean interface—and works immediately in guest mode without requiring sign-in.</p>
-      <p>Discover trending <a href="regional-indian-music/">Bollywood, Punjabi, Gujarati, and Hindi songs</a>, explore live <a href="music-discovery/">India Superhits Top 50 charts</a>, download tracks into your <a href="offline-music-player/">offline SQLite music library</a>, enjoy a <a href="music-player-without-ads/">free music app without ads</a>, compare independent <a href="music-player-alternatives/">free Spotify alternatives for Android</a>, read plain-text song lyrics, and keep listening with native Android background and lock-screen playback—ideal if you want a lightweight, ad-free Indian music streaming app APK without monthly subscriptions.</p>
-    </section>
-
     <h2 class="section-title" id="screenshots">App Showcase &amp; Feature Highlights</h2>
     <div style="margin: 0 auto 28px; max-width: 1120px; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.45); border: 1px solid rgba(30,215,96,0.18);">
       <img src="assets/screenshots/editorial_showcase_banner.jpg" alt="Whats Play Music Player 5-in-1 feature showcase: Ad-Free, AI Mood Playlists, Dark and Light Mode, Offline and Background Play, and Custom Fonts" width="1600" height="900" loading="lazy" decoding="async" style="width: 100%; height: auto; display: block;" />
@@ -1314,98 +1308,6 @@
         <div class="screenshot-info">
           <strong>Custom App Icons</strong>
           <p>Switch between 8 unique Android launcher icon styles anytime</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- App Updates & What's New Changelog Section -->
-    <h2 class="section-title" id="changelog">What's New in Latest Release</h2>
-
-    <div class="changelog-container">
-      <div class="changelog-header">
-        <div class="version-meta">
-          <span class="version-badge">v1.0.27 • Latest Release</span>
-          <span class="release-date">December 2026</span>
-          <span class="arch-badge">Android 7.0+ (arm64-v8a)</span>
-        </div>
-        <div class="changelog-actions">
-          <a href="downloads/WhatsPlay.apk" id="changelog-download-btn" class="btn btn-sm btn-primary"
-            download="WhatsPlay.apk" onclick="onDownloadClick('Website Changelog Download', event)">
-            ⬇️ Download APK (28.8 MB)
-          </a>
-          <button type="button" id="changelog-open-btn" onclick="launchAppWithFallback()"
-            class="btn btn-sm btn-secondary btn-open-pill">
-            📱 Open App
-          </button>
-        </div>
-      </div>
-
-      <div class="changelog-body">
-        <div class="changelog-item">
-          <div class="changelog-icon">💌</div>
-          <div class="changelog-content">
-            <h3>Automated Dark-Themed Email Templates for Blends</h3>
-            <p>Automatic delivery of responsive, modern dark-themed HTML emails via Brevo SMTP relay. Creators receive a
-              dedicated confirmation email with their unique 6-digit Join Code and management link upon creating a
-              Blend, and can directly send tailored invitation cards with custom join codes to friends via email.</p>
-          </div>
-        </div>
-        <div class="changelog-item">
-          <div class="changelog-icon">✨</div>
-          <div class="changelog-content">
-            <h3>Real-Time Shared Blend Music with Unique Join Codes</h3>
-            <p>Connect with friends and blend music in real-time powered by Cloud Firestore. Each Blend features a
-              unique 6-character uppercase code. User A can share their code with User B to join. Any song added by User
-              A or User B immediately syncs in real-time across both devices with user attribution ("Added by [Name]").
-              Also integrates device telemetry and user activity logging into Firestore for future dashboards.</p>
-          </div>
-        </div>
-
-        <div class="changelog-item">
-          <div class="changelog-icon">⚡</div>
-          <div class="changelog-content">
-            <h3>Smooth &amp; Direct TabBar Transitions</h3>
-            <p>Upgraded bottom navigation with native Flutter <code>TabController</code> and <code>TabBarView</code>
-              across 3 Spotify-inspired tabs (<strong>Home</strong>, <strong>Search</strong>, <strong>Your
-                Library</strong>). Navigating between tabs transitions directly with zero intermediary page flashing.
-            </p>
-          </div>
-        </div>
-
-        <div class="changelog-item">
-          <div class="changelog-icon">🎤</div>
-          <div class="changelog-content">
-            <h3>Full Song Lyrics Display</h3>
-            <p>Added expandable Lyrics support directly in the Player screen powered by JioSaavn and LRCLIB fallback
-              engines, featuring dynamic Ambient Glassmorphism styling.</p>
-          </div>
-        </div>
-
-        <div class="changelog-item">
-          <div class="changelog-icon">🚀</div>
-          <div class="changelog-content">
-            <h3>Zero-Lag 60/120 FPS Performance &amp; Scroll Optimization</h3>
-            <p>Completely eliminated UI micro-stutters by scoping GetX reactive observers (<code>Obx</code>) to discrete
-              playback widgets, ensuring seamless 120 FPS scrolling across infinite track shelves.</p>
-          </div>
-        </div>
-
-        <div class="changelog-item">
-          <div class="changelog-icon">🎧</div>
-          <div class="changelog-content">
-            <h3>Artwork Carousel Sync &amp; Auto-Play</h3>
-            <p>Selecting any song from similar categories or artist shelves immediately launches audio streaming and
-              animates the high-resolution artwork carousel in real-time lockstep.</p>
-          </div>
-        </div>
-
-        <div class="changelog-item">
-          <div class="changelog-icon">📱</div>
-          <div class="changelog-content">
-            <h3>Crisp Android Media Notification &amp; Lock Screen</h3>
-            <p>Resolved system media player icon scaling with a high-resolution transparent vector icon and updated
-              ProGuard keep-rules for bulletproof background audio resilience.</p>
-          </div>
         </div>
       </div>
     </div>
@@ -1534,13 +1436,96 @@
       flutter run
     </div>
 
-    <h2 class="section-title">Popular Guides &amp; Alternatives</h2>
-    <div class="link-pills" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:28px;">
-      <a href="guides/best-spotify-alternatives-android-india/" class="btn btn-secondary">Best Spotify Alternatives in India</a>
-      <a href="music-player-without-ads/" class="btn btn-secondary">Free Music App Without Ads</a>
-      <a href="music-player-alternatives/" class="btn btn-secondary">Whats Play vs Other Players</a>
-      <a href="guides/risks-of-modified-music-apk-files/" class="btn btn-secondary">Risks of Modified Music APKs</a>
-      <a href="offline-music-player/" class="btn btn-secondary">Offline Music Player APK</a>
+    <!-- App Updates & What's New Changelog Section -->
+    <h2 class="section-title" id="changelog">What's New in Latest Release</h2>
+
+    <div class="changelog-container">
+      <div class="changelog-header">
+        <div class="version-meta">
+          <span class="version-badge">v1.0.27 • Latest Release</span>
+          <span class="release-date">December 2026</span>
+          <span class="arch-badge">Android 7.0+ (arm64-v8a)</span>
+        </div>
+        <div class="changelog-actions">
+          <a href="downloads/WhatsPlay.apk" id="changelog-download-btn" class="btn btn-sm btn-primary"
+            download="WhatsPlay.apk" onclick="onDownloadClick('Website Changelog Download', event)">
+            ⬇️ Download APK (28.8 MB)
+          </a>
+          <button type="button" id="changelog-open-btn" onclick="launchAppWithFallback()"
+            class="btn btn-sm btn-secondary btn-open-pill">
+            📱 Open App
+          </button>
+        </div>
+      </div>
+
+      <div class="changelog-body">
+        <div class="changelog-item">
+          <div class="changelog-icon">💌</div>
+          <div class="changelog-content">
+            <h3>Automated Dark-Themed Email Templates for Blends</h3>
+            <p>Automatic delivery of responsive, modern dark-themed HTML emails via Brevo SMTP relay. Creators receive a
+              dedicated confirmation email with their unique 6-digit Join Code and management link upon creating a
+              Blend, and can directly send tailored invitation cards with custom join codes to friends via email.</p>
+          </div>
+        </div>
+        <div class="changelog-item">
+          <div class="changelog-icon">✨</div>
+          <div class="changelog-content">
+            <h3>Real-Time Shared Blend Music with Unique Join Codes</h3>
+            <p>Connect with friends and blend music in real-time powered by Cloud Firestore. Each Blend features a
+              unique 6-character uppercase code. User A can share their code with User B to join. Any song added by User
+              A or User B immediately syncs in real-time across both devices with user attribution ("Added by [Name]").
+              Also integrates device telemetry and user activity logging into Firestore for future dashboards.</p>
+          </div>
+        </div>
+
+        <div class="changelog-item">
+          <div class="changelog-icon">⚡</div>
+          <div class="changelog-content">
+            <h3>Smooth &amp; Direct TabBar Transitions</h3>
+            <p>Upgraded bottom navigation with native Flutter <code>TabController</code> and <code>TabBarView</code>
+              across 3 Spotify-inspired tabs (<strong>Home</strong>, <strong>Search</strong>, <strong>Your
+                Library</strong>). Navigating between tabs transitions directly with zero intermediary page flashing.
+            </p>
+          </div>
+        </div>
+
+        <div class="changelog-item">
+          <div class="changelog-icon">🎤</div>
+          <div class="changelog-content">
+            <h3>Full Song Lyrics Display</h3>
+            <p>Added expandable Lyrics support directly in the Player screen powered by JioSaavn and LRCLIB fallback
+              engines, featuring dynamic Ambient Glassmorphism styling.</p>
+          </div>
+        </div>
+
+        <div class="changelog-item">
+          <div class="changelog-icon">🚀</div>
+          <div class="changelog-content">
+            <h3>Zero-Lag 60/120 FPS Performance &amp; Scroll Optimization</h3>
+            <p>Completely eliminated UI micro-stutters by scoping GetX reactive observers (<code>Obx</code>) to discrete
+              playback widgets, ensuring seamless 120 FPS scrolling across infinite track shelves.</p>
+          </div>
+        </div>
+
+        <div class="changelog-item">
+          <div class="changelog-icon">🎧</div>
+          <div class="changelog-content">
+            <h3>Artwork Carousel Sync &amp; Auto-Play</h3>
+            <p>Selecting any song from similar categories or artist shelves immediately launches audio streaming and
+              animates the high-resolution artwork carousel in real-time lockstep.</p>
+          </div>
+        </div>
+
+        <div class="changelog-item">
+          <div class="changelog-icon">📱</div>
+          <div class="changelog-content">
+            <h3>Crisp Android Media Notification &amp; Lock Screen</h3>
+            <p>Resolved system media player icon scaling with a high-resolution transparent vector icon and updated
+              ProGuard keep-rules for bulletproof background audio resilience.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <h2 class="section-title" id="faq">Frequently Asked Questions</h2>
@@ -1566,9 +1551,24 @@
         <p>No. Whats Play Music Player is an independent Android music player built in Flutter—it is not a modified APK or unlocked version of any commercial streaming service. Learn why we avoid tampered packages in our <a href="guides/risks-of-modified-music-apk-files/" style="color: var(--primary);">Modified Music APK Risks guide</a> and explore <a href="guides/best-spotify-alternatives-android-india/" style="color: var(--primary);">Best Free Spotify Alternatives in India</a>.</p>
       </details>
     </div>
+
+    <section id="about" aria-labelledby="intro-heading" class="seo-intro-panel">
+      <h2 class="section-title" id="intro-heading">Free Android Music Player Without In-App Ads</h2>
+      <p><strong>Whats Play Music Player</strong> (also searched as <strong>WhatsPlay Music Player</strong>) is a free, open-source Android music player and Indian music discovery app engineered in Flutter. Built with zero in-app banner or interstitial ads and zero forced subscriptions, it pairs <strong>JioSaavn</strong> regional Indian feeds with decentralized <strong>Audius</strong> independent audio streams in one clean interface—and works immediately in guest mode without requiring sign-in.</p>
+      <p>Discover trending <a href="regional-indian-music/">Bollywood, Punjabi, Gujarati, and Hindi songs</a>, explore live <a href="music-discovery/">India Superhits Top 50 charts</a>, download tracks into your <a href="offline-music-player/">offline SQLite music library</a>, enjoy a <a href="music-player-without-ads/">free music app without ads</a>, compare independent <a href="music-player-alternatives/">free Spotify alternatives for Android</a>, read plain-text song lyrics, and keep listening with native Android background and lock-screen playback—ideal if you want a lightweight, ad-free Indian music streaming app APK without monthly subscriptions.</p>
+    </section>
+
+    <h2 class="section-title">Popular Guides &amp; Alternatives</h2>
+    <div class="link-pills" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:28px;">
+      <a href="guides/best-spotify-alternatives-android-india/" class="btn btn-secondary">Best Spotify Alternatives in India</a>
+      <a href="music-player-without-ads/" class="btn btn-secondary">Free Music App Without Ads</a>
+      <a href="music-player-alternatives/" class="btn btn-secondary">Whats Play vs Other Players</a>
+      <a href="guides/risks-of-modified-music-apk-files/" class="btn btn-secondary">Risks of Modified Music APKs</a>
+      <a href="offline-music-player/" class="btn btn-secondary">Offline Music Player APK</a>
+    </div>
   </main>
 
-  <footer id="about">
+  <footer>
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="./">Home</a>
       <a href="features/">Features</a>
