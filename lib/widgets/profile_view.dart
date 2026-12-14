@@ -107,52 +107,36 @@ class ProfileView extends StatelessWidget {
     final photo = auth.userPhotoUrl.value;
 
     return Container(
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF1DB954).withValues(alpha: 0.32),
-            AppColors.surface,
-            AppColors.surfaceLight,
-          ],
-        ),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
-          color: const Color(0xFF1DB954).withValues(alpha: 0.45),
-          width: 1.2.w,
+          color: AppColors.cardBorder,
+          width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1DB954).withValues(alpha: 0.15),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: AppColors.isDark ? 0.25 : 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         children: [
-          // Glowing Avatar with Double Ring
+          // Clean Avatar with Subtle Ring
           Container(
-            padding: EdgeInsets.all(3.w),
+            padding: EdgeInsets.all(2.5.w),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [Color(0xFF1DB954), Color(0xFF00E5FF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+              border: Border.all(
+                color: AppColors.cardBorder,
+                width: 1.5,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF1DB954).withValues(alpha: 0.4),
-                  blurRadius: 12,
-                  spreadRadius: 1,
-                ),
-              ],
             ),
             child: CircleAvatar(
-              radius: 34.r,
+              radius: 26.r,
               backgroundColor: AppColors.surfaceLight,
               backgroundImage: photo.isNotEmpty ? NetworkImage(photo) : null,
               onBackgroundImageError: photo.isNotEmpty
@@ -163,7 +147,7 @@ class ProfileView extends StatelessWidget {
               child: photo.isEmpty
                   ? Icon(
                       CupertinoIcons.person_fill,
-                      size: 34.sp,
+                      size: 26.sp,
                       color: AppColors.primary,
                     )
                   : null,
@@ -207,44 +191,6 @@ class ProfileView extends StatelessWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: 8.h),
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 3.5.h),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6.w,
-                            height: 6.w,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          SizedBox(width: 5.w),
-                          Text(
-                            'Google Connected',
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),

@@ -99,12 +99,15 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
                           height: 22.w,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : Colors.white38,
-                              width: isSelected ? 1.8 : 1.0,
-                            ),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: AppColors.primary.withValues(alpha: 0.38),
+                                      blurRadius: 12,
+                                      spreadRadius: 1,
+                                    ),
+                                  ]
+                                : null,
                           ),
                           child: ClipOval(
                             child: photoUrl.isNotEmpty
@@ -129,6 +132,14 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
                           isSelected ? selectedIcon : unselectedIcon,
                           color: color,
                           size: 22.sp,
+                          shadows: isSelected
+                              ? [
+                                  Shadow(
+                                    color: AppColors.primary.withValues(alpha: 0.4),
+                                    blurRadius: 12,
+                                  ),
+                                ]
+                              : null,
                         ),
                 ),
                 SizedBox(height: 3.h),
@@ -169,6 +180,14 @@ class SpotifyBottomNavigationBar extends StatelessWidget {
                 isSelected ? selectedIcon : unselectedIcon,
                 color: color,
                 size: 22.sp,
+                shadows: isSelected
+                    ? [
+                        Shadow(
+                          color: AppColors.primary.withValues(alpha: 0.4),
+                          blurRadius: 12,
+                        ),
+                      ]
+                    : null,
               ),
             ),
             SizedBox(height: 3.h),
