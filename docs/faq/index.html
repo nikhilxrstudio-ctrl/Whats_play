@@ -136,18 +136,40 @@
   </script>
 </head>
 <body>
+  <div class="sticky-header">
+    <div class="sticky-header-inner">
+      <a href="../" class="nav-brand" aria-label="Whats Play Music Player Home">
+        <picture>
+          <source srcset="../assets/icons/app_icon.webp" type="image/webp">
+          <img src="../assets/icons/app_icon.png" alt="Whats Play Music Player" width="30" height="30">
+        </picture>
+        <span>Whats Play Music Player</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <div class="site-nav-scroll">
+          <a href="../" class="nav-section-link">Home</a>
+          <a href="../features/" class="nav-section-link">Features</a>
+          <a href="../download/" class="nav-section-link">Download APK</a>
+          <a href="../#changelog" class="nav-section-link">Updates</a>
+          <a href="../faq/" class="nav-section-link active" aria-current="page">FAQ</a>
+          <a href="../about/" class="nav-section-link">About</a>
+        </div>
+        <div class="nav-dropdown" id="nav-explore-dropdown">
+          <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true" onclick="toggleNavDropdown(event)">Explore ▾</button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="../music-discovery/" role="menuitem">Music Discovery</a>
+            <a href="../regional-indian-music/" role="menuitem">Regional Indian Music</a>
+            <a href="../offline-music-player/" role="menuitem">Offline Player</a>
+            <a href="../music-player-without-ads/" role="menuitem">Ad-Free Player</a>
+            <a href="../music-player-alternatives/" role="menuitem">Alternatives</a>
+            <a href="../guides/" role="menuitem">Guides &amp; Articles</a>
+            <a href="../blend.html" role="menuitem">Shared Blend Rooms</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </div>
   <header class="subpage-header">
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a href="../">Home</a>
-      <a href="../features/">Features</a>
-      <a href="../music-discovery/">Music Discovery</a>
-      <a href="../regional-indian-music/">Indian Music</a>
-      <a href="../offline-music-player/">Offline Player</a>
-      <a href="../download/">Download APK</a>
-      <a href="../guides/">Guides</a>
-      <a href="../about/">About</a>
-      <a href="./" aria-current="page">FAQ</a>
-    </nav>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="../">Home</a> <span>/</span> <span aria-current="page">FAQ</span>
     </nav>
@@ -240,5 +262,23 @@
     </nav>
     <p>&copy; 2026 Whats Play Music Player • Open-source under the MIT License • Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
   </footer>
+  <script>
+    function toggleNavDropdown(event) {
+      if (event) event.stopPropagation();
+      var dd = document.getElementById("nav-explore-dropdown");
+      if (!dd) return;
+      var isOpen = dd.classList.toggle("open");
+      var btn = dd.querySelector(".nav-dropdown-toggle");
+      if (btn) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+    document.addEventListener("click", function(e) {
+      var dd = document.getElementById("nav-explore-dropdown");
+      if (dd && !dd.contains(e.target)) {
+        dd.classList.remove("open");
+        var btn = dd.querySelector(".nav-dropdown-toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+    });
+  </script>
 </body>
 </html>
