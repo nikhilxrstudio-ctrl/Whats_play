@@ -178,6 +178,14 @@ class _SongRecognitionSheetState extends State<SongRecognitionSheet>
     if (_isDisposed || !mounted) return;
     HapticFeedback.mediumImpact();
     SongRecognitionService.cancelListening();
+    if (Get.isRegistered<PlayerController>()) {
+      final player = Get.find<PlayerController>();
+      if (player.isPlaying.value) {
+        await player.pause();
+      }
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    if (_isDisposed || !mounted) return;
     try {
       final candidates = await SongRecognitionService.listenViaSystemDialog(
         languageCode: _selectedLang,
