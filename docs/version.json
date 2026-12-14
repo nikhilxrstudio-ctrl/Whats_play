@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.0.26",
-  "build_number": 27,
-  "version_tag": "v1.0.26+27",
-  "version_name": "WhatsPlay Music 1.0.26(27)",
+  "latest_version": "1.0.27",
+  "build_number": 28,
+  "version_tag": "v1.0.27+28",
+  "version_name": "WhatsPlay Music 1.0.27(28)",
   "apk_url": "https://whats-play-web.vercel.app/downloads/WhatsPlay.apk",
-  "apk_size_bytes": 29286127,
-  "sha256": "6bad30a99955a4958bff87aeeba09d5a8459a9ade39369983dd0f464e0a606c2",
+  "apk_size_bytes": 30235795,
+  "sha256": "5256e1cba0b4b66fcd07f1e9f58297012851247191d36cde2e56c00519475620",
   "released_at": "Dec 14, 2026",
   "release_notes": [
-    "Full-bleed Android Adaptive Icons (mipmap-anydpi-v26) for all 8 custom launcher icon styles with zero white borders"
+    "100% full-bleed custom Android adaptive icon foregrounds matching the main WhatsPlay launcher logo"
   ]
 }
