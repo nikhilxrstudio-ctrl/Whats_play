@@ -1,10 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://whats-play-web.vercel.app/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://whats-play-web.vercel.app/assets/screenshots/editorial_showcase_banner.jpg</image:loc>
+      <image:title>Whats Play Music Player – Free Ad-Free Android Music App</image:title>
+      <image:caption>5-in-1 showcase: Ad-Free Music Player, AI Mood Playlists, Dark and Light Mode, Offline Background Play, Custom Fonts</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://whats-play-web.vercel.app/assets/screenshots/editorial_1_ad_free.jpg</image:loc>
+      <image:title>Ad-Free Music Player for Android India – WhatsPlay</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://whats-play-web.vercel.app/assets/screenshots/editorial_2_ai_playlist.jpg</image:loc>
+      <image:title>AI Mood Playlist Generator – Free Music App</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://whats-play-web.vercel.app/assets/screenshots/editorial_3_dark_light_mode.jpg</image:loc>
+      <image:title>WhatsPlay Dark &amp; Light Mode Android Music Player</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://whats-play-web.vercel.app/assets/screenshots/editorial_4_offline_background.jpg</image:loc>
+      <image:title>Offline MP3 &amp; Background Music Player APK</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://whats-play-web.vercel.app/assets/screenshots/editorial_5_custom_fonts.jpg</image:loc>
+      <image:title>WhatsPlay Custom Fonts &amp; Glass UI Music App</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://whats-play-web.vercel.app/assets/icons/app_icon.png</image:loc>
+      <image:title>Whats Play Music Player App Icon</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://whats-play-web.vercel.app/download/</loc>
