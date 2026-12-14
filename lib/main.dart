@@ -23,6 +23,7 @@ import 'services/audio_player_handler.dart';
 import 'services/auth_service.dart';
 import 'services/blend_service.dart';
 import 'services/deep_link_service.dart';
+import 'services/equalizer_service.dart';
 import 'services/font_service.dart';
 import 'services/music_language_service.dart';
 import 'services/theme_service.dart';
@@ -167,6 +168,8 @@ Future<void> main() async {
   final databaseService = LocalDatabaseService();
   Get.put<ILocalDatabaseService>(databaseService, permanent: true);
   Get.put<AudioPlayerHandler>(audioHandler, permanent: true);
+  final equalizerService = await EqualizerService(audioHandler).init();
+  Get.put<EqualizerService>(equalizerService, permanent: true);
   Get.put<AuthService>(AuthService(), permanent: true);
   Get.put<NotificationService>(NotificationService(), permanent: true);
   Get.put<AppUpdateService>(AppUpdateService(), permanent: true);

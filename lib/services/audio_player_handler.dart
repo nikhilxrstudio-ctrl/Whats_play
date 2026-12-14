@@ -4,11 +4,33 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
 class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
-  final AudioPlayer _player = AudioPlayer();
+  late final AndroidEqualizer? _equalizer =
+      (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+          ? AndroidEqualizer()
+          : null;
+
+  late final AndroidLoudnessEnhancer? _loudnessEnhancer =
+      (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+          ? AndroidLoudnessEnhancer()
+          : null;
+
+  late final AudioPlayer _player = _buildPlayer();
+
+  AudioPlayer _buildPlayer() {
+    final eq = _equalizer;
+    final le = _loudnessEnhancer;
+    return AudioPlayer(
+      audioPipeline: (eq != null && le != null)
+          ? AudioPipeline(androidAudioEffects: [le, eq])
+          : null,
+    );
+  }
 
   String? _currentAudioUrl;
 
   AudioPlayer get player => _player;
+  AndroidEqualizer? get equalizer => _equalizer;
+  AndroidLoudnessEnhancer? get loudnessEnhancer => _loudnessEnhancer;
 
   AudioPlayerHandler() {
     _init();

@@ -8,9 +8,11 @@ import '../constants/app_colors.dart';
 import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
 import '../models/track_model.dart';
+import '../services/equalizer_service.dart';
 import '../services/lyrics_service.dart';
 import '../utils/artwork_color_extractor.dart';
 import '../widgets/add_to_collection_sheet.dart';
+import '../widgets/equalizer_sheet.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/spotify_back_button.dart';
 
@@ -761,56 +763,105 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
   }
 
   Widget _buildBottomIcons() {
+    final hasEq = Get.isRegistered<EqualizerService>();
+    final eqBtn = hasEq
+        ? Obx(() {
+            final eqActive = Get.find<EqualizerService>().isModified;
+            return IconButton(
+              padding: EdgeInsets.zero,
+              constraints: BoxConstraints(minWidth: 34.w, minHeight: 34.w),
+              icon: Icon(
+                Icons.graphic_eq_rounded,
+                size: 21.sp,
+                color: eqActive ? AppColors.primary : const Color(0xFFB3B3B3),
+              ),
+              tooltip: 'Equalizer & Lo-Fi FX',
+              onPressed: () => EqualizerSheet.show(context),
+            );
+          })
+        : IconButton(
+            padding: EdgeInsets.zero,
+            constraints: BoxConstraints(minWidth: 34.w, minHeight: 34.w),
+            icon: Icon(
+              Icons.graphic_eq_rounded,
+              size: 21.sp,
+              color: const Color(0xFFB3B3B3),
+            ),
+            tooltip: 'Equalizer & Lo-Fi FX',
+            onPressed: null,
+          );
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
+          padding: EdgeInsets.zero,
+          constraints: BoxConstraints(minWidth: 34.w, minHeight: 34.w),
           icon: Icon(
             Icons.lyrics_rounded,
-            size: 22.sp,
+            size: 21.sp,
             color: _currentLyrics != null ? AppColors.primary : const Color(0xFFB3B3B3),
           ),
           tooltip: 'Lyrics',
           onPressed: _scrollToLyrics,
         ),
-        Row(
-          children: [
-            TextButton.icon(
-              onPressed: () => controller.seekBackward10(),
-              icon: Icon(
-                Icons.replay_10_rounded,
-                size: 16.sp,
-                color: const Color(0xFFB3B3B3),
-              ),
-              label: Text(
-                '-10s',
-                style: TextStyle(
-                  color: const Color(0xFFB3B3B3),
-                  fontSize: 11.sp,
+        eqBtn,
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.symmetric(horizontal: 6.w),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => controller.seekBackward10(),
+                  icon: Icon(
+                    Icons.replay_10_rounded,
+                    size: 16.sp,
+                    color: const Color(0xFFB3B3B3),
+                  ),
+                  label: Text(
+                    '-10s',
+                    style: TextStyle(
+                      color: const Color(0xFFB3B3B3),
+                      fontSize: 11.sp,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            TextButton.icon(
-              onPressed: () => controller.seekForward10(),
-              icon: Icon(
-                Icons.forward_10_rounded,
-                size: 16.sp,
-                color: const Color(0xFFB3B3B3),
-              ),
-              label: Text(
-                '+10s',
-                style: TextStyle(
-                  color: const Color(0xFFB3B3B3),
-                  fontSize: 11.sp,
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.symmetric(horizontal: 6.w),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => controller.seekForward10(),
+                  icon: Icon(
+                    Icons.forward_10_rounded,
+                    size: 16.sp,
+                    color: const Color(0xFFB3B3B3),
+                  ),
+                  label: Text(
+                    '+10s',
+                    style: TextStyle(
+                      color: const Color(0xFFB3B3B3),
+                      fontSize: 11.sp,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
         IconButton(
+          padding: EdgeInsets.zero,
+          constraints: BoxConstraints(minWidth: 34.w, minHeight: 34.w),
           icon: Icon(
             Icons.queue_music_rounded,
-            size: 22.sp,
+            size: 21.sp,
             color: const Color(0xFFB3B3B3),
           ),
           tooltip: 'Similar songs in category',
