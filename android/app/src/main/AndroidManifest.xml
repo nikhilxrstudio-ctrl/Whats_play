@@ -36,6 +36,11 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Kept for Flutter CLI launch-activity discovery; removed in build-type manifests so only the active alias shows -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
             <!-- Launcher icon aliases (default + 4 custom styles) -->
 
             <!-- Deep Link for WhatsPlay Blend: whatsplay://blend?code=XXXXXX -->
