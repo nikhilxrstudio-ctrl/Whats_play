@@ -131,6 +131,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://whats-play-web.vercel.app/stack/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://whats-play-web.vercel.app/privacy-policy/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>yearly</changefreq>

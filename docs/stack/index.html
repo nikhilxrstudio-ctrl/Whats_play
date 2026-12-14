@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feature Stack — Interactive Showcase | Whats Play Music Player</title>
+  <meta name="description" content="Explore all 11 Whats Play Music Player features in an interactive animated card stack: Driving Mode, 5-Band Equalizer, Home Widgets, Ringtone Cutter, Story Cards, AI Playlists, and more.">
+  <link rel="canonical" href="https://whats-play-web.vercel.app/stack/">
+  <meta name="theme-color" content="#1DB954">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .stack-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 auto 28px;
+    }
+
+    .stack-pill-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .stack-pill-btn:hover,
+    .stack-pill-btn.active {
+      background: rgba(29, 185, 84, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .stack-stage {
+      position: relative;
+      max-width: 1180px;
+      margin: 0 auto 48px;
+      padding: 36px 16px 48px;
+      min-height: 540px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 35%, rgba(29, 185, 84, 0.10), rgba(18, 22, 26, 0.72) 70%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stack-deck {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1400px;
+    }
+
+    .stack-card {
+      position: absolute;
+      width: 240px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #14181d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      text-decoration: none;
+      color: inherit;
+      transform-origin: center bottom;
+      transition:
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease,
+        border-color 0.35s ease,
+        opacity 0.35s ease;
+      will-change: transform;
+      cursor: pointer;
+    }
+
+    .stack-card img {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      height: auto;
+      object-fit: cover;
+      display: block;
+    }
+
+    .stack-card-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 14px 12px;
+      background: linear-gradient(180deg, transparent 0%, rgba(7, 9, 12, 0.92) 55%, rgba(7, 9, 12, 0.98) 100%);
+      opacity: 0.92;
+      transition: opacity 0.25s ease;
+    }
+
+    .stack-card-caption strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .stack-card-caption span {
+      display: block;
+      font-size: 0.76rem;
+      color: #b7c0c9;
+      line-height: 1.3;
+    }
+
+    .stack-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.75), 0 0 28px rgba(29, 185, 84, 0.35);
+      z-index: 50 !important;
+    }
+
+    .stack-card:hover .stack-card-caption strong {
+      color: var(--primary);
+    }
+
+    /* Expanded / Grid-Fan Mode */
+    .stack-stage.is-grid .stack-deck {
+      height: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+      padding: 8px;
+    }
+
+    .stack-stage.is-grid .stack-card {
+      position: relative;
+      width: 100%;
+      transform: none !important;
+      z-index: 1 !important;
+    }
+
+    .stack-stage.is-grid .stack-card:hover {
+      transform: translateY(-8px) scale(1.03) !important;
+    }
+
+    .stack-hint {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin: -18px auto 24px;
+    }
+
+    @media (max-width: 768px) {
+      .stack-stage {
+        padding: 20px 12px 28px;
+        min-height: 440px;
+      }
+
+      .stack-deck {
+        height: 390px;
+      }
+
+      .stack-card {
+        width: 190px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="../">
+        <img src="../assets/icons/app_icon.png" alt="Whats Play Music Player" width="30" height="30">
+        <span>Whats Play Music Player</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../">Home</a>
+        <a href="../features/">Features</a>
+        <a href="./" class="active" aria-current="page">Stack</a>
+        <a href="../download/">Download</a>
+        <a href="../faq/">FAQ</a>
+        <a href="../about/">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a><span>/</span><span>Feature Stack</span>
+    </nav>
+    <h1>Interactive Feature Stack</h1>
+    <p class="tagline">Hover over the stack to fan out all 11 WhatsPlay features with smooth animation, or tap any card to explore details.</p>
+  </section>
+
+  <main class="container">
+    <div class="stack-controls">
+      <button type="button" id="btn-stack-mode" class="stack-pill-btn active" onclick="setStackMode('stack')">Stacked Deck (Hover to Fan)</button>
+      <button type="button" id="btn-fan-toggle" class="stack-pill-btn" onclick="toggleForceFan()">Spread All Cards</button>
+      <button type="button" id="btn-grid-mode" class="stack-pill-btn" onclick="setStackMode('grid')">All 11 Grid View</button>
+    </div>
+    <p class="stack-hint" id="stack-hint">Hover anywhere on the deck below to fan out all cards. Click any card to view full details.</p>
+
+    <div class="stack-stage" id="stack-stage">
+      <div class="stack-deck" id="stack-deck">
+        <a href="../feature/?id=driving-mode" class="stack-card">
+          <img src="../assets/screenshots/editorial_11_driving_mode.jpg" alt="Car and Driving Mode feature" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>Car / Driving Mode</strong>
+            <span>Oversized controls &amp; auto driving detection</span>
+          </div>
+        </a>
+        <a href="../feature/?id=equalizer" class="stack-card">
+          <img src="../assets/screenshots/editorial_7_equalizer.jpg" alt="5-Band Equalizer and Bass Boost" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>5-Band Equalizer &amp; FX</strong>
+            <span>Bass Boost, Lo-Fi &amp; smooth crossfade</span>
+          </div>
+        </a>
+        <a href="../feature/?id=home-widgets" class="stack-card">
+          <img src="../assets/screenshots/editorial_9_home_widgets.jpg" alt="Android Home Screen Music Widgets" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>Home Screen Widgets</strong>
+            <span>4×1, 2×2 vinyl disc &amp; AI Mood widgets</span>
+          </div>
+        </a>
+        <a href="../feature/?id=ringtone-cutter" class="stack-card">
+          <img src="../assets/screenshots/editorial_10_ringtone_cutter.jpg" alt="Ringtone Cutter and Setter" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>Ringtone Cutter</strong>
+            <span>Trim 30s hooks &amp; set as ringtone</span>
+          </div>
+        </a>
+        <a href="../feature/?id=story-cards" class="stack-card">
+          <img src="../assets/screenshots/editorial_8_story_cards.jpg" alt="Instagram and WhatsApp Song Story Cards" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>Song Story Cards</strong>
+            <span>Share cards to Instagram &amp; WhatsApp</span>
+          </div>
+        </a>
+        <a href="../feature/?id=ad-free" class="stack-card">
+          <img src="../assets/screenshots/editorial_1_ad_free.jpg" alt="100% Ad-Free Listening" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>100% Ad-Free</strong>
+            <span>Zero banner or pop-up interruptions</span>
+          </div>
+        </a>
+        <a href="../feature/?id=ai-playlist" class="stack-card">
+          <img src="../assets/screenshots/editorial_2_ai_playlist.jpg" alt="AI Mood Playlists" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>AI Mood Playlists</strong>
+            <span>Gemini-powered playlists in Your Library</span>
+          </div>
+        </a>
+        <a href="../feature/?id=offline-background" class="stack-card">
+          <img src="../assets/screenshots/editorial_4_offline_background.jpg" alt="Offline and Background Play" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>Offline &amp; Background</strong>
+            <span>Saved tracks &amp; lock-screen controls</span>
+          </div>
+        </a>
+        <a href="../feature/?id=themes" class="stack-card">
+          <img src="../assets/screenshots/editorial_3_dark_light_mode.jpg" alt="Dark and Light Mode" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>Dark &amp; Light Mode</strong>
+            <span>Switch themes with emerald accent</span>
+          </div>
+        </a>
+        <a href="../feature/?id=custom-fonts" class="stack-card">
+          <img src="../assets/screenshots/editorial_5_custom_fonts.jpg" alt="Custom App Fonts" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>Custom App Fonts</strong>
+            <span>14 stylish fonts across the app</span>
+          </div>
+        </a>
+        <a href="../feature/?id=app-icons" class="stack-card">
+          <img src="../assets/screenshots/editorial_6_app_icons.jpg" alt="Custom App Icons" loading="lazy">
+          <div class="stack-card-caption">
+            <strong>8 Custom App Icons</strong>
+            <span>Personalize your Android launcher icon</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <a href="../downloads/WhatsPlay.apk" class="btn btn-primary" download="WhatsPlay.apk">⬇️ Download Latest APK (30.6 MB)</a>
+      <a href="../#screenshots" class="btn btn-secondary">Back to Showcase</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="../">Home</a>
+      <a href="../features/">Features</a>
+      <a href="./">Stack</a>
+      <a href="../download/">Download APK</a>
+      <a href="../faq/">FAQ</a>
+      <a href="../about/">About</a>
+      <a href="https://www.instagram.com/whatsplay_music/" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </nav>
+    <p>&copy; 2026 Whats Play Music Player</p>
+  </footer>
+
+  <script>
+    const stage = document.getElementById('stack-stage');
+    const deck = document.getElementById('stack-deck');
+    const cards = Array.from(document.querySelectorAll('.stack-card'));
+    const btnStack = document.getElementById('btn-stack-mode');
+    const btnFan = document.getElementById('btn-fan-toggle');
+    const btnGrid = document.getElementById('btn-grid-mode');
+    const hintEl = document.getElementById('stack-hint');
+
+    let isHovered = false;
+    let forceFan = false;
+    let hoveredIndex = -1;
+    let mode = 'stack';
+
+    function layoutCards() {
+      if (mode === 'grid') return;
+      const total = cards.length;
+      const mid = (total - 1) / 2;
+      const stageWidth = stage.clientWidth || 1000;
+      const expanded = isHovered || forceFan;
+      const spreadStep = expanded
+        ? Math.min(84, Math.max(26, (stageWidth - 260) / (total - 1)))
+        : Math.min(18, Math.max(8, (stageWidth - 260) / 14));
+
+      cards.forEach((card, i) => {
+        const offset = i - mid;
+        const tx = offset * spreadStep;
+        const rot = expanded ? offset * 2.4 : offset * 1.6;
+        const ty = expanded
+          ? Math.abs(offset) * 3.5 + (hoveredIndex === i ? -26 : 0)
+          : Math.abs(offset) * 1.8;
+        const scale = hoveredIndex === i ? 1.09 : (expanded ? 0.96 : 1 - Math.abs(offset) * 0.015);
+        card.style.zIndex = hoveredIndex === i ? 60 : (total - Math.abs(Math.round(offset)));
+        card.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${scale})`;
+      });
+    }
+
+    stage.addEventListener('mouseenter', () => {
+      isHovered = true;
+      layoutCards();
+    });
+
+    stage.addEventListener('mouseleave', () => {
+      isHovered = false;
+      hoveredIndex = -1;
+      layoutCards();
+    });
+
+    cards.forEach((card, i) => {
+      card.addEventListener('mouseenter', () => {
+        hoveredIndex = i;
+        layoutCards();
+      });
+      card.addEventListener('mouseleave', () => {
+        if (hoveredIndex === i) hoveredIndex = -1;
+        layoutCards();
+      });
+    });
+
+    function toggleForceFan() {
+      if (mode === 'grid') setStackMode('stack');
+      forceFan = !forceFan;
+      btnFan.classList.toggle('active', forceFan);
+      btnFan.textContent = forceFan ? 'Collapse Stack' : 'Spread All Cards';
+      layoutCards();
+    }
+
+    function setStackMode(nextMode) {
+      mode = nextMode;
+      stage.classList.toggle('is-grid', mode === 'grid');
+      btnStack.classList.toggle('active', mode === 'stack');
+      btnGrid.classList.toggle('active', mode === 'grid');
+      if (mode === 'grid') {
+        hintEl.textContent = 'Showing all 11 features in Grid View. Hover or tap any card to open details.';
+      } else {
+        hintEl.textContent = 'Hover anywhere on the deck below to fan out all cards. Click any card to view full details.';
+        layoutCards();
+      }
+    }
+
+    window.addEventListener('resize', layoutCards);
+    layoutCards();
+  </script>
+</body>
+</html>
