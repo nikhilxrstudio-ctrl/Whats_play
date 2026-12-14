@@ -29,6 +29,7 @@ import java.io.File
 class MainActivity : AudioServiceActivity() {
     companion object {
         private const val DEVICE_ACTIONS_CHANNEL = "com.whatsplay.music.app/device_actions"
+        private const val HOME_WIDGET_CHANNEL = "com.whatsplay.music.app/home_widget"
         private const val DOWNLOAD_PERMISSION_REQUEST_CODE = 4201
         private const val MIC_PERMISSION_REQUEST_CODE = 4202
         private const val SYSTEM_SPEECH_REQUEST_CODE = 4203
@@ -36,6 +37,8 @@ class MainActivity : AudioServiceActivity() {
         private const val KEY_DOWNLOAD_PERMISSION_ASKED = "download_permission_asked"
         private const val KEY_MIC_PERMISSION_ASKED = "mic_permission_asked"
         private const val KEY_PENDING_ICON_ALIAS = "pending_app_icon_alias"
+        @Volatile
+        var isEngineActive: Boolean = false
     }
 
     private var pendingPermissionResult: MethodChannel.Result? = null
@@ -50,6 +53,8 @@ class MainActivity : AudioServiceActivity() {
     private var pendingSystemSpeechResult: MethodChannel.Result? = null
     private var pendingIdentifySongIntent: Boolean = false
     private var deviceActionsChannel: MethodChannel? = null
+    private var homeWidgetChannel: MethodChannel? = null
+    private var widgetActionReceiver: android.content.BroadcastReceiver? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
@@ -217,6 +222,116 @@ class MainActivity : AudioServiceActivity() {
 
                 else -> result.notImplemented()
             }
+        }
+
+        val widgetCh = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            HOME_WIDGET_CHANNEL,
+        )
+        homeWidgetChannel = widgetCh
+        widgetCh.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "updateMusicWidget" -> {
+                    val prefs = getSharedPreferences(
+                        MusicWidgetHelper.PREFS_NAME,
+                        Context.MODE_PRIVATE,
+                    ).edit()
+                    prefs.putString("title", call.argument<String>("title") ?: "WhatsPlay Music")
+                    prefs.putString("artist", call.argument<String>("artist") ?: "Tap to play music")
+                    prefs.putBoolean("isPlaying", call.argument<Boolean>("isPlaying") ?: false)
+                    prefs.putBoolean("isLight", call.argument<Boolean>("isLight") ?: false)
+                    prefs.putInt("bgStart", call.argument<Number>("bgStart")?.toInt() ?: android.graphics.Color.parseColor("#1E2028"))
+                    prefs.putInt("bgEnd", call.argument<Number>("bgEnd")?.toInt() ?: android.graphics.Color.parseColor("#111216"))
+                    prefs.putInt("textColor", call.argument<Number>("textColor")?.toInt() ?: android.graphics.Color.WHITE)
+                    prefs.putInt("subColor", call.argument<Number>("subColor")?.toInt() ?: android.graphics.Color.parseColor("#B8BCC6"))
+                    prefs.putString("artPath", call.argument<String>("artPath"))
+                    prefs.putString("titleImgPath", call.argument<String>("titleImgPath"))
+                    prefs.putString("artistImgPath", call.argument<String>("artistImgPath"))
+                    prefs.putString("aiHeaderImgPath", call.argument<String>("aiHeaderImgPath"))
+                    prefs.putString("playlist1", call.argument<String>("playlist1"))
+                    prefs.putString("playlist2", call.argument<String>("playlist2"))
+                    prefs.putString("playlist3", call.argument<String>("playlist3"))
+                    prefs.putString("playlist4", call.argument<String>("playlist4"))
+                    prefs.putString("playlist1ImgPath", call.argument<String>("playlist1ImgPath"))
+                    prefs.putString("playlist2ImgPath", call.argument<String>("playlist2ImgPath"))
+                    prefs.putString("playlist3ImgPath", call.argument<String>("playlist3ImgPath"))
+                    prefs.putString("playlist4ImgPath", call.argument<String>("playlist4ImgPath"))
+                    prefs.apply()
+                    MusicWidgetHelper.updateAllWidgets(applicationContext)
+                    result.success(true)
+                }
+
+                "pinMusicWidget" -> {
+                    val style = call.argument<String>("style") ?: "compact"
+                    result.success(requestPinMusicWidget(style))
+                }
+
+                "consumePendingWidgetAction" -> {
+                    val prefs = getSharedPreferences(
+                        MusicWidgetHelper.PREFS_NAME,
+                        Context.MODE_PRIVATE,
+                    )
+                    val action = prefs.getString("pending_widget_action", null)
+                    val ts = prefs.getLong("pending_widget_action_ts", 0L)
+                    prefs.edit()
+                        .remove("pending_widget_action")
+                        .remove("pending_widget_action_ts")
+                        .apply()
+                    val isFresh = action != null && (System.currentTimeMillis() - ts) < 15_000L
+                    result.success(if (isFresh) action else null)
+                }
+
+                else -> result.notImplemented()
+            }
+        }
+        isEngineActive = true
+        registerWidgetActionReceiver()
+    }
+
+    private fun registerWidgetActionReceiver() {
+        if (widgetActionReceiver != null) return
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                val action = intent?.action ?: return
+                val mapped = when (action) {
+                    MusicWidgetHelper.ACTION_PLAY_PAUSE -> "play_pause"
+                    MusicWidgetHelper.ACTION_NEXT -> "next"
+                    MusicWidgetHelper.ACTION_PREV -> "prev"
+                    else -> return
+                }
+                mainHandler.post {
+                    homeWidgetChannel?.invokeMethod("onWidgetAction", mapped)
+                }
+            }
+        }
+        val filter = android.content.IntentFilter().apply {
+            addAction(MusicWidgetHelper.ACTION_PLAY_PAUSE)
+            addAction(MusicWidgetHelper.ACTION_NEXT)
+            addAction(MusicWidgetHelper.ACTION_PREV)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(receiver, filter)
+        }
+        widgetActionReceiver = receiver
+    }
+
+    private fun requestPinMusicWidget(style: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        val mgr = android.appwidget.AppWidgetManager.getInstance(this)
+        if (!mgr.isRequestPinAppWidgetSupported) return false
+        val cls = when (style) {
+            "square" -> MusicWidgetSquareProvider::class.java
+            "editorial" -> MusicWidgetEditorialProvider::class.java
+            "ai_playlist" -> MusicWidgetAiPlaylistProvider::class.java
+            else -> MusicWidgetCompactProvider::class.java
+        }
+        return try {
+            mgr.requestPinAppWidget(android.content.ComponentName(this, cls), null, null)
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -547,6 +662,14 @@ class MainActivity : AudioServiceActivity() {
         }
         stopAndReleaseRecorder()
         stopAndReleaseSpeechRecognizer()
+        widgetActionReceiver?.let {
+            try {
+                unregisterReceiver(it)
+            } catch (_: Exception) {
+            }
+        }
+        widgetActionReceiver = null
+        isEngineActive = false
         applyPendingAppIconIfNeeded()
         super.onDestroy()
     }

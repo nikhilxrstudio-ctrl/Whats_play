@@ -20,6 +20,7 @@ import '../services/onboarding_service.dart';
 import '../services/theme_service.dart';
 import '../widgets/download_permission_sheet.dart';
 import 'glass_surface.dart';
+import 'home_widget_sheet.dart';
 import 'notification_permission_sheet.dart';
 
 class ProfileView extends StatelessWidget {
@@ -575,6 +576,18 @@ class ProfileView extends StatelessWidget {
                   onTap: () => _showAppIconPickerSheet(context),
                 );
               }),
+              Divider(height: 1, color: AppColors.cardBorder),
+              _buildSettingTile(
+                icon: CupertinoIcons.rectangle_stack,
+                title: 'Home Screen Widgets',
+                subtitle: '4 styles (4×1, 2×2 Vinyl, 4×2, AI Playlists)',
+                trailing: Icon(
+                  CupertinoIcons.chevron_forward,
+                  color: AppColors.textMuted,
+                  size: 14.sp,
+                ),
+                onTap: () => HomeWidgetSheet.show(context),
+              ),
               Divider(height: 1, color: AppColors.cardBorder),
               Obx(() {
                 final langService = Get.isRegistered<MusicLanguageService>()

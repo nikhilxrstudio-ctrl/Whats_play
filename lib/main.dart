@@ -25,6 +25,7 @@ import 'services/blend_service.dart';
 import 'services/deep_link_service.dart';
 import 'services/equalizer_service.dart';
 import 'services/font_service.dart';
+import 'services/home_widget_service.dart';
 import 'services/music_language_service.dart';
 import 'services/theme_service.dart';
 import 'services/local_database_service.dart';
@@ -187,6 +188,8 @@ Future<void> main() async {
     PlayerController(audioHandler, databaseService: databaseService),
     permanent: true,
   );
+  final homeWidgetService = await HomeWidgetService().init();
+  Get.put<HomeWidgetService>(homeWidgetService, permanent: true);
 
   final onboardingDone = await OnboardingService().isOnboardingDone();
 

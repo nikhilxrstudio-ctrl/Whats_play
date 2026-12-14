@@ -212,6 +212,55 @@
             </intent-filter>
         </service>
 
+        <!-- Home Screen Music Widgets (4x1, 2x2, 4x2) -->
+        <receiver
+            android:name=".MusicWidgetCompactProvider"
+            android:label="WhatsPlay Compact (4×1)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_compact" />
+        </receiver>
+
+        <receiver
+            android:name=".MusicWidgetSquareProvider"
+            android:label="WhatsPlay Square (2×2)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_square" />
+        </receiver>
+
+        <receiver
+            android:name=".MusicWidgetEditorialProvider"
+            android:label="WhatsPlay Editorial (4×2)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_editorial" />
+        </receiver>
+
+        <receiver
+            android:name=".MusicWidgetAiPlaylistProvider"
+            android:label="WhatsPlay AI Playlists (4×2)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_ai_playlist" />
+        </receiver>
+
         <!-- Notification icon references to guarantee inclusion in resources.arsc -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
