@@ -31,6 +31,7 @@ class MainActivity : AudioServiceActivity() {
         private const val DEVICE_ACTIONS_CHANNEL = "com.whatsplay.music.app/device_actions"
         private const val HOME_WIDGET_CHANNEL = "com.whatsplay.music.app/home_widget"
         private const val RINGTONE_CHANNEL = "com.whatsplay.music.app/ringtone"
+        private const val DRIVING_MODE_CHANNEL = "com.whatsplay.music.app/driving_mode"
         private const val DOWNLOAD_PERMISSION_REQUEST_CODE = 4201
         private const val MIC_PERMISSION_REQUEST_CODE = 4202
         private const val SYSTEM_SPEECH_REQUEST_CODE = 4203
@@ -55,7 +56,11 @@ class MainActivity : AudioServiceActivity() {
     private var pendingIdentifySongIntent: Boolean = false
     private var deviceActionsChannel: MethodChannel? = null
     private var homeWidgetChannel: MethodChannel? = null
+    private var drivingModeChannel: MethodChannel? = null
     private var widgetActionReceiver: android.content.BroadcastReceiver? = null
+    private var carModeReceiver: android.content.BroadcastReceiver? = null
+    private var audioDeviceCallback: android.media.AudioDeviceCallback? = null
+    private var drivingModeSettingsObserver: android.database.ContentObserver? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
@@ -63,6 +68,16 @@ class MainActivity : AudioServiceActivity() {
         super.onCreate(savedInstanceState)
         if (isIdentifySongIntent(intent)) {
             pendingIdentifySongIntent = true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        drivingModeChannel?.let { channel ->
+            val active = checkCarOrDrivingActive()
+            mainHandler.post {
+                channel.invokeMethod("onDrivingStateChanged", active)
+            }
         }
     }
 
@@ -322,6 +337,141 @@ class MainActivity : AudioServiceActivity() {
                 }
 
                 else -> result.notImplemented()
+            }
+        }
+
+        val drivingCh = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            DRIVING_MODE_CHANNEL,
+        )
+        drivingModeChannel = drivingCh
+        drivingCh.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setKeepScreenOn" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    mainHandler.post {
+                        if (enabled) {
+                            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        } else {
+                            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
+                    }
+                    result.success(true)
+                }
+
+                "isCarOrDrivingActive" -> {
+                    result.success(checkCarOrDrivingActive())
+                }
+
+                else -> result.notImplemented()
+            }
+        }
+        registerDrivingModeListeners()
+    }
+
+    private fun checkCarOrDrivingActive(): Boolean {
+        val uiModeMgr = getSystemService(Context.UI_MODE_SERVICE) as? android.app.UiModeManager
+        if (uiModeMgr?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_CAR) {
+            return true
+        }
+        // Samsung One UI Modes & Routines ("Driving" mode)
+        try {
+            val modeEnabled = Settings.Global.getInt(contentResolver, "mode_enabled", 0) == 1
+            val modeName = Settings.Global.getString(contentResolver, "mode_display_name").orEmpty()
+            if (modeEnabled && modeName.contains("driving", ignoreCase = true)) {
+                return true
+            }
+        } catch (_: Exception) {
+        }
+        // Android Auto / Google Assistant Driving Mode
+        try {
+            if (Settings.System.getInt(contentResolver, "gearhead:driving_mode_settings_enabled", 0) == 1) {
+                return true
+            }
+        } catch (_: Exception) {
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val audioMgr = getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            val devices = audioMgr?.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)
+            if (devices != null) {
+                for (dev in devices) {
+                    if (dev.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            dev.type == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET)
+                    ) {
+                        return true
+                    }
+                }
+            }
+        }
+        return false
+    }
+
+    private fun registerDrivingModeListeners() {
+        if (carModeReceiver == null) {
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    val active = checkCarOrDrivingActive()
+                    mainHandler.post {
+                        drivingModeChannel?.invokeMethod("onDrivingStateChanged", active)
+                    }
+                }
+            }
+            val filter = android.content.IntentFilter().apply {
+                addAction(android.app.UiModeManager.ACTION_ENTER_CAR_MODE)
+                addAction(android.app.UiModeManager.ACTION_EXIT_CAR_MODE)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+            } else {
+                @Suppress("UnspecifiedRegisterReceiverFlag")
+                registerReceiver(receiver, filter)
+            }
+            carModeReceiver = receiver
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && audioDeviceCallback == null) {
+            val audioMgr = getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            val cb = object : android.media.AudioDeviceCallback() {
+                override fun onAudioDevicesAdded(addedDevices: Array<out android.media.AudioDeviceInfo>?) {
+                    val active = checkCarOrDrivingActive()
+                    if (active) {
+                        mainHandler.post {
+                            drivingModeChannel?.invokeMethod("onDrivingStateChanged", true)
+                        }
+                    }
+                }
+
+                override fun onAudioDevicesRemoved(removedDevices: Array<out android.media.AudioDeviceInfo>?) {
+                    val active = checkCarOrDrivingActive()
+                    mainHandler.post {
+                        drivingModeChannel?.invokeMethod("onDrivingStateChanged", active)
+                    }
+                }
+            }
+            audioMgr?.registerAudioDeviceCallback(cb, mainHandler)
+            audioDeviceCallback = cb
+        }
+
+        if (drivingModeSettingsObserver == null) {
+            val observer = object : android.database.ContentObserver(mainHandler) {
+                override fun onChange(selfChange: Boolean) {
+                    val active = checkCarOrDrivingActive()
+                    drivingModeChannel?.invokeMethod("onDrivingStateChanged", active)
+                }
+            }
+            try {
+                Settings.Global.getUriFor("mode_enabled")?.let {
+                    contentResolver.registerContentObserver(it, false, observer)
+                }
+                Settings.Global.getUriFor("mode_display_name")?.let {
+                    contentResolver.registerContentObserver(it, false, observer)
+                }
+                Settings.System.getUriFor("gearhead:driving_mode_settings_enabled")?.let {
+                    contentResolver.registerContentObserver(it, false, observer)
+                }
+                drivingModeSettingsObserver = observer
+            } catch (_: Exception) {
             }
         }
     }
@@ -707,6 +857,25 @@ class MainActivity : AudioServiceActivity() {
             }
         }
         widgetActionReceiver = null
+        carModeReceiver?.let {
+            try {
+                unregisterReceiver(it)
+            } catch (_: Exception) {
+            }
+        }
+        carModeReceiver = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && audioDeviceCallback != null) {
+            val audioMgr = getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            audioMgr?.unregisterAudioDeviceCallback(audioDeviceCallback)
+            audioDeviceCallback = null
+        }
+        drivingModeSettingsObserver?.let {
+            try {
+                contentResolver.unregisterContentObserver(it)
+            } catch (_: Exception) {
+            }
+        }
+        drivingModeSettingsObserver = null
         isEngineActive = false
         applyPendingAppIconIfNeeded()
         super.onDestroy()

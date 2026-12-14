@@ -23,6 +23,7 @@ import 'services/audio_player_handler.dart';
 import 'services/auth_service.dart';
 import 'services/blend_service.dart';
 import 'services/deep_link_service.dart';
+import 'services/driving_mode_service.dart';
 import 'services/equalizer_service.dart';
 import 'services/font_service.dart';
 import 'services/home_widget_service.dart';
@@ -190,6 +191,8 @@ Future<void> main() async {
   );
   final homeWidgetService = await HomeWidgetService().init();
   Get.put<HomeWidgetService>(homeWidgetService, permanent: true);
+  final drivingModeService = await DrivingModeService().init();
+  Get.put<DrivingModeService>(drivingModeService, permanent: true);
 
   final onboardingDone = await OnboardingService().isOnboardingDone();
 

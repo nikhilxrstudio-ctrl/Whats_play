@@ -8,6 +8,7 @@ import '../constants/app_colors.dart';
 import '../controllers/music_controller.dart';
 import '../controllers/player_controller.dart';
 import '../models/track_model.dart';
+import '../services/driving_mode_service.dart';
 import '../services/equalizer_service.dart';
 import '../services/lyrics_service.dart';
 import '../utils/artwork_color_extractor.dart';
@@ -857,6 +858,21 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               ],
             ),
           ),
+        ),
+        IconButton(
+          padding: EdgeInsets.zero,
+          constraints: BoxConstraints(minWidth: 34.w, minHeight: 34.w),
+          icon: Icon(
+            CupertinoIcons.car_detailed,
+            size: 20.sp,
+            color: const Color(0xFFB3B3B3),
+          ),
+          tooltip: 'Car / Driving Mode',
+          onPressed: () {
+            if (Get.isRegistered<DrivingModeService>()) {
+              Get.find<DrivingModeService>().openDrivingMode();
+            }
+          },
         ),
         IconButton(
           padding: EdgeInsets.zero,

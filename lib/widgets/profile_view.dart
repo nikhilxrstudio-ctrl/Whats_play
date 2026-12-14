@@ -13,6 +13,7 @@ import '../services/app_icon_service.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/download_permission_service.dart';
+import '../services/driving_mode_service.dart';
 import '../services/font_service.dart';
 import '../services/music_language_service.dart';
 import '../services/notification_service.dart';
@@ -588,6 +589,41 @@ class ProfileView extends StatelessWidget {
                 ),
                 onTap: () => HomeWidgetSheet.show(context),
               ),
+              Divider(height: 1, color: AppColors.cardBorder),
+              _buildSettingTile(
+                icon: CupertinoIcons.car_detailed,
+                title: 'Car / Driving Mode',
+                subtitle: '3-card oversized player • Tap to open',
+                trailing: Icon(
+                  CupertinoIcons.chevron_forward,
+                  color: AppColors.textMuted,
+                  size: 14.sp,
+                ),
+                onTap: () {
+                  if (Get.isRegistered<DrivingModeService>()) {
+                    Get.find<DrivingModeService>().openDrivingMode();
+                  }
+                },
+              ),
+              Divider(height: 1, color: AppColors.cardBorder),
+              Obx(() {
+                final drivingService = Get.isRegistered<DrivingModeService>()
+                    ? Get.find<DrivingModeService>()
+                    : null;
+                final autoOn = drivingService?.autoDetectEnabled.value ?? true;
+                return _buildSettingTile(
+                  icon: CupertinoIcons.bluetooth,
+                  title: 'Auto-Detect Driving Mode',
+                  subtitle: 'Auto-open on Car Mode or Bluetooth audio',
+                  trailing: Switch.adaptive(
+                    value: autoOn,
+                    activeTrackColor: AppColors.primary,
+                    onChanged: (val) =>
+                        drivingService?.setAutoDetectEnabled(val),
+                  ),
+                  onTap: () => drivingService?.setAutoDetectEnabled(!autoOn),
+                );
+              }),
               Divider(height: 1, color: AppColors.cardBorder),
               Obx(() {
                 final langService = Get.isRegistered<MusicLanguageService>()
