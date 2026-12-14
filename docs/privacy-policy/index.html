@@ -78,7 +78,7 @@
         <div class="site-nav-scroll">
           <a href="../" class="nav-section-link">Home</a>
           <a href="../features/" class="nav-section-link">Features</a>
-          <a href="../download/" class="nav-section-link">Download APK</a>
+          <a href="../download/" class="nav-section-link">Download</a>
           <a href="../#changelog" class="nav-section-link">Updates</a>
           <a href="../faq/" class="nav-section-link">FAQ</a>
           <a href="../about/" class="nav-section-link">About</a>
@@ -115,14 +115,14 @@
       <p>If you choose to sign in with Google or join a <a href="../blend.html">Shared Blend Room</a>, Whats Play Music Player uses Firebase Authentication, Cloud Firestore, and Firebase Cloud Messaging to store basic profile fields (display name, email, avatar URL, device model, and notification tokens) needed to sync collaborative Blend playlists and deliver optional welcome or blend activity emails via Brevo SMTP.</p>
 
       <h2>3. Streaming, Lyrics &amp; App Update Requests</h2>
-      <p>When streaming tracks, searching catalogs, or viewing lyrics inside the mobile app, Whats Play Music Player sends track search or ID queries directly to third-party music and lyrics providers (JioSaavn, Audius decentralized nodes, and LRCLIB). In-app update checks query static release metadata (<code>version.json</code>) hosted on GitHub Pages / GitHub.</p>
+      <p>When streaming tracks, searching catalogs, or viewing lyrics inside the mobile app, Whats Play Music Player sends track search or ID queries directly to third-party music and lyrics providers (JioSaavn, Audius decentralized nodes, and LRCLIB). In-app update checks query static release metadata (<code>version.json</code>) hosted on the official release server.</p>
 
       <h2>4. Website APK Download Telemetry</h2>
       <p>Browsing the Whats Play Music Player static website does not trigger background third-party IP geolocation lookups on page load, and the website does not collect or store raw visitor IP addresses in download records. Only when you explicitly tap a Download APK button on the homepage, <a href="../download/">Download page</a>, or <a href="../blend.html">Blend page</a>, the browser logs non-IP technical download telemetry (APK version, file size, download source label, download progress/status such as Started, Success, or Cancelled, OS/browser/device model string, screen resolution, browser language, and timezone-derived approximate country/region) to Cloud Firestore so broken or interrupted APK downloads can be diagnosed.</p>
 
       <h2>5. Data Retention, Open-Source Inspection &amp; Contact</h2>
-      <p>Local SQLite data and downloaded audio files remain on your device until you delete individual tracks or uninstall Whats Play Music Player. Whats Play Music Player is released under the MIT License, allowing full public inspection of all network calls and database queries in the <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play">GitHub source code repository</a>.</p>
-      <p>For privacy inquiries, data deletion requests, or security reports, contact maintainer <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a> via the <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">GitHub Issues support channel</a>.</p>
+      <p>Local SQLite data and downloaded audio files remain on your device until you delete individual tracks or uninstall Whats Play Music Player. Whats Play Music Player is released under the MIT License, allowing full public inspection of all network calls and database queries in the.</p>
+      <p>For privacy inquiries, data deletion requests, or security reports, contact us via Instagram (<a href="https://www.instagram.com/whatsplay_music/" target="_blank" rel="noopener noreferrer">@whatsplay_music</a>).</p>
     </article>
   </main>
 
@@ -138,9 +138,8 @@
       <a href="../about/">About</a>
       <a href="../faq/">FAQ</a>
       <a href="./">Privacy Policy</a>
-      <a href="https://github.com/nikhilxrstudio-ctrl/Whats_play/issues">Support</a>
     </nav>
-    <p>&copy; 2026 Whats Play Music Player • Open-source under the MIT License • Maintained by <a href="https://github.com/nikhilxrstudio-ctrl">Nikhil</a></p>
+    <p>&copy; 2026 Whats Play Music Player • Free Ad-Free Android Music App</p>
   </footer>
   <script>
     function toggleNavDropdown(event) {
