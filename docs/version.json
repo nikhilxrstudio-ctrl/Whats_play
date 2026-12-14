@@ -1,11 +1,11 @@
 {
-  "latest_version": "1.0.28",
-  "build_number": 29,
-  "version_tag": "v1.0.28+29",
-  "version_name": "WhatsPlay Music 1.0.28(29)",
+  "latest_version": "1.0.29",
+  "build_number": 30,
+  "version_tag": "v1.0.29+30",
+  "version_name": "WhatsPlay Music 1.0.29(30)",
   "apk_url": "https://whats-play-web.vercel.app/downloads/WhatsPlay.apk",
-  "apk_size_bytes": 32099706,
-  "sha256": "e95b886ecb06e981c8e9838bb615cacbc33227a538ec61a21a05a60723554a92",
+  "apk_size_bytes": 32099702,
+  "sha256": "d9e36c727118dad93afb2f69fb46447a2cc929e132374ce97d126651b387005f",
   "released_at": "Dec 14, 2026",
   "release_notes": [
     "Car / Driving Mode with automatic Samsung & Android driving detection",

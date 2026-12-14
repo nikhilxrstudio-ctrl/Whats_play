@@ -15,12 +15,29 @@ class DrivingModeScreen extends StatefulWidget {
   State<DrivingModeScreen> createState() => _DrivingModeScreenState();
 }
 
-class _DrivingModeScreenState extends State<DrivingModeScreen> {
+class _DrivingModeScreenState extends State<DrivingModeScreen>
+    with SingleTickerProviderStateMixin {
   final PlayerController _player = Get.find<PlayerController>();
+  AnimationController? _snapController;
+  Animation<double>? _snapAnim;
+  double _dragOffset = 0.0;
+  bool _isAnimatingSwipe = false;
+
+  AnimationController _ensureSnapController() {
+    return _snapController ??= AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+    )..addListener(() {
+        if (_snapAnim != null && mounted) {
+          setState(() => _dragOffset = _snapAnim!.value);
+        }
+      });
+  }
 
   @override
   void initState() {
     super.initState();
+    _ensureSnapController();
     if (Get.isRegistered<DrivingModeService>()) {
       Get.find<DrivingModeService>().setKeepScreenOn(true);
     }
@@ -28,6 +45,8 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
 
   @override
   void dispose() {
+    _snapController?.dispose();
+    _snapController = null;
     if (Get.isRegistered<DrivingModeService>()) {
       Get.find<DrivingModeService>().markClosed();
     }
@@ -44,6 +63,22 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
     if (idx < 0) idx = 0;
     final target = (idx + offset) % list.length;
     return list[target < 0 ? target + list.length : target];
+  }
+
+  void _animateSwipe(double targetOffset, {VoidCallback? onComplete}) {
+    final ctrl = _ensureSnapController();
+    _isAnimatingSwipe = true;
+    _snapAnim = Tween<double>(begin: _dragOffset, end: targetOffset).animate(
+      CurvedAnimation(parent: ctrl, curve: Curves.easeOutCubic),
+    );
+    ctrl.forward(from: 0).whenComplete(() {
+      if (!mounted) return;
+      onComplete?.call();
+      setState(() {
+        _dragOffset = 0.0;
+        _isAnimatingSwipe = false;
+      });
+    });
   }
 
   String _fmt(Duration d) {
@@ -63,6 +98,7 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
           final prevTrack = _peekTrack(-1);
           final nextTrack = _peekTrack(1);
           final isPlaying = _player.isPlaying.value;
+          final isBuffering = _player.isBuffering.value;
           final pos = _player.position.value;
           final dur = _player.duration.value;
           final isLiked =
@@ -110,104 +146,168 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
                 ),
               ),
 
-              // 3-Card Carousel: Left (Prev dimmed) + Center (Active) + Right (Next dimmed)
+              // Interactive 3-Card Carousel (finger-tracking Stack with half-peek sides)
               Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onDoubleTap: () {
-                    HapticFeedback.mediumImpact();
-                    _player.togglePlayPause();
-                  },
-                  onHorizontalDragEnd: (details) {
-                    final v = details.primaryVelocity ?? 0;
-                    if (v < -250) {
-                      HapticFeedback.lightImpact();
-                      _player.playNext();
-                    } else if (v > 250) {
-                      HapticFeedback.lightImpact();
-                      _player.playPrevious();
-                    }
-                  },
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final cardW = (constraints.maxWidth * 0.72).clamp(220.0, 320.0);
-                      return Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // Left Peek Card (Previous Song - dimmed)
-                          if (prevTrack != null &&
-                              prevTrack.trackId != track?.trackId)
-                            Positioned(
-                              left: -cardW * 0.62,
-                              child: GestureDetector(
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
-                                  _player.playPrevious();
-                                },
-                                child: Opacity(
-                                  opacity: 0.36,
-                                  child: Transform.scale(
-                                    scale: 0.84,
-                                    child: _buildSongCard(
-                                      track: prevTrack,
-                                      width: cardW,
-                                      badge: 'PREVIOUS',
-                                      isCenter: false,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                child: track == null
+                    ? Center(
+                        child: Text(
+                          'Play any song to use Driving Mode',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      )
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          final screenW = constraints.maxWidth;
+                          final cardW = (screenW * 0.72).clamp(220.0, 320.0);
+                          final sideOffset = screenW * 0.50 + cardW * 0.30;
+                          final progress =
+                              (_dragOffset / sideOffset).clamp(-1.0, 1.0);
+                          final absProg = progress.abs();
 
-                          // Right Peek Card (Next Song - dimmed)
-                          if (nextTrack != null &&
-                              nextTrack.trackId != track?.trackId)
-                            Positioned(
-                              right: -cardW * 0.62,
-                              child: GestureDetector(
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
+                          final hasSides = prevTrack != null &&
+                              nextTrack != null &&
+                              prevTrack.trackId != track.trackId;
+
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onDoubleTap: () {
+                              HapticFeedback.mediumImpact();
+                              _player.togglePlayPause();
+                            },
+                            onHorizontalDragUpdate: (details) {
+                              if (_isAnimatingSwipe || !hasSides) return;
+                              setState(() {
+                                _dragOffset = (_dragOffset + details.delta.dx)
+                                    .clamp(-sideOffset, sideOffset);
+                              });
+                            },
+                            onHorizontalDragEnd: (details) {
+                              if (_isAnimatingSwipe || !hasSides) return;
+                              final v = details.primaryVelocity ?? 0;
+                              final halfThreshold = sideOffset * 0.35;
+                              if (_dragOffset < -halfThreshold || v < -260) {
+                                HapticFeedback.lightImpact();
+                                _animateSwipe(-sideOffset, onComplete: () {
                                   _player.playNext();
-                                },
-                                child: Opacity(
-                                  opacity: 0.36,
+                                });
+                              } else if (_dragOffset > halfThreshold ||
+                                  v > 260) {
+                                HapticFeedback.lightImpact();
+                                _animateSwipe(sideOffset, onComplete: () {
+                                  _player.playPrevious();
+                                });
+                              } else {
+                                _animateSwipe(0.0);
+                              }
+                            },
+                            child: Stack(
+                              alignment: Alignment.center,
+                              clipBehavior: Clip.none,
+                              children: [
+                                // Left Peek Card (Previous Song)
+                                if (hasSides)
+                                  Transform.translate(
+                                    offset: Offset(
+                                      -sideOffset + _dragOffset,
+                                      0,
+                                    ),
+                                    child: Transform.scale(
+                                      scale: 0.84 +
+                                          (progress > 0 ? progress * 0.16 : 0),
+                                      child: Opacity(
+                                        opacity: (0.48 +
+                                                (progress > 0
+                                                    ? progress * 0.52
+                                                    : 0))
+                                            .clamp(0.0, 1.0),
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            HapticFeedback.lightImpact();
+                                            _animateSwipe(sideOffset,
+                                                onComplete: () {
+                                              _player.playPrevious();
+                                            });
+                                          },
+                                          child: _buildSongCard(
+                                            track: prevTrack,
+                                            width: cardW,
+                                            badge: 'PREVIOUS',
+                                            isCenter: false,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                // Right Peek Card (Next Song)
+                                if (hasSides)
+                                  Transform.translate(
+                                    offset: Offset(
+                                      sideOffset + _dragOffset,
+                                      0,
+                                    ),
+                                    child: Transform.scale(
+                                      scale: 0.84 +
+                                          (progress < 0
+                                              ? (-progress) * 0.16
+                                              : 0),
+                                      child: Opacity(
+                                        opacity: (0.48 +
+                                                (progress < 0
+                                                    ? (-progress) * 0.52
+                                                    : 0))
+                                            .clamp(0.0, 1.0),
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            HapticFeedback.lightImpact();
+                                            _animateSwipe(-sideOffset,
+                                                onComplete: () {
+                                              _player.playNext();
+                                            });
+                                          },
+                                          child: _buildSongCard(
+                                            track: nextTrack,
+                                            width: cardW,
+                                            badge: 'UP NEXT',
+                                            isCenter: false,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                // Center Active Card (follows finger 1:1)
+                                Transform.translate(
+                                  offset: Offset(_dragOffset, 0),
                                   child: Transform.scale(
-                                    scale: 0.84,
-                                    child: _buildSongCard(
-                                      track: nextTrack,
-                                      width: cardW,
-                                      badge: 'UP NEXT',
-                                      isCenter: false,
+                                    scale: 1.0 - (absProg * 0.14),
+                                    child: Opacity(
+                                      opacity: (1.0 - (absProg * 0.28))
+                                          .clamp(0.0, 1.0),
+                                      child: _buildSongCard(
+                                        track: track,
+                                        width: cardW,
+                                        badge: isBuffering
+                                            ? 'LOADING...'
+                                            : (isPlaying
+                                                ? 'NOW PLAYING'
+                                                : 'PAUSED'),
+                                        isCenter: true,
+                                        pos: pos,
+                                        dur: dur,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
-
-                          // Center Active Card
-                          if (track != null)
-                            _buildSongCard(
-                              track: track,
-                              width: cardW,
-                              badge: isPlaying ? 'NOW PLAYING' : 'PAUSED',
-                              isCenter: true,
-                              pos: pos,
-                              dur: dur,
-                            )
-                          else
-                            Text(
-                              'Play any song to use Driving Mode',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
+                          );
+                        },
+                      ),
               ),
 
               // Swipe hint
@@ -246,6 +346,7 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
                       bg: Colors.white,
                       fg: Colors.black,
                       diameter: 88.w,
+                      isLoading: isBuffering,
                       onTap: () {
                         HapticFeedback.heavyImpact();
                         _player.togglePlayPause();
@@ -479,6 +580,7 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
     required double diameter,
     required VoidCallback onTap,
     Color? borderColor,
+    bool isLoading = false,
   }) {
     return InkWell(
       onTap: onTap,
@@ -491,7 +593,18 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
           shape: BoxShape.circle,
           border: borderColor != null ? Border.all(color: borderColor) : null,
         ),
-        child: Icon(icon, color: fg, size: size),
+        child: isLoading
+            ? Center(
+                child: SizedBox(
+                  width: size * 0.78,
+                  height: size * 0.78,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3.2,
+                    valueColor: AlwaysStoppedAnimation<Color>(fg),
+                  ),
+                ),
+              )
+            : Icon(icon, color: fg, size: size),
       ),
     );
   }
