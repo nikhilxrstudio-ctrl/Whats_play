@@ -78,3 +78,6 @@ lib/config/secrets/*.local.dart
 .fvm/
 .vercel
 .env*
+
+# Large Android APK binaries (keep locally for Vercel CLI deploy, do not push to Git)
+*.apk
