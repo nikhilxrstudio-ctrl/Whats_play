@@ -185,11 +185,12 @@ extension _SearchTabView on _MusicCatalogueScreenState {
                 }
               } else if (controller.isSearchFieldFocused.value) {
                 // When keyboard / search field is active and query is empty: show suggested songs from Home!
-                final suggestions = controller.suggestedTracks.isNotEmpty
-                    ? controller.suggestedTracks
-                    : (controller.trendingTracks.isNotEmpty
-                        ? controller.trendingTracks
-                        : controller.tracks);
+                final suggestions = (controller.suggestedTracks.isNotEmpty
+                        ? controller.suggestedTracks
+                        : (controller.trendingTracks.isNotEmpty
+                            ? controller.trendingTracks
+                            : controller.tracks))
+                    .toList(growable: false);
 
                 content = Column(
                   key: const ValueKey('search_suggestions'),
@@ -232,6 +233,9 @@ extension _SearchTabView on _MusicCatalogueScreenState {
                                   ScrollViewKeyboardDismissBehavior.onDrag,
                               itemCount: suggestions.length,
                               itemBuilder: (context, index) {
+                                if (index < 0 || index >= suggestions.length) {
+                                  return const SizedBox.shrink();
+                                }
                                 final track = suggestions[index];
                                 return MusicTrackCard(
                                   track: track,
