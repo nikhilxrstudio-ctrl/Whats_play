@@ -32,8 +32,12 @@ class PlaylistIconHelper {
   };
 
   static IconData getIcon(String key) =>
-      icons[key] ?? CupertinoIcons.music_note_2;
+      key == 'ai_mood'
+          ? CupertinoIcons.sparkles
+          : (icons[key] ?? CupertinoIcons.music_note_2);
 
   static List<Color> getGradient(String key) =>
-      gradients[key] ?? const [Color(0xFF1DB954), Color(0xFF0D5C2A)];
+      key == 'ai_mood'
+          ? const [Color(0xFF7C3AED), Color(0xFF1DB954)]
+          : (gradients[key] ?? const [Color(0xFF1DB954), Color(0xFF0D5C2A)]);
 }

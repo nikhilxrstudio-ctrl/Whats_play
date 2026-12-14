@@ -121,6 +121,7 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     required String audioUrl,
     String? artworkUrl,
     Duration? duration,
+    Duration? initialPosition,
   }) async {
     if (audioUrl.isEmpty) {
       debugPrint('[AudioPlayerHandler] Cannot play: empty audioUrl');
@@ -165,9 +166,9 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     try {
       await _player.stop();
       if (audioUrl.startsWith('http://') || audioUrl.startsWith('https://')) {
-        await _player.setUrl(audioUrl);
+        await _player.setUrl(audioUrl, initialPosition: initialPosition);
       } else {
-        await _player.setFilePath(audioUrl);
+        await _player.setFilePath(audioUrl, initialPosition: initialPosition);
       }
       await _player.play();
     } catch (e) {

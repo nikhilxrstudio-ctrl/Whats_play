@@ -418,7 +418,7 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
                       // In-App Update Tile (shown in Your Library when an update is available)
                       _buildLibraryUpdateTile(),
 
-                      // Category Pills: Playlists, Blends, History, Downloaded, Artists
+                      // Category Pills: Playlists, AI Playlists, Blends, History, Downloaded, Artists
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         physics: const BouncingScrollPhysics(),
@@ -429,6 +429,13 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
                               isSelected: currentFilter == 'Playlists',
                               onTap: () =>
                                   controller.selectLibraryFilter('Playlists'),
+                            ),
+                            SizedBox(width: 8.w),
+                            _buildLibraryPill(
+                              'AI Playlists',
+                              isSelected: currentFilter == 'AI Playlists',
+                              onTap: () =>
+                                  controller.selectLibraryFilter('AI Playlists'),
                             ),
                             SizedBox(width: 8.w),
                             _buildLibraryPill(
@@ -505,15 +512,17 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
               child: MediaQuery.removePadding(
                 context: innerContext,
                 removeTop: true,
-                child: currentFilter == 'Blends'
-                    ? _buildBlendsSection()
-                    : currentFilter == 'Artists'
-                        ? _buildFollowedArtistsSection()
-                        : currentFilter == 'History'
-                            ? _buildHistorySection(playerCtrl)
-                            : currentFilter == 'Downloaded'
-                                ? _buildDownloadedSection(playerCtrl)
-                                : _buildPlaylistsSection(playerCtrl),
+                child: currentFilter == 'AI Playlists'
+                    ? _buildAiPlaylistsSection()
+                    : currentFilter == 'Blends'
+                        ? _buildBlendsSection()
+                        : currentFilter == 'Artists'
+                            ? _buildFollowedArtistsSection()
+                            : currentFilter == 'History'
+                                ? _buildHistorySection(playerCtrl)
+                                : currentFilter == 'Downloaded'
+                                    ? _buildDownloadedSection(playerCtrl)
+                                    : _buildPlaylistsSection(playerCtrl),
               ),
             ),
           );
@@ -523,6 +532,157 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
   }
 
 
+
+  Widget _buildAiPlaylistsSection() {
+    return Obx(() {
+      final aiPlaylists = controller.customPlaylists
+          .where((pl) => pl.iconKey == 'ai_mood')
+          .toList();
+
+      final generateButton = Padding(
+        padding: EdgeInsets.symmetric(vertical: 8.h),
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () => MoodPlaylistSheet.show(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.black,
+              padding: EdgeInsets.symmetric(vertical: 11.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22.r),
+              ),
+              elevation: 0,
+            ),
+            icon: Icon(
+              CupertinoIcons.sparkles,
+              size: 17.sp,
+              color: Colors.black,
+            ),
+            label: Text(
+              'Generate AI Playlist',
+              style: TextStyle(
+                fontSize: 13.5.sp,
+                fontWeight: FontWeight.w800,
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      if (aiPlaylists.isEmpty) {
+        return Column(
+          children: [
+            generateButton,
+            Expanded(
+              child: Center(
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(20.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CupertinoIcons.sparkles,
+                        color: AppColors.primary,
+                        size: 32.sp,
+                      ),
+                      SizedBox(height: 10.h),
+                      Text(
+                        'No AI Playlists Yet',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        'Tap "Generate AI Playlist" above to create a custom mood mix and save it here.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12.5.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+
+      return ListView(
+        physics: const BouncingScrollPhysics(),
+        children: [
+          generateButton,
+          SizedBox(height: 6.h),
+          ...aiPlaylists.map((pl) {
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                splashColor: Colors.transparent,
+                hoverColor: Colors.transparent,
+                focusColor: Colors.transparent,
+                leading: Container(
+                  width: 52.w,
+                  height: 52.w,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: PlaylistIconHelper.getGradient(pl.iconKey),
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(6.r),
+                  ),
+                  child: Icon(
+                    PlaylistIconHelper.getIcon(pl.iconKey),
+                    color: Colors.white,
+                    size: 24.sp,
+                  ),
+                ),
+                title: Text(
+                  pl.name,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  'AI Playlist • ${pl.songCount} ${pl.songCount == 1 ? 'song' : 'songs'}',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.sp,
+                  ),
+                ),
+                trailing: IconButton(
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: AppColors.textMuted,
+                    size: 18.sp,
+                  ),
+                  onPressed: () {
+                    final ctx = Get.overlayContext ?? Get.context;
+                    if (ctx != null) _showPlaylistOptions(ctx, pl);
+                  },
+                ),
+                onTap: () => controller.openCustomPlaylist(pl),
+              );
+            }),
+        ],
+      );
+    });
+  }
 
   Widget _buildPlaylistsSection(PlayerController? playerCtrl) {
     return Obx(() {

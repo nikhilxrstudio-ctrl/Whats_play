@@ -319,6 +319,9 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
                           ? AppColors.primary.withValues(alpha: 0.22)
                           : Colors.white.withValues(alpha: 0.10),
                       fg: isLiked ? AppColors.primary : Colors.white,
+                      borderColor: isLiked
+                          ? AppColors.primary.withValues(alpha: 0.5)
+                          : Colors.white.withValues(alpha: 0.16),
                       diameter: 50.w,
                       onTap: () {
                         if (track != null) {
@@ -475,6 +478,7 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
     required Color fg,
     required double diameter,
     required VoidCallback onTap,
+    Color? borderColor,
   }) {
     return InkWell(
       onTap: onTap,
@@ -485,6 +489,7 @@ class _DrivingModeScreenState extends State<DrivingModeScreen> {
         decoration: BoxDecoration(
           color: bg,
           shape: BoxShape.circle,
+          border: borderColor != null ? Border.all(color: borderColor) : null,
         ),
         child: Icon(icon, color: fg, size: size),
       ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math' as math;
 import 'package:audio_service/audio_service.dart';
@@ -9,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/track_model.dart';
 import '../services/analytics_service.dart';
 import '../services/audio_player_handler.dart';
@@ -269,12 +271,114 @@ class PlayerController extends GetxController {
   StreamSubscription? _positionSubscription;
   StreamSubscription? _durationSubscription;
 
+  static const String _lastPlaybackPrefKey = 'last_playback_state_v1';
+  DateTime _lastPersistAt = DateTime.fromMillisecondsSinceEpoch(0);
+
   @override
   void onInit() {
     super.onInit();
     _listenToPlayerStreams();
     _loadLikedSongsFromStorage();
     _loadDownloadedSongsFromStorage();
+    _restoreLastPlaybackState();
+  }
+
+  Map<String, dynamic> _serializeTrackForCache(TrackModel track) {
+    final map = track.toMap();
+    if (track.localFilePath != null) {
+      map['local_file_path'] = track.localFilePath;
+    }
+    if (track.lastPlayedTimestamp != null) {
+      map['last_played_at'] = track.lastPlayedTimestamp;
+    }
+    return map;
+  }
+
+  Future<void> _persistPlaybackState({bool force = false}) async {
+    final track = currentTrack.value;
+    if (track == null) return;
+    final now = DateTime.now();
+    if (!force && now.difference(_lastPersistAt).inSeconds < 4) {
+      return;
+    }
+    _lastPersistAt = now;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final queueSlice = <Map<String, dynamic>>[];
+      if (playlist.isNotEmpty) {
+        final idx = currentIndex.value.clamp(0, playlist.length - 1);
+        final start = (idx - 15).clamp(0, playlist.length);
+        final end = (idx + 25).clamp(0, playlist.length);
+        for (int i = start; i < end; i++) {
+          queueSlice.add(_serializeTrackForCache(playlist[i]));
+        }
+      }
+      final payload = jsonEncode({
+        'track': _serializeTrackForCache(track),
+        'queue': queueSlice,
+        'positionMs': position.value.inMilliseconds,
+        'durationMs': duration.value.inMilliseconds,
+        'isShuffle': isShuffle.value,
+        'isRepeat': isRepeat.value,
+      });
+      await prefs.setString(_lastPlaybackPrefKey, payload);
+    } catch (e) {
+      debugPrint('[PlayerController] Persist playback state error: $e');
+    }
+  }
+
+  Future<void> _restoreLastPlaybackState() async {
+    try {
+      if (currentTrack.value != null || _audioHandler.player.playing) return;
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_lastPlaybackPrefKey);
+      if (raw == null || raw.isEmpty) return;
+
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return;
+      final trackRaw = decoded['track'];
+      if (trackRaw is! Map) return;
+
+      final track = TrackModel.fromMap(Map<String, dynamic>.from(trackRaw));
+      if (track.trackId.isEmpty) return;
+
+      // Re-check in case playback started while awaiting prefs
+      if (currentTrack.value != null || _audioHandler.player.playing) return;
+
+      final restoredQueue = <TrackModel>[];
+      final rawQueue = decoded['queue'];
+      if (rawQueue is List) {
+        for (final item in rawQueue) {
+          if (item is Map) {
+            final t = TrackModel.fromMap(Map<String, dynamic>.from(item));
+            if (t.trackId.isNotEmpty) restoredQueue.add(t);
+          }
+        }
+      }
+      if (restoredQueue.isEmpty) {
+        restoredQueue.add(track);
+      }
+
+      final idx = restoredQueue.indexWhere((t) => t.trackId == track.trackId);
+      final posMs = (decoded['positionMs'] as num?)?.toInt() ?? 0;
+      final durMs = (decoded['durationMs'] as num?)?.toInt() ??
+          (track.durationSeconds * 1000);
+
+      currentTrack.value = track;
+      playlist.assignAll(restoredQueue);
+      currentIndex.value = idx >= 0 ? idx : 0;
+      isShuffle.value = decoded['isShuffle'] == true;
+      isRepeat.value = decoded['isRepeat'] == true;
+      if (isShuffle.value) {
+        _rebuildShuffleOrder(startWithIndex: currentIndex.value);
+      }
+      position.value = Duration(milliseconds: posMs.clamp(0, durMs > 0 ? durMs : posMs));
+      duration.value = Duration(milliseconds: durMs > 0 ? durMs : 0);
+      isPlaying.value = false;
+      debugPrint('[PlayerController] Restored last played track: "${track.title}"');
+    } catch (e) {
+      debugPrint('[PlayerController] Restore playback state error: $e');
+    }
   }
 
   Future<void> _loadDownloadedSongsFromStorage() async {
@@ -403,7 +507,16 @@ class PlayerController extends GetxController {
 
     _positionSubscription = _audioHandler.player.positionStream.listen(
       (pos) {
+        final player = _audioHandler.player;
+        if (player.audioSource == null ||
+            player.processingState == ProcessingState.idle) {
+          return;
+        }
         position.value = pos;
+
+        if (isPlaying.value && currentTrack.value != null) {
+          unawaited(_persistPlaybackState());
+        }
 
         // Automatically record to Listening History when user has listened for 10 seconds
         if (!_hasRecordedCurrentTrackForHistory &&
@@ -480,7 +593,11 @@ class PlayerController extends GetxController {
   Future<void> recordListeningHistoryForTest(TrackModel track) => _recordListeningHistory(track);
 
   /// Plays a selected track and optionally updates the playlist queue
-  Future<void> playTrack(TrackModel track, {List<TrackModel>? queue}) async {
+  Future<void> playTrack(
+    TrackModel track, {
+    List<TrackModel>? queue,
+    Duration? startPosition,
+  }) async {
     final token = ++_playSequenceToken;
     currentTrack.value = track;
     _hasRecordedCurrentTrackForHistory = false;
@@ -506,7 +623,8 @@ class PlayerController extends GetxController {
     }
 
     duration.value = Duration(seconds: track.durationSeconds);
-    position.value = Duration.zero;
+    position.value = startPosition ?? Duration.zero;
+    unawaited(_persistPlaybackState(force: true));
 
     // Determine effective audio URL: local offline file if available, else network URL
     String audioUrlToPlay = track.audioUrl;
@@ -545,6 +663,10 @@ class PlayerController extends GetxController {
         audioUrl: audioUrlToPlay,
         artworkUrl: track.artworkUrl,
         duration: Duration(seconds: track.durationSeconds),
+        initialPosition:
+            (startPosition != null && startPosition > Duration.zero)
+                ? startPosition
+                : null,
       );
       if (fadeIn && token == _playSequenceToken) {
         final fadeMs = (_crossfadeSeconds > 0)
@@ -612,6 +734,17 @@ class PlayerController extends GetxController {
 
   Future<void> play() async {
     try {
+      final player = _audioHandler.player;
+      if ((player.audioSource == null ||
+              player.processingState == ProcessingState.idle) &&
+          currentTrack.value != null) {
+        final resumeAt = position.value;
+        await playTrack(
+          currentTrack.value!,
+          startPosition: resumeAt,
+        );
+        return;
+      }
       if (_smoothFadeEnabled) {
         unawaited(_audioHandler.player.setVolume(0.08));
         await _audioHandler.play();
@@ -642,6 +775,7 @@ class PlayerController extends GetxController {
       }
       await _audioHandler.pause();
       unawaited(_audioHandler.player.setVolume(1.0));
+      unawaited(_persistPlaybackState(force: true));
     } catch (e) {
       final msg = e.toString().toLowerCase();
       if (!msg.contains('interrupted') && !msg.contains('abort')) {
@@ -653,6 +787,8 @@ class PlayerController extends GetxController {
   Future<void> seek(Duration newPosition) async {
     try {
       await _audioHandler.seek(newPosition);
+      position.value = newPosition;
+      unawaited(_persistPlaybackState(force: true));
     } catch (_) {}
   }
 

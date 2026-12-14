@@ -18,6 +18,7 @@ class MockAudioPlayerHandler extends AudioPlayerHandler {
     required String audioUrl,
     String? artworkUrl,
     Duration? duration,
+    Duration? initialPosition,
   }) async {
     lastPlayedUrl = audioUrl;
     isPlayingMock = true;

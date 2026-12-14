@@ -169,7 +169,7 @@ class _MoodPlaylistSheetState extends State<MoodPlaylistSheet> {
       final musicCtrl = Get.find<MusicController>();
       final playlist = await musicCtrl.createCustomPlaylist(
         finalName,
-        'music_note',
+        'ai_mood',
       );
       for (final track in result.tracks) {
         await musicCtrl.addTrackToPlaylist(playlist.id, track);
@@ -204,7 +204,7 @@ class _MoodPlaylistSheetState extends State<MoodPlaylistSheet> {
   void _openLibrary() {
     if (Get.isRegistered<MusicController>()) {
       final musicCtrl = Get.find<MusicController>();
-      musicCtrl.selectLibraryFilter('Playlists');
+      musicCtrl.selectLibraryFilter('AI Playlists');
       musicCtrl.changeTab(2);
     }
     Get.back();
