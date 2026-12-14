@@ -103,33 +103,49 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 108px 16px 32px;
       overflow-x: hidden;
     }
 
-    .blend-top-nav {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      margin-bottom: 18px;
-      padding: 8px 16px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
+    .sticky-header {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 1080px;
+      z-index: 1000;
+      background: rgba(20, 20, 20, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 999px;
-      font-size: 0.85rem;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      padding: 12px 16px 12px 18px;
     }
-
-    .blend-top-nav a {
-      color: var(--text-dim);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .blend-top-nav a:hover {
-      color: var(--primary);
+    .sticky-header-inner { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: #FFFFFF; font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; line-height: 1; flex-shrink: 0; }
+    .nav-brand picture { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; }
+    .nav-brand img { display: block; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+    .nav-brand span { display: inline-flex; align-items: center; line-height: 1; white-space: nowrap; }
+    .site-nav { display: flex; align-items: center; gap: 6px; padding: 0; position: relative; flex-shrink: 1; min-width: 0; }
+    .site-nav-scroll { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .site-nav-scroll::-webkit-scrollbar { display: none; }
+    .site-nav a, .nav-dropdown-toggle { display: inline-flex; align-items: center; gap: 5px; color: #B3B3B3; text-decoration: none; font-size: 0.92rem; font-weight: 600; line-height: 1; padding: 11px 16px; border-radius: 999px; white-space: nowrap; border: none; background: transparent; cursor: pointer; font-family: inherit; transition: color 0.2s ease, background-color 0.2s ease; }
+    .site-nav a:hover, .nav-dropdown-toggle:hover, .nav-dropdown.open .nav-dropdown-toggle { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }
+    .site-nav a.active, .site-nav a[aria-current="page"], .nav-dropdown-toggle.active { color: #000000; background: var(--primary); }
+    .nav-dropdown { position: relative; flex-shrink: 0; }
+    .nav-dropdown-menu { position: absolute; top: calc(100% + 12px); right: 0; min-width: 220px; padding: 8px; background: rgba(22, 22, 22, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65); display: none; flex-direction: column; gap: 2px; z-index: 1100; }
+    .nav-dropdown:hover .nav-dropdown-menu, .nav-dropdown.open .nav-dropdown-menu { display: flex; }
+    .nav-dropdown-menu a { width: 100%; justify-content: flex-start; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .sticky-header { top: 10px; width: calc(100% - 20px); min-height: 54px; padding: 9px 14px; }
+      .nav-brand picture, .nav-brand img { width: 34px; height: 34px; }
+      .nav-brand span { display: none; }
+      .site-nav a, .nav-dropdown-toggle { padding: 9px 12px; font-size: 0.84rem; }
     }
 
     /* Ambient background gradient glow */
@@ -376,15 +392,39 @@
 <body>
   <div class="glow-bg"></div>
 
-  <header>
-    <nav class="blend-top-nav" aria-label="Primary navigation">
-      <a href="./">Home</a>
-      <a href="features/">Features</a>
-      <a href="music-discovery/">Discovery</a>
-      <a href="download/">Download APK</a>
-      <a href="faq/">FAQ</a>
-    </nav>
-  </header>
+  <div class="sticky-header">
+    <div class="sticky-header-inner">
+      <a href="./" class="nav-brand" aria-label="Whats Play Music Player Home">
+        <picture>
+          <source srcset="assets/icons/app_icon.webp" type="image/webp">
+          <img src="assets/icons/app_icon.png" alt="Whats Play Music Player" width="30" height="30">
+        </picture>
+        <span>Whats Play Music Player</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <div class="site-nav-scroll">
+          <a href="./" class="nav-section-link">Home</a>
+          <a href="features/" class="nav-section-link">Features</a>
+          <a href="download/" class="nav-section-link">Download APK</a>
+          <a href="./#changelog" class="nav-section-link">Updates</a>
+          <a href="faq/" class="nav-section-link">FAQ</a>
+          <a href="about/" class="nav-section-link">About</a>
+        </div>
+        <div class="nav-dropdown" id="nav-explore-dropdown">
+          <button type="button" class="nav-dropdown-toggle active" aria-expanded="false" aria-haspopup="true" onclick="toggleNavDropdown(event)">Explore ▾</button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="music-discovery/" role="menuitem">Music Discovery</a>
+            <a href="regional-indian-music/" role="menuitem">Regional Indian Music</a>
+            <a href="offline-music-player/" role="menuitem">Offline Player</a>
+            <a href="music-player-without-ads/" role="menuitem">Ad-Free Player</a>
+            <a href="music-player-alternatives/" role="menuitem">Alternatives</a>
+            <a href="guides/" role="menuitem">Guides &amp; Articles</a>
+            <a href="blend.html" role="menuitem" aria-current="page">Shared Blend Rooms</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </div>
 
   <main class="container">
     <a href="./" class="app-brand">
@@ -419,13 +459,13 @@
       <!-- Direct APK Download -->
       <a href="downloads/WhatsPlay.apk" id="blend-download-btn" class="btn btn-secondary" download="WhatsPlay.apk"
         onclick="onDownloadClick('Blend Invite Page', event)">
-        ⬇️ Download APK (29.8 MB)
+        ⬇️ Download APK (26.7 MB)
       </a>
 
       <!-- Live Progress Bar & Cancel Button for Blend page -->
       <div id="blend-download-progress-container" style="display:none; margin: 12px 0;">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; margin-bottom:6px; color:#1DB954; font-weight:700;">
-          <span id="blend-download-status-label">Downloading APK (31.6 MB)...</span>
+          <span id="blend-download-status-label">Downloading APK (26.7 MB)...</span>
           <span id="blend-download-progress-pct">0%</span>
         </div>
         <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
@@ -908,6 +948,23 @@
         alert('Code: ' + code);
       });
     }
+
+    function toggleNavDropdown(event) {
+      if (event) event.stopPropagation();
+      var dd = document.getElementById("nav-explore-dropdown");
+      if (!dd) return;
+      var isOpen = dd.classList.toggle("open");
+      var btn = dd.querySelector(".nav-dropdown-toggle");
+      if (btn) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+    document.addEventListener("click", function(e) {
+      var dd = document.getElementById("nav-explore-dropdown");
+      if (dd && !dd.contains(e.target)) {
+        dd.classList.remove("open");
+        var btn = dd.querySelector(".nav-dropdown-toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+    });
   </script>
 </body>
 </html>
