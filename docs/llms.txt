@@ -1,25 +1,24 @@
-# WhatsPlay
+# WhatsPlay Music Player (Free Ad-Free Music App & APK for Android)
 
-> WhatsPlay is an open-source, Spotify-inspired music streaming application built in Flutter with clean MVVM architecture, dual-engine audio streaming (JioSaavn and Audius), background audio playback, and offline SQLite caching.
+> WhatsPlay (Whats Play Music Player) is a free, open-source, 100% ad-free Android music player APK built in Flutter. It supports Bollywood, Punjabi, Gujarati, Hindi, and global independent audio with offline downloads, background/lock-screen playback, AI mood playlists, 5-band equalizer, home screen widgets, ringtone cutter, and Car / Driving Mode.
 
-## Project Summary
-
-WhatsPlay provides full-track music discovery and streaming across Indian regional music (Bollywood, Punjabi, Gujarati) and global independent audio. It is engineered with Flutter, GetX state management, just_audio, and audio_service for native lock-screen media notifications and background playback.
-
+- **Official Website**: https://whats-play-web.vercel.app/
+- **Direct Android APK Download (v1.0.29, 30.6 MB, arm64-v8a)**: https://whats-play-web.vercel.app/downloads/WhatsPlay.apk
+- **Interactive Feature Stack**: https://whats-play-web.vercel.app/stack/
 - **Primary Repository**: https://github.com/nikhilxrstudio-ctrl/Whats_play
 - **License**: MIT License
 - **Framework**: Flutter 3.41.8 / Dart 3.11.5
-- **Architecture**: Model-View-ViewModel (MVVM) with Repository Pattern
-- **Key Modules**: Audio Player, Section Tracks Hero Header, SQLite Local Library, Dynamic Color Extraction
 
 ## Core Capabilities
 
-- **Dual-Engine Audio Streaming**: Integrates legitimate JioSaavn regional endpoints and Audius open-protocol REST streams.
-- **Regional Indian Music**: Dedicated discovery for Bollywood hits, Punjabi chartbusters, and Gujarati folk/contemporary songs.
-- **Top Charts**: Live ranked India Top 50 chart list with `#1` through `#50` ranking badges.
-- **Background & Lock Screen Playback**: Full system media notification controls powered by `audio_service`.
-- **Offline Mode**: Local SQLite caching for custom playlists, liked tracks, listening history, and sandboxed audio files.
-- **Responsive Typography**: Uniform cross-device font rendering via `flutter_screenutil` and `TextScaler.noScaling`.
+- **100% Ad-Free Music Streaming**: Zero banner, pop-up, or audio-interrupting ads.
+- **Dual-Engine Audio Streaming**: Integrates JioSaavn regional endpoints and Audius open-protocol REST streams.
+- **Car / Driving Mode**: High-contrast oversized controls, finger-tracked swipe carousel, and automatic Samsung/Android driving & Bluetooth detection.
+- **5-Band Equalizer & Bass Booster**: Real-time 5-band EQ, Bass Boost, Lo-Fi FX, Bollywood preset, and smooth crossfade.
+- **Android Home Screen Widgets**: 4x1 compact players, 2x2 rotating vinyl disc, and AI Mood Playlists widget with cold-start playback.
+- **Ringtone Cutter & Setter**: Trim 30-second hooks and set directly as an Android ringtone.
+- **AI Mood Playlists & Song Story Cards**: Gemini-powered mood mixes and Instagram/WhatsApp shareable story cards.
+- **Offline Mode & Background Playback**: Local SQLite caching for downloads, custom playlists, liked tracks, and lock-screen media controls.
 
 ## Documentation & Code Links
 
