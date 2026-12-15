@@ -396,14 +396,19 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
     return Obx(() {
       final currentFilter = controller.selectedLibraryFilter.value;
 
+      final isEmptyAiPlaylists = currentFilter == 'AI Playlists' &&
+          !controller.customPlaylists.any((pl) => pl.iconKey == 'ai_mood');
+
       return Builder(
         builder: (innerContext) {
           final topInset = MediaQuery.paddingOf(innerContext).top + 14.h;
           return NestedScrollView(
             controller: _libraryScrollController,
-            physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics(),
-            ),
+            physics: isEmptyAiPlaylists
+                ? const NeverScrollableScrollPhysics()
+                : const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               SliverToBoxAdapter(
                 child: Padding(
@@ -576,45 +581,45 @@ extension _LibraryTabView on _MusicCatalogueScreenState {
           children: [
             generateButton,
             Expanded(
-              child: Center(
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(20.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(14.r),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+              child: Container(
+                width: double.infinity,
+                height: double.infinity,
+                margin: EdgeInsets.only(top: 6.h, bottom: 16.h),
+                padding: EdgeInsets.all(20.w),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.08),
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      CupertinoIcons.sparkles,
+                      color: AppColors.primary,
+                      size: 32.sp,
                     ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        CupertinoIcons.sparkles,
-                        color: AppColors.primary,
-                        size: 32.sp,
+                    SizedBox(height: 10.h),
+                    Text(
+                      'No AI Playlists Yet',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
                       ),
-                      SizedBox(height: 10.h),
-                      Text(
-                        'No AI Playlists Yet',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    ),
+                    SizedBox(height: 6.h),
+                    Text(
+                      'Tap "Generate AI Playlist" above to create a custom mood mix and save it here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5.sp,
                       ),
-                      SizedBox(height: 6.h),
-                      Text(
-                        'Tap "Generate AI Playlist" above to create a custom mood mix and save it here.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.5.sp,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
