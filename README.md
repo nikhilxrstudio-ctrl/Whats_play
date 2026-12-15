@@ -17,17 +17,13 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v1.0.27_(1.0.27+28)-blue.svg?style=for-the-badge&logo=git" alt="Release Version" /></a>
-  <a href="https://nikhilxrstudio-ctrl.github.io/Whats_play/?source=GitHub+README&download=1"><img src="https://img.shields.io/badge/Download_APK-WhatsPlay.apk_(31.6_MB)-1DB954?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
-  <a href="https://nikhilxrstudio-ctrl.github.io/Whats_play/"><img src="https://img.shields.io/badge/Official_Website-Live-00E5FF?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Live Website" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v1.0.29_(1.0.29+30)-blue.svg?style=for-the-badge&logo=git" alt="Release Version" /></a>
+  <a href="https://whats-play-web.vercel.app/downloads/WhatsPlay.apk"><img src="https://img.shields.io/badge/Download_APK-WhatsPlay.apk_(30.6_MB)-1DB954?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
+  <a href="https://whats-play-web.vercel.app/"><img src="https://img.shields.io/badge/Official_Website-Live-00E5FF?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Live Website" /></a>
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/whatsplay_feature_showcase_banner.png" alt="WhatsPlay Feature Highlights Panoramic Banner" width="100%" />
-</p>
-
-<p align="center">
-  <img src="assets/screenshots/whatsplay_showcase_banner.png" alt="WhatsPlay App Showcase Banner" width="100%" />
+  <img src="assets/screenshots/editorial_showcase_banner.jpg" alt="WhatsPlay Feature Showcase Banner" width="100%" />
 </p>
 
 ---
@@ -38,8 +34,9 @@ Get the latest optimized release APK directly on your Android device:
 
 | Package | Architecture | Size | Download Link |
 | :--- | :--- | :--- | :--- |
-| **WhatsPlay.apk (Latest v1.0.27)** | `arm64-v8a` (99% Modern Android Phones) | **28.8 MB** | [⬇️ **Download WhatsPlay.apk**](https://whats-play-web.vercel.app/downloads/WhatsPlay.apk) <br><sub>[Official Website](https://whats-play-web.vercel.app/download/)</sub> |
-| **Official Web Landing Page** | Live Site | N/A | [🌐 **Visit Website**](https://nikhilxrstudio-ctrl.github.io/Whats_play/) |
+| **WhatsPlay.apk (Latest v1.0.29)** | `arm64-v8a` (99% Modern Android Phones) | **30.6 MB** | [⬇️ **Download WhatsPlay.apk**](https://whats-play-web.vercel.app/downloads/WhatsPlay.apk) <br><sub>[Official Website](https://whats-play-web.vercel.app/download/)</sub> |
+| **Official Web Landing Page** | Live Site | N/A | [🌐 **Visit Website**](https://whats-play-web.vercel.app/) |
+| **Interactive Feature Stack** | All 11 Features | N/A | [✨ **View Feature Stack**](https://whats-play-web.vercel.app/#stack) |
 | **Changelog & Version History** | All Releases | N/A | [📋 **View CHANGELOG.md**](CHANGELOG.md) |
 
 > 📱 **Installation Tip**: On Android devices, when installing the downloaded APK, simply tap *"Allow from this source"* if prompted by your browser or file manager.
@@ -206,39 +203,33 @@ WhatsPlay follows the **MVVM + Repository Pattern** to separate data access, bus
 
 ---
 
-## 📱 Screenshots & UI Walkthrough
+## 📱 Screenshots & Feature Showcase
 
 <p align="center">
-  <img src="assets/screenshots/whatsplay_feature_showcase_banner.png" alt="WhatsPlay Feature Highlights Panoramic Banner" width="100%" />
+  <img src="assets/screenshots/editorial_showcase_banner.jpg" alt="WhatsPlay Feature Showcase Banner" width="100%" />
 </p>
 
-<p align="center">
-  <img src="assets/screenshots/whatsplay_showcase_banner.png" alt="WhatsPlay Panoramic Showcase Banner" width="100%" />
-</p>
+### ✨ Latest Feature Highlights
 
-### ✨ Feature Highlights Showcase
-
-| 🎵 Indian & Global Music | 🎧 Ad-Free Player & Lyrics | 📥 Offline Library |
+| 🚫 100% Ad-Free | ✨ AI Mood Playlists | 🌗 Dark & Light Mode |
 | :---: | :---: | :---: |
-| <img src="assets/screenshots/feature_1_home_discovery.png" width="260" alt="Indian & Global Music Discovery" /> | <img src="assets/screenshots/feature_2_player_lyrics.png" width="260" alt="Ad-Free Player & In-App Lyrics" /> | <img src="assets/screenshots/feature_3_offline_library.png" width="260" alt="Download & Listen Offline" /> |
-| *Curated Bollywood, Punjabi & Gujarati Hits* | *Zero Ads & In-App Lyrics* | *Save Tracks & Play Without Internet* |
+| <img src="assets/screenshots/editorial_1_ad_free.jpg" width="260" alt="100% Ad-Free Listening" /> | <img src="assets/screenshots/editorial_2_ai_playlist.jpg" width="260" alt="AI Mood Playlists" /> | <img src="assets/screenshots/editorial_3_dark_light_mode.jpg" width="260" alt="Dark & Light Mode" /> |
+| *Zero Banner or Pop-Up Ads* | *Gemini-Powered Mood Mixes* | *Switch Themes Anytime* |
 
-| 🎨 Custom App Fonts | 🤝 Live Blends |
+| 📥 Offline & Background | 🎨 Custom App Fonts | 🎯 8 Custom App Icons |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/editorial_4_offline_background.jpg" width="260" alt="Offline & Background Play" /> | <img src="assets/screenshots/editorial_5_custom_fonts.jpg" width="260" alt="Custom App Fonts" /> | <img src="assets/screenshots/editorial_6_app_icons.jpg" width="260" alt="8 Custom App Icons" /> |
+| *Lock-Screen & Saved Tracks* | *14 Stylish Font Families* | *Switch Launcher Icons Anytime* |
+
+| 🎛️ 5-Band Equalizer & FX | 📸 Song Story Cards | 📱 Home Screen Widgets |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/editorial_7_equalizer.jpg" width="260" alt="5-Band Equalizer & Bass Boost" /> | <img src="assets/screenshots/editorial_8_story_cards.jpg" width="260" alt="Instagram & WhatsApp Story Cards" /> | <img src="assets/screenshots/editorial_9_home_widgets.jpg" width="260" alt="Android Home Screen Music Widgets" /> |
+| *Bass Boost, Lo-Fi & Crossfade* | *Share to Instagram & WhatsApp* | *4×1, 2×2 Vinyl & AI Widgets* |
+
+| 🔔 Ringtone Cutter & Setter | 🚗 Car / Driving Mode |
 | :---: | :---: |
-| <img src="assets/screenshots/feature_4_font_customization.png" width="260" alt="Custom App Font Styles" /> | <img src="assets/screenshots/feature_5_artist_blends.png" width="260" alt="Live Collaborative Blends" /> |
-| *8+ Font Styles (Roboto, Poppins, Kalam & more)* | *Real-Time Shared Listening Rooms* |
-
-### 📸 Google Play Store Feature Mockups
-
-| 🎧 Listen With No Limits | 🔍 Browse By Category | 🎵 Studio Music Player |
-| :---: | :---: | :---: |
-| <img src="assets/screenshots/playstore_1_home.png" width="260" alt="Home Screen" /> | <img src="assets/screenshots/playstore_2_search.png" width="260" alt="Search Screen" /> | <img src="assets/screenshots/playstore_3_player.png" width="260" alt="Music Player Screen" /> |
-| *Home & Regional Discovery* | *Genre Search & Recommendations* | *Waveform & Full Controls* |
-
-| 📚 Your Music Library | ⭐ Follow Top Artists | 🔥 Recommended Hits |
-| :---: | :---: | :---: |
-| <img src="assets/screenshots/playstore_4_library.png" width="260" alt="Library Screen" /> | <img src="assets/screenshots/playstore_5_artist.png" width="260" alt="Artist Profile Screen" /> | <img src="assets/screenshots/playstore_6_curated.png" width="260" alt="Curated Charts Screen" /> |
-| *Liked Songs & Offline Playlists* | *Verified Artist Discography* | *Taaza Tunes & Fresh Charts* |
+| <img src="assets/screenshots/editorial_10_ringtone_cutter.jpg" width="260" alt="Ringtone Cutter & Setter" /> | <img src="assets/screenshots/editorial_11_driving_mode.jpg" width="260" alt="Car / Driving Mode" /> |
+| *Trim 30s Hooks in One Tap* | *Auto-Detect & Swipe Controls* |
 
 ---
 
